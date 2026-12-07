@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PC-SWP-FedTree</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%230d9488'/%3E%3C/svg%3E" />
+  <meta name="description" content="Interactive research tool for PC-SWP-FedTree: Edge-Gateway sizing advisor, live prior-calibrated one-shot federated tree & submodular pruning sandbox, client-side zero-leakage IDS CSV auditor, and TreeSHAP/SNN diagnostics." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Top Navigation -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="PC-SWP-FedTree Home">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">PC-SWP-FedTree</span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="primary-nav" id="primaryNav" aria-label="Primary sections">
+        <div class="nav-pills">
+          <button class="nav-tab is-active" type="button" data-tab="advisor">Edge Advisor</button>
+          <button class="nav-tab" type="button" data-tab="sandbox">Live Sandbox</button>
+          <button class="nav-tab" type="button" data-tab="auditor">CSV Auditor</button>
+          <button class="nav-tab" type="button" data-tab="forensics">SHAP &amp; SNN</button>
+        </div>
+        <a class="nav-link-ext" href="https://github.com/mebmrauf/PC-SWP-FedTree" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Modern Editorial Hero (Zero redundant links or buttons) -->
+    <section class="hero" id="top">
+      <div class="container">
+        <div class="hero-top">
+          <p class="eyebrow">72.4M Audited Flows · 4 Benchmarks · 2,984 Verified Evaluations</p>
+          <h1>Prior&#8209;Calibrated, Submodular&#8209;Pruned One&#8209;Shot Federated Trees for IoT Intrusion Detection</h1>
+          <p class="lead">
+            Interactive benchmark explorer, live <code>PC-C1</code> &amp; <code>C2</code> simulator, and private in-browser zero-leakage CSV auditor accompanying the <strong>PC-SWP-FedTree</strong> study.
+          </p>
+          <p class="authors-line">
+            B M Rauf (<a href="https://orcid.org/0009-0003-2416-6937" target="_blank" rel="noopener noreferrer">ORCID</a>), Azmari Sultana, Sayeba Nasir, Raiyan Rahman <span>(Brac University)</span> · Jannatun Noor Mukta <span>(United International University)</span>
+          </p>
+        </div>
+
+        <!-- Unified Hairline Metric Strip (No colored-border AI boxes) -->
+        <div class="metric-strip" aria-label="Headline verified metrics">
+          <div class="metric-cell">
+            <span class="metric-label">Overall Macro-F1</span>
+            <strong class="metric-value mono">0.8702</strong>
+            <span class="metric-sub">PC-C1 XGB · p &lt; 0.001 vs ANN/SNN</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Extreme Skew (<span class="no-upper">&alpha;</span> = 0.1)</span>
+            <strong class="metric-value mono">+8.84 pts</strong>
+            <span class="metric-sub">vs Equal Avg (+26.90 vs Sample-Wt)</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Edge Compression (C2)</span>
+            <strong class="metric-value mono">&minus;80 to &minus;91%</strong>
+            <span class="metric-sub">0.95&ndash;2.93 MiB · 100% coverage</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">ToN-IoT ID Leakage</span>
+            <strong class="metric-value mono">+10.3&ndash;16.8 pts</strong>
+            <span class="metric-sub">inflation · SNN FL +74% SOPs</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: EDGE-GATEWAY ADVISOR & BENCHMARK -->
+    <section class="panel is-active" id="tab-advisor" role="region" aria-label="Edge-Gateway Advisor and Benchmark">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">01 · Verified Benchmark Advisor</p>
+            <h2>IoT Edge-Gateway Sizing &amp; Pareto Explorer</h2>
+          </div>
+          <p class="section-desc">Set your memory cap and expected non-IID label skew to find the highest-F1 operating point across all audited benchmarks.</p>
+        </div>
+
+        <div class="controls-bar surface">
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="advBudget">Edge Memory Budget</label>
+              <span class="value-pill mono" id="advBudgetVal">3.0 MiB</span>
+            </div>
+            <input type="range" id="advBudget" min="0.5" max="18" step="0.5" value="3.0" />
+            <div class="range-ticks mono"><span>0.5</span><span>4</span><span>10</span><span>18 MiB</span></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="advSkew">Label Skew (&alpha;)</label>
+            </div>
+            <select id="advSkew">
+              <option value="0.5" selected>Severe (&alpha; = 0.5)</option>
+              <option value="0.1">Pathological (&alpha; = 0.1)</option>
+              <option value="1.0">Moderate (&alpha; = 1.0)</option>
+              <option value="2.0">Mild (&alpha; = 2.0)</option>
+              <option value="iid">Balanced (IID)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="advDataset">Dataset</label>
+            </div>
+            <select id="advDataset">
+              <option value="all" selected>All 4 Benchmarks (Mean)</option>
+              <option value="edgeiiot">Edge-IIoTset (7 classes)</option>
+              <option value="cicids2017">CICIDS2017 (7 classes)</option>
+              <option value="toniot_network">ToN-IoT Network (8 classes)</option>
+              <option value="ciciot2023">CICIoT2023 (8 classes)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="advisor-layout">
+          <article class="surface recommendation-card" id="advRecommendation"></article>
+
+          <article class="surface chart-card">
+            <div class="card-head wrap-head">
+              <h3>Macro-F1 vs. Edge Footprint</h3>
+              <span class="pill-meta mono" id="paretoSubtitle">All 4 Benchmarks · &alpha; = 0.5</span>
+            </div>
+            <div class="svg-wrap" id="paretoChart"></div>
+            <div class="chart-legend" id="paretoLegend"></div>
+          </article>
+        </div>
+
+        <article class="surface table-card">
+          <div class="card-head wrap-head">
+            <div>
+              <h3>Verified Federated Benchmark Table</h3>
+              <p class="muted-small">Click any column header to sort · Filter by model family or skew regime.</p>
+            </div>
+            <div class="table-controls">
+              <div class="segmented" role="group" aria-label="Filter model family">
+                <button class="seg-btn is-active" type="button" data-fam="all">All</button>
+                <button class="seg-btn" type="button" data-fam="XGB">XGB</button>
+                <button class="seg-btn" type="button" data-fam="DT">DT</button>
+                <button class="seg-btn" type="button" data-fam="ANN">ANN</button>
+                <button class="seg-btn" type="button" data-fam="SNN">SNN</button>
+              </div>
+              <div class="segmented" role="group" aria-label="Select benchmark regime">
+                <button class="seg-btn is-active" type="button" data-regime="overall">Primary (IID&ndash;0.5)</button>
+                <button class="seg-btn" type="button" data-regime="alpha01">Extreme (&alpha; = 0.1)</button>
+                <button class="seg-btn" type="button" data-regime="bagged">Bagged-15 FL Cost</button>
+              </div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table sortable-table" id="benchmarkTable"></table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 2: LIVE PC-C1 & C2 ALGORITHM SANDBOX -->
+    <section class="panel" id="tab-sandbox" role="region" aria-label="Live PC-C1 and C2 Algorithm Sandbox">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">02 · Live Equations (2)&ndash;(5) in Browser</p>
+            <h2>PC-C1 Prior Calibration &amp; C2 Submodular Pruning Sandbox</h2>
+          </div>
+          <p class="section-desc">Adjust skew severity, calibration exponent &lambda;, and edge budget <em>M</em> to see how naive averaging collapses while <code>PC-C1</code> and <code>C2</code> recover rare attacks.</p>
+        </div>
+
+        <div class="controls-bar controls-4 surface">
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="simSkew">Label Skew</label>
+              <span class="value-pill mono" id="simSkewLabel">&alpha; = 0.1</span>
+            </div>
+            <input type="range" id="simSkew" min="0" max="2" step="1" value="2" />
+            <div class="range-ticks mono"><span>IID</span><span>0.5</span><span>0.1</span></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="simLambda">Calibration (&lambda;)</label>
+              <span class="value-pill mono" id="simLambdaVal">0.50</span>
+            </div>
+            <input type="range" id="simLambda" min="0" max="1" step="0.05" value="0.50" />
+            <div class="range-ticks mono"><span>0.0</span><span>0.5</span><span>1.0</span></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="simBudgetM">Client Budget (M)</label>
+              <span class="value-pill mono" id="simBudgetMVal">5 / 15</span>
+            </div>
+            <input type="range" id="simBudgetM" min="2" max="15" step="1" value="5" />
+            <div class="range-ticks mono"><span>2</span><span>5</span><span>10</span><span>15</span></div>
+          </div>
+
+          <div class="control-group control-action">
+            <div class="control-label-row">
+              <label>Sandbox Actions</label>
+            </div>
+            <div class="action-pair">
+              <button class="btn btn-primary btn-compact" type="button" id="simPlayC2">▶ Play C2</button>
+              <button class="btn btn-secondary btn-compact" type="button" id="simResample">Resample</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sandbox-subbar surface">
+          <div class="inline-group">
+            <label>Incoming Test Flow:</label>
+            <div class="segmented" role="group" aria-label="Select incoming test attack class">
+              <button class="seg-btn" type="button" data-flow="0">Benign</button>
+              <button class="seg-btn" type="button" data-flow="1">DDoS</button>
+              <button class="seg-btn" type="button" data-flow="2">BruteForce</button>
+              <button class="seg-btn is-active" type="button" data-flow="3">WebAttack (Rare)</button>
+            </div>
+          </div>
+          <label class="toggle-switch" title="Simulates a compromised client inflating self-reported counts & F1 while predicting Benign (Section 6.2 Threat Model)">
+            <input type="checkbox" id="simByzantine" />
+            <span>Inject 1 Byzantine Client (Threat Model Demo)</span>
+          </label>
+        </div>
+
+        <div class="sandbox-grid">
+          <article class="surface">
+            <div class="card-head wrap-head">
+              <div>
+                <h3>Incoming Flow Verdict (<code id="simFlowLabel">WebAttack</code>)</h3>
+                <p class="muted-small">Local Bayes posteriors (Eq. 1) aggregated across active gateways.</p>
+              </div>
+              <span class="status-pill" id="simVerdictBadge">PC-C1: Correct</span>
+            </div>
+            <div id="simComparisonBars" class="sim-bars"></div>
+            <div class="formula-note mono">
+              p&#771;<sub>k,c</sub> &prop; I(n<sub>k,c</sub>&gt;0) &middot; p<sub>k,c</sub> / (&pi;<sub>k,c</sub> + 0.01)<sup>&lambda;</sup> &nbsp;&middot;&nbsp;
+              u<sub>k,c</sub> = I(n<sub>k,c</sub>&gt;0) &middot; log(1+n<sub>k,c</sub>)(0.05 + r<sub>k,c</sub>)
+            </div>
+          </article>
+
+          <article class="surface">
+            <div class="card-head wrap-head">
+              <div>
+                <h3>C2 Greedy Submodular Selection</h3>
+                <p class="muted-small">Maximizes F(S) = &Sigma;<sub>c</sub> log(1 + &Sigma;<sub>k&isin;S</sub> U&#771;<sub>k,c</sub>) data-free.</p>
+              </div>
+              <span class="status-pill status-ok" id="simCoverageBadge">100% Coverage</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table compact-table" id="simGreedyTable"></table>
+            </div>
+          </article>
+        </div>
+
+        <article class="surface">
+          <div class="card-head wrap-head">
+            <div>
+              <h3>Client &times; Class Support Matrix (K = 15 Gateways)</h3>
+              <p class="muted-small">Click any client row to toggle online/offline drop-out · Highlighted rows are kept by <code>C2</code>.</p>
+            </div>
+            <div class="matrix-meta">
+              <span class="pill-meta mono" id="simSparsityBadge">Missing pairs: --%</span>
+              <button class="btn btn-ghost btn-compact is-hidden" type="button" id="simResetDropped">Restore All Clients</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table heatmap-table" id="simClientMatrix"></table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 3: CLIENT-SIDE ZERO-LEAKAGE IDS CSV AUDITOR -->
+    <section class="panel" id="tab-auditor" role="region" aria-label="Zero-Leakage IDS Dataset CSV Auditor">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">03 · 100% Private In-Browser Scanner</p>
+            <h2>Zero-Leakage IDS Dataset Auditor</h2>
+          </div>
+          <p class="section-desc">Drop any tabular CSV to detect identifier leakage (timestamps, ports, IPs), duplicate inflation, conflicting-label hashes, and heavy-tailed skew. Files never leave your device.</p>
+        </div>
+
+        <div class="auditor-drop-card surface" id="dropZone" tabindex="0" role="button" aria-label="Drop a CSV file here or click to select">
+          <input type="file" id="csvFileInput" accept=".csv,text/csv" hidden />
+          <div class="drop-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <h3>Drop an IDS or Tabular CSV File</h3>
+          <p class="muted-small">Runs locally in JavaScript up to 100,000 rows — zero uploads, zero backend.</p>
+          <div class="drop-actions">
+            <button class="btn btn-primary" type="button" id="chooseCsvBtn">Choose CSV File</button>
+            <button class="btn btn-secondary" type="button" id="loadSampleCsvBtn">Try Sample Leaked CSV</button>
+          </div>
+          <p class="audit-status mono" id="auditStatus">Waiting for CSV file or sample dataset...</p>
+        </div>
+
+        <div id="auditResults" class="audit-results is-hidden">
+          <div class="audit-toolbar surface">
+            <div class="inline-group">
+              <label for="auditLabelCol">Label Column</label>
+              <select id="auditLabelCol"></select>
+            </div>
+            <div class="audit-export-btns">
+              <button class="btn btn-primary" type="button" id="downloadCleanCsv">Download Cleaned CSV</button>
+              <button class="btn btn-secondary" type="button" id="copyAuditLatex">Copy LaTeX Row</button>
+              <button class="btn btn-ghost" type="button" id="copyAuditJson">Copy JSON</button>
+            </div>
+          </div>
+
+          <div class="metric-strip audit-strip" id="auditKpis"></div>
+
+          <div class="two-col-grid">
+            <article class="surface">
+              <div class="card-head">
+                <h3>Columns to Drop (Click to Toggle)</h3>
+                <span class="status-pill status-err" id="auditIdCount">0 flagged</span>
+              </div>
+              <div id="auditFlaggedList" class="chip-list"></div>
+              <p class="muted-small helper-note">Click any column chip to toggle removal before exporting your zero-leakage deduplicated CSV.</p>
+            </article>
+
+            <article class="surface">
+              <div class="card-head">
+                <h3>Class Distribution</h3>
+                <span class="pill-meta mono" id="auditImbBadge">--</span>
+              </div>
+              <div id="auditClassBars" class="svg-wrap"></div>
+            </article>
+          </div>
+
+          <article class="surface">
+            <div class="card-head">
+              <h3>Heavy-Tailed Features (|Skewness| &gt; 2)</h3>
+              <span class="status-pill status-warn" id="auditSkewCount">0 features</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table compact-table" id="auditSkewTable"></table>
+            </div>
+          </article>
+        </div>
+
+        <article class="surface table-card">
+          <div class="card-head wrap-head">
+            <h3>Reference: Our 72.4M-Row Four-Benchmark Audit</h3>
+            <span class="status-pill status-ok">0 Clean-Hash Overlap</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="refAuditTable"></table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 4: FORENSIC TREESHAP, LEAKAGE & SNN LAB -->
+    <section class="panel" id="tab-forensics" role="region" aria-label="Forensic TreeSHAP, Leakage, and SNN Diagnostics">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">04 · Interpretability &amp; Failure Diagnostics</p>
+            <h2>TreeSHAP Leakage Proof &amp; SNN Sparsity Lab</h2>
+          </div>
+          <p class="section-desc">Inspect how timestamps and ports hijack ToN-IoT attribution, how <code>PC-C1</code> recovers rare CICIoT2023 attacks, and why federation raises SNN synaptic ops by +74.2%.</p>
+        </div>
+
+        <article class="surface">
+          <div class="card-head wrap-head">
+            <div>
+              <h3>TreeSHAP Top-10 Feature Attribution</h3>
+              <p class="muted-small">Crimson = leaked testbed identifier; slate-ink = genuine flow/protocol feature.</p>
+            </div>
+            <div class="segmented" role="group" aria-label="Select SHAP dataset">
+              <button class="seg-btn is-active" type="button" data-shap="toniot_with_ids">ToN-IoT (IDs)</button>
+              <button class="seg-btn" type="button" data-shap="toniot_clean">ToN-IoT (Clean)</button>
+              <button class="seg-btn" type="button" data-shap="edgeiiot_clean">Edge-IIoT</button>
+              <button class="seg-btn" type="button" data-shap="cicids2017_clean">CICIDS2017</button>
+              <button class="seg-btn" type="button" data-shap="ciciot2023_clean">CICIoT2023</button>
+            </div>
+          </div>
+          <div class="svg-wrap" id="shapChart"></div>
+        </article>
+
+        <div class="two-col-grid">
+          <article class="surface">
+            <div class="card-head wrap-head">
+              <h3>CICIoT2023 Rare-Class Recovery (&alpha; = 0.5)</h3>
+              <span class="status-pill status-ok">WebAttack +11.16 pts</span>
+            </div>
+            <div class="svg-wrap" id="ciciotChart"></div>
+          </article>
+
+          <article class="surface">
+            <div class="card-head wrap-head">
+              <h3>SNN Sparsity Erosion Under FL</h3>
+              <span class="status-pill status-err">+74.2% SOPs/flow</span>
+            </div>
+            <div class="svg-wrap" id="snnSopsChart"></div>
+          </article>
+        </div>
+
+        <div class="two-col-grid">
+          <article class="surface">
+            <div class="card-head wrap-head">
+              <h3>Leakage vs. Clean vs. Temporal (&alpha; = 0.5)</h3>
+              <span class="pill-meta">XGBoost PC-C1</span>
+            </div>
+            <div class="svg-wrap" id="leakageChart"></div>
+          </article>
+
+          <article class="surface">
+            <div class="card-head wrap-head">
+              <h3>C2 Submodular vs. Random Pruning (&alpha; = 0.1)</h3>
+              <span class="status-pill status-ok">100% Coverage</span>
+            </div>
+            <div class="svg-wrap" id="pruningChart"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>PC-SWP-FedTree</strong> · MIT License · Client-side verified JSONL dashboard</p>
+      <p class="footer-note">Scope: 500k stratified caps, honest-but-curious simulated clients (K=15), and cloud CPU/GPU proxies.</p>
+    </div>
+  </footer>
+
+  <div class="chart-tooltip" id="chartTooltip" role="tooltip" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

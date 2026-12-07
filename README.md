@@ -1,6 +1,9 @@
 # PC-SWP-FedTree: Prior-Calibrated, Submodular-Pruned One-Shot Federated Tree Ensembles for IoT Intrusion Detection
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Live Interactive Hub](https://img.shields.io/badge/Live_Demo-Cloudflare_Pages-0d9488.svg)](https://pc-swp-fedtree.pages.dev/)
+
+**Interactive Web Tool:** [pc-swp-fedtree.pages.dev](https://pc-swp-fedtree.pages.dev/) — Edge-Gateway Sizing Advisor, Live `PC-C1` & `C2` Simulator, Client-Side Zero-Leakage IDS CSV Auditor (with clean CSV export), and TreeSHAP/SNN Diagnostics.
 
 Official code, zero-leakage preprocessing pipeline, verified evaluation logs (**2,984 evaluation records**: 1,256 core multi-seed model/aggregation evaluations + 1,728 post-hoc C2 pruning evaluations), statistical tables (`MixedLM`, $N=864$; paired Holm–Bonferroni Wilcoxon tests), and camera-ready vector figures for:
 
@@ -34,6 +37,7 @@ PC-SWP-FedTree/
 │   └── 06_stats_mixedlm_and_figures.ipynb      # Dataset-blocked MixedLM, effect sizes, all 9 tables & figures
 ├── scripts/
 │   └── export_camera_ready_figures.py          # Exports all 9 figures in Vector PDF, EPS, and 1200 DPI PNG
+├── web/                                        # Zero-dependency Cloudflare Pages interactive web app (Edge Advisor, Sandbox, CSV Auditor, SHAP/SNN)
 ├── results/
 │   ├── audits/                                 # Phase 1 & 2 JSON audit manifests (zero-overlap verification)
 │   ├── metrics/                                # All verified JSONL/CSV outputs (2,984 records, TreeSHAP, sparsity)
