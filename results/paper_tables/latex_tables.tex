@@ -1,0 +1,306 @@
+% Auto-generated Q1 publication tables (booktabs format)
+
+% === table1_federated_overall_summary.csv ===
+\begin{table}
+\caption{Table1 Federated Overall Summary}
+\label{tab:table1_federated_overall_summary}
+\begin{tabular}{lrrrlrrrrrr}
+\toprule
+Method & Runs & Macro-F1 Mean & Macro-F1 Std & 95\% Bootstrap CI & Macro-AUC & Accuracy & Benign FPR & Size (MiB) & Bidir Comm (MiB) & Train Energy (kWh) \\
+\midrule
+XGB (pc\_c1\_calibrated) & 48 & 0.8702 & 0.0885 & [0.8443, 0.8939] & 0.9928 & 0.9489 & 0.0463 & 17.8500 & 19.0400 & 0.0004 \\
+XGB (c1\_reliability) & 48 & 0.8632 & 0.0932 & [0.8361, 0.8881] & 0.9927 & 0.9495 & 0.0443 & 17.8500 & 19.0400 & 0.0004 \\
+XGB (class\_support) & 48 & 0.8594 & 0.0940 & [0.8325, 0.8850] & 0.9928 & 0.9500 & 0.0452 & 17.8500 & 19.0400 & 0.0004 \\
+DT (c1\_reliability) & 48 & 0.8580 & 0.0959 & [0.8302, 0.8836] & 0.9804 & 0.9465 & 0.0504 & 4.0100 & 4.2800 & 0.0001 \\
+DT (pc\_c1\_calibrated) & 48 & 0.8580 & 0.0959 & [0.8302, 0.8836] & 0.9804 & 0.9465 & 0.0504 & 4.0100 & 4.2800 & 0.0001 \\
+XGB (equal) & 48 & 0.8550 & 0.0947 & [0.8273, 0.8806] & 0.9928 & 0.9494 & 0.0465 & 17.8500 & 19.0400 & 0.0004 \\
+DT (class\_support) & 48 & 0.8550 & 0.0959 & [0.8273, 0.8808] & 0.9804 & 0.9468 & 0.0515 & 4.0100 & 4.2800 & 0.0001 \\
+DT (equal) & 48 & 0.8504 & 0.0968 & [0.8225, 0.8763] & 0.9804 & 0.9465 & 0.0482 & 4.0100 & 4.2800 & 0.0001 \\
+XGB (sample\_weighted) & 48 & 0.8455 & 0.0933 & [0.8184, 0.8718] & 0.9927 & 0.9494 & 0.0476 & 17.8500 & 19.0400 & 0.0004 \\
+DT (sample\_weighted) & 48 & 0.8441 & 0.0957 & [0.8168, 0.8704] & 0.9803 & 0.9457 & 0.0545 & 4.0100 & 4.2800 & 0.0001 \\
+ANN (FedProx final) & 48 & 0.7924 & 0.0791 & [0.7694, 0.8144] & 0.9888 & 0.9271 & 0.0903 & 0.4200 & 84.7800 & 0.0151 \\
+ANN (oneshot\_sample\_weighted) & 48 & 0.7591 & 0.0880 & [0.7345, 0.7838] & 0.9854 & 0.9144 & 0.1374 & 6.3600 & 6.7800 & 0.0014 \\
+ANN (oneshot\_c1\_reliability) & 48 & 0.7558 & 0.0873 & [0.7315, 0.7809] & 0.9853 & 0.9112 & 0.1379 & 6.3600 & 6.7800 & 0.0014 \\
+ANN (oneshot\_equal) & 48 & 0.7500 & 0.0873 & [0.7259, 0.7751] & 0.9850 & 0.9114 & 0.1420 & 6.3600 & 6.7800 & 0.0014 \\
+SNN (FedProx final) & 48 & 0.7367 & 0.0740 & [0.7155, 0.7586] & 0.9806 & 0.9026 & 0.1292 & 0.4200 & 84.7900 & 0.0357 \\
+SNN (oneshot\_c1\_reliability) & 24 & 0.6942 & 0.0855 & [0.6604, 0.7292] & 0.9752 & 0.8791 & 0.1585 & 6.3600 & 6.7800 & 0.0057 \\
+SNN (oneshot\_equal) & 24 & 0.6873 & 0.0887 & [0.6527, 0.7237] & 0.9740 & 0.8738 & 0.1649 & 6.3600 & 6.7800 & 0.0057 \\
+SNN (oneshot\_sample\_weighted) & 24 & 0.6711 & 0.0929 & [0.6357, 0.7088] & 0.9738 & 0.8767 & 0.1686 & 6.3600 & 6.7800 & 0.0057 \\
+ANN (oneshot\_pc\_c1\_calibrated) & 48 & 0.6246 & 0.0936 & [0.5999, 0.6530] & 0.9831 & 0.8319 & 0.2577 & 6.3600 & 6.7800 & 0.0014 \\
+SNN (oneshot\_pc\_c1\_calibrated) & 24 & 0.5638 & 0.1018 & [0.5260, 0.6048] & 0.9710 & 0.7459 & 0.3712 & 6.3600 & 6.7800 & 0.0057 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% === table2_alpha05_by_dataset.csv ===
+\begin{table}
+\caption{Table2 Alpha05 By Dataset}
+\label{tab:table2_alpha05_by_dataset}
+\begin{tabular}{lrrrrr}
+\toprule
+method & cicids2017 & ciciot2023 & edgeiiot & toniot\_network & Mean\_4DS \\
+\midrule
+XGB (pc\_c1\_calibrated) & 0.9290 & 0.7237 & 0.9412 & 0.8820 & 0.8690 \\
+XGB (c1\_reliability) & 0.9275 & 0.7131 & 0.9408 & 0.8817 & 0.8658 \\
+XGB (class\_support) & 0.9255 & 0.7064 & 0.9411 & 0.8678 & 0.8602 \\
+DT (c1\_reliability) & 0.9256 & 0.6991 & 0.9395 & 0.8735 & 0.8594 \\
+DT (pc\_c1\_calibrated) & 0.9256 & 0.6991 & 0.9395 & 0.8735 & 0.8594 \\
+DT (class\_support) & 0.9194 & 0.6969 & 0.9397 & 0.8678 & 0.8560 \\
+XGB (equal) & 0.9204 & 0.6967 & 0.9351 & 0.8470 & 0.8498 \\
+DT (equal) & 0.9039 & 0.6869 & 0.9362 & 0.8453 & 0.8431 \\
+DT (sample\_weighted) & 0.8744 & 0.6781 & 0.9278 & 0.8344 & 0.8287 \\
+XGB (sample\_weighted) & 0.8763 & 0.6911 & 0.9287 & 0.8146 & 0.8277 \\
+ANN (FedProx final) & 0.8149 & 0.6708 & 0.8572 & 0.7177 & 0.7652 \\
+ANN (oneshot\_sample\_weighted) & 0.8210 & 0.6576 & 0.8413 & 0.6558 & 0.7439 \\
+ANN (oneshot\_c1\_reliability) & 0.7776 & 0.6645 & 0.8650 & 0.6572 & 0.7411 \\
+ANN (oneshot\_equal) & 0.7767 & 0.6636 & 0.8392 & 0.6496 & 0.7323 \\
+SNN (FedProx final) & 0.7755 & 0.6238 & 0.7986 & 0.6569 & 0.7137 \\
+SNN (oneshot\_c1\_reliability) & 0.6834 & 0.6357 & 0.7881 & 0.5682 & 0.6689 \\
+SNN (oneshot\_equal) & 0.6509 & 0.6341 & 0.7764 & 0.5494 & 0.6527 \\
+SNN (oneshot\_sample\_weighted) & 0.5521 & 0.6217 & 0.7304 & 0.5765 & 0.6202 \\
+ANN (oneshot\_pc\_c1\_calibrated) & 0.5101 & 0.6115 & 0.7727 & 0.5704 & 0.6162 \\
+SNN (oneshot\_pc\_c1\_calibrated) & 0.4341 & 0.5793 & 0.6878 & 0.4945 & 0.5489 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% === table3_true_cost_of_federation.csv ===
+\begin{table}
+\caption{Table3 True Cost Of Federation}
+\label{tab:table3_true_cost_of_federation}
+\begin{tabular}{llrrr}
+\toprule
+Model & Variant & Apparent Loss vs Single Tree & TRUE FL Loss vs Bagged-15 & Std (True FL Loss) \\
+\midrule
+DT & equal & -0.0104 & 0.0121 & 0.0114 \\
+DT & sample\_weighted & -0.0041 & 0.0185 & 0.0191 \\
+DT & c1\_reliability & -0.0180 & 0.0045 & 0.0084 \\
+DT & pc\_c1\_calibrated & -0.0180 & 0.0045 & 0.0084 \\
+XGB & equal & 0.0159 & 0.0178 & 0.0135 \\
+XGB & sample\_weighted & 0.0254 & 0.0273 & 0.0245 \\
+XGB & c1\_reliability & 0.0076 & 0.0096 & 0.0100 \\
+XGB & pc\_c1\_calibrated & 0.0007 & 0.0027 & 0.0066 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% === table4_pc_c1_effect_sizes_alpha05.csv ===
+\begin{table}
+\caption{Table4 Pc C1 Effect Sizes Alpha05}
+\label{tab:table4_pc_c1_effect_sizes_alpha05}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Model & Dataset & Equal & Sample-Wt & C1-Rel & PC-C1 & Delta(PC-C1 - Eq) & Cohens\_d & Cliffs\_delta \\
+\midrule
+DT & cicids2017 & 0.9039 & 0.8744 & 0.9256 & 0.9256 & 0.0217 & 2.4480 & 0.7780 \\
+DT & ciciot2023 & 0.6869 & 0.6781 & 0.6991 & 0.6991 & 0.0122 & 1.3280 & 1.0000 \\
+DT & edgeiiot & 0.9362 & 0.9278 & 0.9395 & 0.9395 & 0.0033 & 1.1790 & 0.5560 \\
+DT & toniot\_network & 0.8453 & 0.8344 & 0.8735 & 0.8735 & 0.0282 & 1.9490 & 1.0000 \\
+XGB & cicids2017 & 0.9204 & 0.8763 & 0.9275 & 0.9290 & 0.0086 & 1.4740 & 1.0000 \\
+XGB & ciciot2023 & 0.6967 & 0.6911 & 0.7131 & 0.7237 & 0.0270 & 2.7400 & 1.0000 \\
+XGB & edgeiiot & 0.9351 & 0.9287 & 0.9408 & 0.9412 & 0.0062 & 3.3280 & 0.7780 \\
+XGB & toniot\_network & 0.8470 & 0.8146 & 0.8817 & 0.8820 & 0.0350 & 3.9690 & 1.0000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% === table5_leakage_and_temporal_trees.csv ===
+\begin{table}
+\caption{Table5 Leakage And Temporal Trees}
+\label{tab:table5_leakage_and_temporal_trees}
+\begin{tabular}{llllrrr}
+\toprule
+ablation & dataset & model\_family & variant & count & mean & std \\
+\midrule
+temporal\_clean & cicids2017 & dt & centralized & 1 & 0.5165 & NaN \\
+temporal\_clean & cicids2017 & dt & fed\_c1\_reliability & 3 & 0.6235 & 0.0100 \\
+temporal\_clean & cicids2017 & dt & fed\_equal & 3 & 0.6288 & 0.0223 \\
+temporal\_clean & cicids2017 & dt & fed\_pc\_c1\_calibrated & 3 & 0.6235 & 0.0100 \\
+temporal\_clean & cicids2017 & xgb & centralized & 1 & 0.5625 & NaN \\
+temporal\_clean & cicids2017 & xgb & fed\_c1\_reliability & 3 & 0.6254 & 0.0057 \\
+temporal\_clean & cicids2017 & xgb & fed\_equal & 3 & 0.6432 & 0.0231 \\
+temporal\_clean & cicids2017 & xgb & fed\_pc\_c1\_calibrated & 3 & 0.5859 & 0.0138 \\
+temporal\_clean & ciciot2023 & dt & centralized & 1 & 0.6647 & NaN \\
+temporal\_clean & ciciot2023 & dt & fed\_c1\_reliability & 3 & 0.7001 & 0.0034 \\
+temporal\_clean & ciciot2023 & dt & fed\_equal & 3 & 0.6828 & 0.0017 \\
+temporal\_clean & ciciot2023 & dt & fed\_pc\_c1\_calibrated & 3 & 0.7001 & 0.0034 \\
+temporal\_clean & ciciot2023 & xgb & centralized & 1 & 0.7333 & NaN \\
+temporal\_clean & ciciot2023 & xgb & fed\_c1\_reliability & 3 & 0.7179 & 0.0063 \\
+temporal\_clean & ciciot2023 & xgb & fed\_equal & 3 & 0.6994 & 0.0091 \\
+temporal\_clean & ciciot2023 & xgb & fed\_pc\_c1\_calibrated & 3 & 0.7286 & 0.0046 \\
+temporal\_clean & edgeiiot & dt & centralized & 1 & 0.7219 & NaN \\
+temporal\_clean & edgeiiot & dt & fed\_c1\_reliability & 3 & 0.7436 & 0.0030 \\
+temporal\_clean & edgeiiot & dt & fed\_equal & 3 & 0.7465 & 0.0069 \\
+temporal\_clean & edgeiiot & dt & fed\_pc\_c1\_calibrated & 3 & 0.7436 & 0.0030 \\
+temporal\_clean & edgeiiot & xgb & centralized & 1 & 0.9114 & NaN \\
+temporal\_clean & edgeiiot & xgb & fed\_c1\_reliability & 3 & 0.8926 & 0.0036 \\
+temporal\_clean & edgeiiot & xgb & fed\_equal & 3 & 0.8906 & 0.0089 \\
+temporal\_clean & edgeiiot & xgb & fed\_pc\_c1\_calibrated & 3 & 0.8906 & 0.0025 \\
+temporal\_clean & toniot\_network & dt & centralized & 1 & 0.7924 & NaN \\
+temporal\_clean & toniot\_network & dt & fed\_c1\_reliability & 3 & 0.7845 & 0.0090 \\
+temporal\_clean & toniot\_network & dt & fed\_equal & 3 & 0.7816 & 0.0078 \\
+temporal\_clean & toniot\_network & dt & fed\_pc\_c1\_calibrated & 3 & 0.7845 & 0.0090 \\
+temporal\_clean & toniot\_network & xgb & centralized & 1 & 0.7978 & NaN \\
+temporal\_clean & toniot\_network & xgb & fed\_c1\_reliability & 3 & 0.7836 & 0.0033 \\
+temporal\_clean & toniot\_network & xgb & fed\_equal & 3 & 0.7832 & 0.0045 \\
+temporal\_clean & toniot\_network & xgb & fed\_pc\_c1\_calibrated & 3 & 0.7694 & 0.0086 \\
+with\_identifiers & cicids2017 & dt & centralized & 3 & 0.9191 & 0.0023 \\
+with\_identifiers & cicids2017 & dt & fed\_equal & 3 & 0.9116 & 0.0109 \\
+with\_identifiers & cicids2017 & dt & fed\_pc\_c1\_calibrated & 3 & 0.9292 & 0.0089 \\
+with\_identifiers & cicids2017 & xgb & centralized & 3 & 0.9286 & 0.0057 \\
+with\_identifiers & cicids2017 & xgb & fed\_equal & 3 & 0.9228 & 0.0051 \\
+with\_identifiers & cicids2017 & xgb & fed\_pc\_c1\_calibrated & 3 & 0.9316 & 0.0034 \\
+with\_identifiers & edgeiiot & dt & centralized & 3 & 0.9723 & 0.0007 \\
+with\_identifiers & edgeiiot & dt & fed\_equal & 3 & 0.9739 & 0.0013 \\
+with\_identifiers & edgeiiot & dt & fed\_pc\_c1\_calibrated & 3 & 0.9757 & 0.0012 \\
+with\_identifiers & edgeiiot & xgb & centralized & 3 & 0.9777 & 0.0012 \\
+with\_identifiers & edgeiiot & xgb & fed\_equal & 3 & 0.9715 & 0.0049 \\
+with\_identifiers & edgeiiot & xgb & fed\_pc\_c1\_calibrated & 3 & 0.9767 & 0.0012 \\
+with\_identifiers & toniot\_network & dt & centralized & 3 & 0.9893 & 0.0004 \\
+with\_identifiers & toniot\_network & dt & fed\_equal & 3 & 0.9728 & 0.0087 \\
+with\_identifiers & toniot\_network & dt & fed\_pc\_c1\_calibrated & 3 & 0.9819 & 0.0012 \\
+with\_identifiers & toniot\_network & xgb & centralized & 3 & 0.9925 & 0.0007 \\
+with\_identifiers & toniot\_network & xgb & fed\_equal & 3 & 0.9812 & 0.0024 \\
+with\_identifiers & toniot\_network & xgb & fed\_pc\_c1\_calibrated & 3 & 0.9854 & 0.0009 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% === table6_neural_ablations.csv ===
+\begin{table}
+\caption{Table6 Neural Ablations}
+\label{tab:table6_neural_ablations}
+\begin{tabular}{llllrrr}
+\toprule
+ablation & model\_family & dataset & run\_key & macro\_f1 & best\_val\_round\_macro\_f1 & val\_oracle\_gap \\
+\midrule
+fedprox\_mu\_sensitivity & ann & edgeiiot & abl\_ann\_mu0.0|edgeiiot|a=0.5|seed42 & 0.8817 & 0.8867 & 0.0050 \\
+fedprox\_mu\_sensitivity & ann & edgeiiot & abl\_ann\_mu0.1|edgeiiot|a=0.5|seed42 & 0.7522 & 0.7525 & 0.0003 \\
+fed\_ann\_tuning & ann & edgeiiot & abl\_ann\_tune\_lr0.001\_h128|edgeiiot|a=0.5|seed42 & 0.8625 & 0.8696 & 0.0072 \\
+fedprox\_mu\_sensitivity & ann & cicids2017 & abl\_ann\_mu0.0|cicids2017|a=0.5|seed42 & 0.8573 & 0.8722 & 0.0149 \\
+fedprox\_mu\_sensitivity & ann & cicids2017 & abl\_ann\_mu0.1|cicids2017|a=0.5|seed42 & 0.7501 & 0.7501 & 0.0000 \\
+fed\_ann\_tuning & ann & cicids2017 & abl\_ann\_tune\_lr0.001\_h128|cicids2017|a=0.5|seed42 & 0.7912 & 0.7996 & 0.0084 \\
+with\_identifiers & ann & edgeiiot & abl\_ann\_with\_ids|edgeiiot|a=0.5|seed42 & 0.8441 & 0.8672 & 0.0231 \\
+with\_identifiers & ann & toniot\_network & abl\_ann\_with\_ids|toniot\_network|a=0.5|seed42 & 0.9463 & 0.9481 & 0.0018 \\
+temporal\_clean & ann & cicids2017 & abl\_ann\_temporal|cicids2017|a=0.5|seed42 & 0.6063 & 0.6086 & 0.0023 \\
+temporal\_clean & ann & ciciot2023 & abl\_ann\_temporal|ciciot2023|a=0.5|seed42 & 0.6701 & 0.6725 & 0.0024 \\
+fedprox\_mu\_sensitivity & ann & edgeiiot & abl\_ann\_mu0.001|edgeiiot|a=0.5|seed42 & 0.8895 & 0.8895 & 0.0000 \\
+fed\_ann\_tuning & ann & edgeiiot & abl\_ann\_tune\_lr0.00025\_h128|edgeiiot|a=0.5|seed42 & 0.8576 & 0.8625 & 0.0049 \\
+fed\_ann\_tuning & ann & edgeiiot & abl\_ann\_tune\_lr0.0005\_h64|edgeiiot|a=0.5|seed42 & 0.8236 & 0.8462 & 0.0226 \\
+fedprox\_mu\_sensitivity & ann & cicids2017 & abl\_ann\_mu0.001|cicids2017|a=0.5|seed42 & 0.8620 & 0.8734 & 0.0114 \\
+fed\_ann\_tuning & ann & cicids2017 & abl\_ann\_tune\_lr0.00025\_h128|cicids2017|a=0.5|seed42 & 0.8106 & 0.8326 & 0.0220 \\
+fed\_ann\_tuning & ann & cicids2017 & abl\_ann\_tune\_lr0.0005\_h64|cicids2017|a=0.5|seed42 & 0.7982 & 0.8068 & 0.0086 \\
+with\_identifiers & ann & cicids2017 & abl\_ann\_with\_ids|cicids2017|a=0.5|seed42 & 0.8393 & 0.8625 & 0.0231 \\
+temporal\_clean & ann & edgeiiot & abl\_ann\_temporal|edgeiiot|a=0.5|seed42 & 0.7780 & 0.7968 & 0.0188 \\
+temporal\_clean & ann & toniot\_network & abl\_ann\_temporal|toniot\_network|a=0.5|seed42 & 0.6870 & 0.6921 & 0.0052 \\
+snn\_exclude\_lif\_averaging & snn & edgeiiot & abl\_snn\_exclude\_lif|edgeiiot|a=0.5|seed42 & 0.5346 & 0.5346 & 0.0000 \\
+fedprox\_mu\_sensitivity & snn & edgeiiot & abl\_snn\_mu0.0|edgeiiot|a=0.5|seed42 & 0.8404 & 0.8461 & 0.0057 \\
+fedprox\_mu\_sensitivity & snn & edgeiiot & abl\_snn\_mu0.001|edgeiiot|a=0.5|seed42 & 0.8036 & 0.8004 & -0.0032 \\
+snn\_exclude\_lif\_averaging & snn & cicids2017 & abl\_snn\_exclude\_lif|cicids2017|a=0.5|seed42 & 0.3534 & 0.3716 & 0.0183 \\
+fedprox\_mu\_sensitivity & snn & cicids2017 & abl\_snn\_mu0.001|cicids2017|a=0.5|seed42 & 0.8236 & 0.8204 & -0.0032 \\
+with\_identifiers & snn & edgeiiot & abl\_snn\_with\_ids|edgeiiot|a=0.5|seed42 & 0.7394 & 0.7394 & 0.0000 \\
+with\_identifiers & snn & toniot\_network & abl\_snn\_with\_ids|toniot\_network|a=0.5|seed42 & 0.8681 & 0.8681 & 0.0000 \\
+temporal\_clean & snn & cicids2017 & abl\_snn\_temporal|cicids2017|a=0.5|seed42 & 0.4240 & 0.4232 & -0.0008 \\
+temporal\_clean & snn & ciciot2023 & abl\_snn\_temporal|ciciot2023|a=0.5|seed42 & 0.6187 & 0.6240 & 0.0053 \\
+fedprox\_mu\_sensitivity & snn & edgeiiot & abl\_snn\_mu0.1|edgeiiot|a=0.5|seed42 & 0.4198 & 0.4460 & 0.0263 \\
+fedprox\_mu\_sensitivity & snn & cicids2017 & abl\_snn\_mu0.0|cicids2017|a=0.5|seed42 & 0.8216 & 0.8410 & 0.0195 \\
+fedprox\_mu\_sensitivity & snn & cicids2017 & abl\_snn\_mu0.1|cicids2017|a=0.5|seed42 & 0.2778 & 0.3259 & 0.0481 \\
+with\_identifiers & snn & cicids2017 & abl\_snn\_with\_ids|cicids2017|a=0.5|seed42 & 0.7527 & 0.7649 & 0.0122 \\
+temporal\_clean & snn & edgeiiot & abl\_snn\_temporal|edgeiiot|a=0.5|seed42 & 0.7165 & 0.7356 & 0.0191 \\
+temporal\_clean & snn & toniot\_network & abl\_snn\_temporal|toniot\_network|a=0.5|seed42 & 0.6250 & 0.6257 & 0.0007 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% === table7_c2_pareto_xgb_alpha05.csv ===
+\begin{table}
+\caption{Table7 C2 Pareto Xgb Alpha05}
+\label{tab:table7_c2_pareto_xgb_alpha05}
+\begin{tabular}{rrrrrr}
+\toprule
+budget\_m & xgb\_rounds & macro\_f1 & model\_size\_mb & total\_bidir\_mb\_per\_client & size\_reduction\_pct \\
+\midrule
+3 & 25.0000 & 0.8502 & 0.9076 & 1.9842 & 94.3492 \\
+3 & 50.0000 & 0.8499 & 1.8152 & 2.8918 & 88.6975 \\
+3 & 100.0000 & 0.8495 & 3.6305 & 4.7070 & 77.3950 \\
+5 & 25.0000 & 0.8606 & 1.4672 & 2.5437 & 90.8700 \\
+5 & 50.0000 & 0.8630 & 2.9344 & 4.0109 & 81.7383 \\
+5 & 100.0000 & 0.8641 & 5.8687 & 6.9453 & 63.4808 \\
+7 & 25.0000 & 0.8613 & 2.0137 & 3.0903 & 87.4883 \\
+7 & 50.0000 & 0.8635 & 4.0274 & 5.1039 & 74.9758 \\
+7 & 100.0000 & 0.8651 & 8.0548 & 9.1313 & 49.9533 \\
+10 & 25.0000 & 0.8631 & 2.8226 & 3.8991 & 82.4842 \\
+10 & 50.0000 & 0.8662 & 5.6451 & 6.7217 & 64.9692 \\
+10 & 100.0000 & 0.8675 & 11.2903 & 12.3668 & 29.9383 \\
+15 & 25.0000 & 0.8646 & 4.0371 & 5.1136 & 75.0000 \\
+15 & 50.0000 & 0.8678 & 8.0741 & 9.1507 & 50.0000 \\
+15 & 100.0000 & 0.8690 & 16.1482 & 17.2248 & 0.0000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% === table8_extreme_skew_alpha01_all_families.csv ===
+\begin{table}
+\caption{Table8 Extreme Skew Alpha01 All Families}
+\label{tab:table8_extreme_skew_alpha01_all_families}
+\begin{tabular}{lrrrrr}
+\toprule
+Method & cicids2017 & ciciot2023 & edgeiiot & toniot\_network & Mean\_4DS \\
+\midrule
+XGB (pc\_c1\_calibrated) & 0.8950 & 0.7003 & 0.8864 & 0.8673 & 0.8372 \\
+XGB (c1\_reliability) & 0.8930 & 0.6941 & 0.9077 & 0.8517 & 0.8366 \\
+XGB (class\_support) & 0.8921 & 0.6833 & 0.9048 & 0.8449 & 0.8313 \\
+DT (c1\_reliability) & 0.8504 & 0.6452 & 0.8809 & 0.8493 & 0.8064 \\
+DT (pc\_c1\_calibrated) & 0.8504 & 0.6452 & 0.8809 & 0.8493 & 0.8064 \\
+DT (class\_support) & 0.8573 & 0.6511 & 0.8773 & 0.8324 & 0.8045 \\
+XGB (equal) & 0.8330 & 0.6052 & 0.7655 & 0.7918 & 0.7489 \\
+DT (equal) & 0.7369 & 0.5935 & 0.7839 & 0.7716 & 0.7215 \\
+ANN (oneshot\_c1\_reliability) & 0.6362 & 0.5937 & 0.8208 & 0.5594 & 0.6525 \\
+ANN (FedProx final) & 0.7306 & 0.5984 & 0.7468 & 0.4211 & 0.6242 \\
+ANN (oneshot\_equal) & 0.5315 & 0.6104 & 0.7471 & 0.4657 & 0.5887 \\
+XGB (sample\_weighted) & 0.4188 & 0.5259 & 0.6091 & 0.7193 & 0.5683 \\
+DT (sample\_weighted) & 0.3880 & 0.5355 & 0.6084 & 0.7094 & 0.5603 \\
+SNN (oneshot\_c1\_reliability) & 0.4615 & 0.5746 & 0.7020 & 0.4888 & 0.5567 \\
+SNN (FedProx final) & 0.6042 & 0.5263 & 0.3363 & 0.4543 & 0.4803 \\
+SNN (oneshot\_equal) & 0.2648 & 0.5706 & 0.5053 & 0.3276 & 0.4171 \\
+ANN (oneshot\_sample\_weighted) & 0.2371 & 0.5293 & 0.3561 & 0.4298 & 0.3881 \\
+SNN (oneshot\_sample\_weighted) & 0.1305 & 0.4522 & 0.3071 & 0.2869 & 0.2942 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% === table9_alpha01_c2_vs_random_pruning.csv ===
+\begin{table}
+\caption{Table9 Alpha01 C2 Vs Random Pruning}
+\label{tab:table9_alpha01_c2_vs_random_pruning}
+\begin{tabular}{rlrrrr}
+\toprule
+budget\_m & selector & macro\_f1 & class\_coverage\_pct & zero\_f1\_classes & model\_size\_mb \\
+\midrule
+3 & c2\_submodular & 0.6620 & 100.0000 & 0.0833 & 2.4156 \\
+3 & random\_equal & 0.4302 & 92.9117 & 1.4500 & 1.7417 \\
+3 & random\_pc\_c1\_calibrated & 0.5701 & 92.9117 & 0.9500 & 1.7417 \\
+5 & c2\_submodular & 0.7812 & 100.0000 & 0.0000 & 3.7967 \\
+5 & random\_equal & 0.5107 & 98.8383 & 1.2667 & 2.8321 \\
+5 & random\_pc\_c1\_calibrated & 0.6898 & 98.8383 & 0.2500 & 2.8321 \\
+7 & c2\_submodular & 0.8182 & 100.0000 & 0.0000 & 5.0921 \\
+7 & random\_equal & 0.5797 & 100.0000 & 0.8333 & 3.9816 \\
+7 & random\_pc\_c1\_calibrated & 0.7615 & 100.0000 & 0.0667 & 3.9816 \\
+10 & c2\_submodular & 0.8403 & 100.0000 & 0.0000 & 6.6514 \\
+10 & random\_equal & 0.6519 & 100.0000 & 0.6333 & 5.6679 \\
+10 & random\_pc\_c1\_calibrated & 0.7985 & 100.0000 & 0.0167 & 5.6679 \\
+15 & c2\_submodular & 0.8373 & 100.0000 & 0.0000 & 8.5832 \\
+15 & random\_equal & 0.7489 & 100.0000 & 0.2500 & 8.5832 \\
+15 & random\_pc\_c1\_calibrated & 0.8373 & 100.0000 & 0.0000 & 8.5832 \\
+\bottomrule
+\end{tabular}
+\end{table}
+

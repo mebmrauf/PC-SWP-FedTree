@@ -1,0 +1,9 @@
+Model,Variant,Apparent Loss vs Single Tree,TRUE FL Loss vs Bagged-15,Std (True FL Loss)
+DT,equal,-0.0104,0.0121,0.0114
+DT,sample_weighted,-0.0041,0.0185,0.0191
+DT,c1_reliability,-0.018,0.0045,0.0084
+DT,pc_c1_calibrated,-0.018,0.0045,0.0084
+XGB,equal,0.0159,0.0178,0.0135
+XGB,sample_weighted,0.0254,0.0273,0.0245
+XGB,c1_reliability,0.0076,0.0096,0.01
+XGB,pc_c1_calibrated,0.0007,0.0027,0.0066

@@ -1,0 +1,74 @@
+{
+  "edgeiiot": {
+    "sample_n": 200000,
+    "n_all_nan_cols": 1,
+    "n_constant_or_nan_cols": 36,
+    "n_inf_cells": 0,
+    "dup_rate_with_id_pct": 2.28,
+    "dup_rate_no_id_pct": 3.67,
+    "conflict_fh_groups": 0,
+    "conflict_rows": 0,
+    "n_high_skew_cols_gt2": 19,
+    "top5_skew": {
+      "arp.opcode": 25.02,
+      "arp.hw.size": 23.31,
+      "tcp.ack": 20.54,
+      "tcp.seq": 7.98,
+      "mqtt.topic_len": 4.23
+    }
+  },
+  "cicids2017": {
+    "sample_n": 137500,
+    "n_all_nan_cols": 0,
+    "n_constant_or_nan_cols": 8,
+    "n_inf_cells": 212,
+    "dup_rate_with_id_pct": 3.82,
+    "dup_rate_no_id_pct": 12.73,
+    "conflict_fh_groups": 3,
+    "conflict_rows": 20,
+    "n_high_skew_cols_gt2": 66,
+    "top5_skew": {
+      "act_data_pkt_fwd": 272.57,
+      "Fwd Header Length": 272.19,
+      "Fwd Header Length.1": 272.19,
+      "Subflow Fwd Packets": 272.07,
+      "Total Fwd Packets": 272.07
+    }
+  },
+  "toniot_network": {
+    "sample_n": 200000,
+    "n_all_nan_cols": 24,
+    "n_constant_or_nan_cols": 28,
+    "n_inf_cells": 0,
+    "dup_rate_with_id_pct": 2.32,
+    "dup_rate_no_id_pct": 57.07,
+    "conflict_fh_groups": 0,
+    "conflict_rows": 0,
+    "n_high_skew_cols_gt2": 16,
+    "top5_skew": {
+      "http_response_body_len": 446.62,
+      "dst_pkts": 430.24,
+      "http_request_body_len": 301.92,
+      "missed_bytes": 247.51,
+      "dst_ip_bytes": 240.48
+    }
+  },
+  "ciciot2023": {
+    "sample_n": 200000,
+    "n_all_nan_cols": 0,
+    "n_constant_or_nan_cols": 0,
+    "n_inf_cells": 4,
+    "dup_rate_with_id_pct": 14.59,
+    "dup_rate_no_id_pct": 14.59,
+    "conflict_fh_groups": 4317,
+    "conflict_rows": 12614,
+    "n_high_skew_cols_gt2": 33,
+    "top5_skew": {
+      "IAT": 264.05,
+      "Telnet": 192.04,
+      "cwr_flag_number": 183.86,
+      "ece_flag_number": 137.14,
+      "SMTP": 132.45
+    }
+  }
+}

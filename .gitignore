@@ -1,0 +1,28 @@
+# Raw datasets & materialized local splits/artifacts (too large for git)
+/Datasets/
+/artifacts/
+*.parquet
+
+# Private review documents, scratch work, and LaTeX build intermediates
+/Rejection/
+/kaggle_notebook/
+/kaggle_phase*/
+/elsevier_template/
+/manuscript_jnca/
+/paper_figures_camera_ready/
+/export_camera_ready_figures.py
+/Models.ipynb
+/PC_SWP_FedTree_Results_and_Reviewer_Resolution_Report.*
+
+# Python / Jupyter / macOS clutter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+Icon?
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.spl

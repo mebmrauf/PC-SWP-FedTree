@@ -1,0 +1,13 @@
+dataset,seed,n_classes,missing_client_class_pct,mean_classes_per_client,min_classes_per_client,single_class_clients,rarest_class_client_count
+edgeiiot,42,7,48.6,3.6,1,2,4
+edgeiiot,43,7,31.4,4.8,2,0,7
+edgeiiot,44,7,28.6,5.0,2,0,8
+cicids2017,42,7,39.0,4.27,1,1,5
+cicids2017,43,7,36.2,4.47,2,0,8
+cicids2017,44,7,49.5,3.53,1,2,6
+toniot_network,42,8,28.3,5.73,4,0,7
+toniot_network,43,8,32.5,5.4,2,0,8
+toniot_network,44,8,38.3,4.93,3,0,7
+ciciot2023,42,8,30.0,5.6,3,0,9
+ciciot2023,43,8,37.5,5.0,2,0,8
+ciciot2023,44,8,36.7,5.07,3,0,5

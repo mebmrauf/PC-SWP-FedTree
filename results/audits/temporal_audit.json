@@ -1,0 +1,58 @@
+{
+  "toniot_global_70_15_15": {
+    "train": {
+      "Reconnaissance": 356976,
+      "DDoS": 213728,
+      "DoS": 168607,
+      "WebAttack": 22648,
+      "Benign": 19906
+    },
+    "val": {
+      "DDoS": 94719,
+      "BruteForce": 68006,
+      "Benign": 4818
+    },
+    "test": {
+      "WebAttack": 105570,
+      "Malware": 29121,
+      "BruteForce": 17626,
+      "Benign": 15168,
+      "Spoofing": 58
+    }
+  },
+  "cicids2017_by_file": {
+    "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": {
+      "DDoS": 128027,
+      "Benign": 97718
+    },
+    "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": {
+      "Reconnaissance": 158930,
+      "Benign": 127537
+    },
+    "Friday-WorkingHours-Morning.pcap_ISCX.csv": {
+      "Benign": 189067,
+      "Malware": 1966
+    },
+    "Monday-WorkingHours.pcap_ISCX.csv": {
+      "Benign": 529918
+    },
+    "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv": {
+      "Benign": 288566,
+      "Malware": 36
+    },
+    "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": {
+      "Benign": 168186,
+      "BruteForce": 1507,
+      "WebAttack": 673
+    },
+    "Tuesday-WorkingHours.pcap_ISCX.csv": {
+      "Benign": 432074,
+      "BruteForce": 13835
+    },
+    "Wednesday-workingHours.pcap_ISCX.csv": {
+      "Benign": 440031,
+      "DoS": 252661,
+      "WebAttack": 11
+    }
+  }
+}
