@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PC-SWP-FedTree</title>
+  <title>RC-FedTree</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%230d9488'/%3E%3C/svg%3E" />
-  <meta name="description" content="Interactive research tool for PC-SWP-FedTree: Edge-Gateway sizing advisor, live prior-calibrated one-shot federated tree & submodular pruning sandbox, client-side zero-leakage IDS CSV auditor, and TreeSHAP/SNN diagnostics." />
+  <meta name="description" content="Interactive research hub for RC-FedTree: Drift-Adaptive, Byte-Budgeted, and Conformal Risk-Controlled One-Shot Federated Tree Ensembles for IoT Intrusion Warning Systems." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -17,9 +17,9 @@
   <!-- Top Navigation -->
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="PC-SWP-FedTree Home">
+      <a class="brand" href="#top" aria-label="RC-FedTree Home">
         <span class="brand-dot" aria-hidden="true"></span>
-        <span class="brand-name">PC-SWP-FedTree</span>
+        <span class="brand-name">RC-FedTree</span>
       </a>
 
       <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Toggle navigation menu">
@@ -31,7 +31,7 @@
           <button class="nav-tab is-active" type="button" data-tab="advisor">Edge Advisor</button>
           <button class="nav-tab" type="button" data-tab="sandbox">Live Sandbox</button>
           <button class="nav-tab" type="button" data-tab="auditor">CSV Auditor</button>
-          <button class="nav-tab" type="button" data-tab="forensics">SHAP &amp; SNN</button>
+          <button class="nav-tab" type="button" data-tab="forensics">Forensics &amp; Risk</button>
         </div>
         <a class="nav-link-ext" href="https://github.com/mebmrauf/PC-SWP-FedTree" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </nav>
@@ -43,10 +43,10 @@
     <section class="hero" id="top">
       <div class="container">
         <div class="hero-top">
-          <p class="eyebrow">72.4M Audited Flows · 4 Benchmarks · 2,984 Verified Evaluations</p>
-          <h1>Prior&#8209;Calibrated, Submodular&#8209;Pruned One&#8209;Shot Federated Trees for IoT Intrusion Detection</h1>
+          <p class="eyebrow">71.7M Audited Flows · 4 Zero-Pseudo-ID Benchmarks · 6,561 Verified Evaluations · 3 Formal Theorems</p>
+          <h1>Drift&#8209;Adaptive, Byte&#8209;Budgeted &amp; Conformal Risk&#8209;Controlled One&#8209;Shot Federated Trees</h1>
           <p class="lead">
-            Interactive benchmark explorer, live <code>PC-C1</code> &amp; <code>C2</code> simulator, and private in-browser zero-leakage CSV auditor accompanying the <strong>PC-SWP-FedTree</strong> study.
+            Interactive benchmark explorer, live <code>DA-PC</code> &amp; <code>C2-Knapsack</code> simulator, and private in-browser zero-leakage CSV auditor accompanying <strong>RC-FedTree</strong>.
           </p>
           <p class="authors-line">
             B M Rauf (<a href="https://orcid.org/0009-0003-2416-6937" target="_blank" rel="noopener noreferrer">ORCID</a>), Azmari Sultana, Sayeba Nasir, Raiyan Rahman <span>(Brac University)</span> · Jannatun Noor Mukta <span>(United International University)</span>
@@ -57,23 +57,23 @@
         <div class="metric-strip" aria-label="Headline verified metrics">
           <div class="metric-cell">
             <span class="metric-label">Overall Macro-F1</span>
-            <strong class="metric-value mono">0.8702</strong>
-            <span class="metric-sub">PC-C1 XGB · p &lt; 0.001 vs ANN/SNN</span>
+            <strong class="metric-value mono">0.8337</strong>
+            <span class="metric-sub">+27.3 pts vs FedLC ANN · Holm p &lt; 10&minus;9</span>
           </div>
           <div class="metric-cell">
-            <span class="metric-label">Extreme Skew (<span class="no-upper">&alpha;</span> = 0.1)</span>
-            <strong class="metric-value mono">+8.84 pts</strong>
-            <span class="metric-sub">vs Equal Avg (+26.90 vs Sample-Wt)</span>
+            <span class="metric-label">Conformal FPR (Thm. 3)</span>
+            <strong class="metric-value mono">0.80%</strong>
+            <span class="metric-sub">@ &alpha;<sub>SOC</sub> = 1% · 99.92% attacks caught</span>
           </div>
           <div class="metric-cell">
-            <span class="metric-label">Edge Compression (C2)</span>
-            <strong class="metric-value mono">&minus;80 to &minus;91%</strong>
-            <span class="metric-sub">0.95&ndash;2.93 MiB · 100% coverage</span>
+            <span class="metric-label">Byte Pruning (K = 100)</span>
+            <strong class="metric-value mono">&minus;92.1%</strong>
+            <span class="metric-sub">1.96 MiB UBJ · 99.3% of exact OPT</span>
           </div>
           <div class="metric-cell">
-            <span class="metric-label">ToN-IoT ID Leakage</span>
-            <strong class="metric-value mono">+10.3&ndash;16.8 pts</strong>
-            <span class="metric-sub">inflation · SNN FL +74% SOPs</span>
+            <span class="metric-label">Byzantine Defense (f = 3)</span>
+            <strong class="metric-value mono">0.793 vs 0.294</strong>
+            <span class="metric-sub">Winsorized MAD + JSD trust guard</span>
           </div>
         </div>
       </div>
@@ -151,11 +151,11 @@
                 <button class="seg-btn is-active" type="button" data-fam="all">All</button>
                 <button class="seg-btn" type="button" data-fam="XGB">XGB</button>
                 <button class="seg-btn" type="button" data-fam="DT">DT</button>
+                <button class="seg-btn" type="button" data-fam="RF">RF</button>
                 <button class="seg-btn" type="button" data-fam="ANN">ANN</button>
-                <button class="seg-btn" type="button" data-fam="SNN">SNN</button>
               </div>
               <div class="segmented" role="group" aria-label="Select benchmark regime">
-                <button class="seg-btn is-active" type="button" data-regime="overall">Primary (IID&ndash;0.5)</button>
+                <button class="seg-btn is-active" type="button" data-regime="overall">All 5 Skews (60 blks)</button>
                 <button class="seg-btn" type="button" data-regime="alpha01">Extreme (&alpha; = 0.1)</button>
                 <button class="seg-btn" type="button" data-regime="bagged">Bagged-15 FL Cost</button>
               </div>
@@ -358,7 +358,7 @@
 
         <article class="surface table-card">
           <div class="card-head wrap-head">
-            <h3>Reference: Our 72.4M-Row Four-Benchmark Audit</h3>
+            <h3>Reference: Our 71.7M-Row Zero-Pseudo-ID Four-Benchmark Audit</h3>
             <span class="status-pill status-ok">0 Clean-Hash Overlap</span>
           </div>
           <div class="table-scroll">
@@ -368,29 +368,30 @@
       </div>
     </section>
 
-    <!-- TAB 4: FORENSIC TREESHAP, LEAKAGE & SNN LAB -->
-    <section class="panel" id="tab-forensics" role="region" aria-label="Forensic TreeSHAP, Leakage, and SNN Diagnostics">
+    <!-- TAB 4: FORENSIC TREESHAP, CONFORMAL RISK CONTROL & BYZANTINE LAB -->
+    <section class="panel" id="tab-forensics" role="region" aria-label="Forensic TreeSHAP, Conformal SOC Risk Control, and Byzantine Diagnostics">
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="eyebrow">04 · Interpretability &amp; Failure Diagnostics</p>
-            <h2>TreeSHAP Leakage Proof &amp; SNN Sparsity Lab</h2>
+            <p class="eyebrow">04 · Forensics, Theorem 3 Risk Control &amp; Security</p>
+            <h2>TreeSHAP Forensics, Conformal SOC &amp; Byzantine Lab</h2>
           </div>
-          <p class="section-desc">Inspect how timestamps and ports hijack ToN-IoT attribution, how <code>PC-C1</code> recovers rare CICIoT2023 attacks, and why federation raises SNN synaptic ops by +74.2%.</p>
+          <p class="section-desc">Inspect zero-pseudo-ID TreeSHAP attributions across all 4 benchmarks, verify Theorem 3 <code>FCP-SOC</code> Benign FPR control, and audit Byzantine spoofing defense.</p>
         </div>
 
         <article class="surface">
           <div class="card-head wrap-head">
             <div>
               <h3>TreeSHAP Top-10 Feature Attribution</h3>
-              <p class="muted-small">Crimson = leaked testbed identifier; slate-ink = genuine flow/protocol feature.</p>
+              <p class="muted-small">Crimson = leaked identifier or pseudo-ID; slate-ink = genuine behavioral flow/protocol feature.</p>
             </div>
             <div class="segmented" role="group" aria-label="Select SHAP dataset">
               <button class="seg-btn is-active" type="button" data-shap="toniot_with_ids">ToN-IoT (IDs)</button>
               <button class="seg-btn" type="button" data-shap="toniot_clean">ToN-IoT (Clean)</button>
-              <button class="seg-btn" type="button" data-shap="edgeiiot_clean">Edge-IIoT</button>
-              <button class="seg-btn" type="button" data-shap="cicids2017_clean">CICIDS2017</button>
-              <button class="seg-btn" type="button" data-shap="ciciot2023_clean">CICIoT2023</button>
+              <button class="seg-btn" type="button" data-shap="edgeiiot_with_ids">Edge-IIoT (Pseudo-IDs)</button>
+              <button class="seg-btn" type="button" data-shap="edgeiiot_clean">Edge-IIoT (Clean)</button>
+              <button class="seg-btn" type="button" data-shap="cicids2017_clean">CICIDS17*</button>
+              <button class="seg-btn" type="button" data-shap="ciciot2023_clean">CICIoT23</button>
             </div>
           </div>
           <div class="svg-wrap" id="shapChart"></div>
@@ -399,34 +400,34 @@
         <div class="two-col-grid">
           <article class="surface">
             <div class="card-head wrap-head">
-              <h3>CICIoT2023 Rare-Class Recovery (&alpha; = 0.5)</h3>
-              <span class="status-pill status-ok">WebAttack +11.16 pts</span>
+              <h3>Theorem 3: FCP-SOC Benign FPR vs. Target</h3>
+              <span class="status-pill status-ok">0.80% @ 1% SLA</span>
             </div>
-            <div class="svg-wrap" id="ciciotChart"></div>
+            <div class="svg-wrap" id="conformalChart"></div>
           </article>
 
           <article class="surface">
             <div class="card-head wrap-head">
-              <h3>SNN Sparsity Erosion Under FL</h3>
-              <span class="status-pill status-err">+74.2% SOPs/flow</span>
+              <h3>Byzantine Metadata-Spoofing Defense (f = 0..3)</h3>
+              <span class="status-pill status-ok">0.793 vs 0.294 F1</span>
             </div>
-            <div class="svg-wrap" id="snnSopsChart"></div>
+            <div class="svg-wrap" id="byzantineChart"></div>
           </article>
         </div>
 
         <div class="two-col-grid">
           <article class="surface">
             <div class="card-head wrap-head">
-              <h3>Leakage vs. Clean vs. Temporal (&alpha; = 0.5)</h3>
-              <span class="pill-meta">XGBoost PC-C1</span>
+              <h3>Leakage vs. Clean vs. Temporal (DA-PC)</h3>
+              <span class="pill-meta">3-Seed Mean</span>
             </div>
             <div class="svg-wrap" id="leakageChart"></div>
           </article>
 
           <article class="surface">
             <div class="card-head wrap-head">
-              <h3>C2 Submodular vs. Random Pruning (&alpha; = 0.1)</h3>
-              <span class="status-pill status-ok">100% Coverage</span>
+              <h3>Byte-Matched C2-Knapsack vs. Baselines (&alpha; = 0.1)</h3>
+              <span class="status-pill status-ok">99.3% Exact OPT</span>
             </div>
             <div class="svg-wrap" id="pruningChart"></div>
           </article>
@@ -437,8 +438,8 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p><strong>PC-SWP-FedTree</strong> · MIT License · Client-side verified JSONL dashboard</p>
-      <p class="footer-note">Scope: 500k stratified caps, honest-but-curious simulated clients (K=15), and cloud CPU/GPU proxies.</p>
+      <p><strong>RC-FedTree</strong> · MIT License · Verified 6,561-record interactive research hub</p>
+      <p class="footer-note">Zero-pickle UBJ serialization · K = 15..100 simulated gateways · Natural-prevalence &amp; temporal splits · TimberStrike privacy scope disclosed.</p>
     </div>
   </footer>
 

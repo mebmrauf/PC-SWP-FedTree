@@ -1,0 +1,22 @@
+method_a,method_b,n_blocks,mean_delta,median_delta,block_wins,block_losses,wilcoxon_method,p_raw,demsar_n_ds,demsar_ds_wins,demsar_per_ds_delta,p_holm
+xgb__pc_fixed_05,xgb__equal,60,0.05395,0.03161,53,7,approx,1.9177548500958351e-10,4,4,"{'cicids2017': 0.11034, 'ciciot2023': 0.03656, 'edgeiiot': 0.02511, 'toniot_network': 0.04378}",2.8766322751437525e-09
+xgb__pc_fixed_05,xgb__sample_weighted,60,0.07763,0.03236,53,7,approx,2.1106868421131569e-10,4,4,"{'cicids2017': 0.12011, 'ciciot2023': 0.06199, 'edgeiiot': 0.05715, 'toniot_network': 0.07125}",2.9549615789584195e-09
+xgb__pc_fixed_05,xgb__class_support,60,0.02431,0.01954,50,10,approx,6.890099984365577e-09,4,3,"{'cicids2017': 0.04781, 'ciciot2023': 0.02309, 'edgeiiot': -0.00356, 'toniot_network': 0.0299}",7.579109982802135e-08
+xgb__pc_fixed_05,xgb__c1_reliability,60,0.01313,0.00873,45,14,approx,2.974182460203402e-07,4,3,"{'cicids2017': 0.03205, 'ciciot2023': 0.01332, 'edgeiiot': -0.00131, 'toniot_network': 0.00845}",2.3793459681627215e-06
+xgb__pc_fixed_05,xgb__pc_glob,60,0.01329,0.00904,43,17,approx,2.6439482668270063e-06,4,3,"{'cicids2017': 0.03577, 'ciciot2023': 0.01257, 'edgeiiot': -0.00153, 'toniot_network': 0.00635}",1.5863689600962038e-05
+xgb__pc_fixed_05,xgb__da_pc,60,0.01498,0.00852,45,15,approx,3.163711889075546e-06,4,4,"{'cicids2017': 0.02595, 'ciciot2023': 0.01098, 'edgeiiot': 0.01449, 'toniot_network': 0.00849}",1.5863689600962038e-05
+xgb__da_pc,xgb__equal,60,0.03897,0.01547,51,5,approx,1.3043975761800733e-08,4,4,"{'cicids2017': 0.0844, 'ciciot2023': 0.02558, 'edgeiiot': 0.01063, 'toniot_network': 0.03529}",1.3043975761800732e-07
+xgb__da_pc,xgb__sample_weighted,60,0.06265,0.01678,47,9,approx,2.3022542614914318e-08,4,4,"{'cicids2017': 0.09416, 'ciciot2023': 0.05101, 'edgeiiot': 0.04266, 'toniot_network': 0.06276}",2.0720288353422887e-07
+xgb__da_pc,xgb__class_support,60,0.00934,0.0054,38,16,approx,0.00048041824690786057,4,3,"{'cicids2017': 0.02187, 'ciciot2023': 0.01211, 'edgeiiot': -0.01804, 'toniot_network': 0.02141}",0.0019216729876314423
+xgb__pc_fixed_05,xgb_reg__pc_fixed_05,60,0.03993,0.01452,56,4,approx,7.633193187178702e-11,4,4,"{'cicids2017': 0.08056, 'ciciot2023': 0.01196, 'edgeiiot': 0.05258, 'toniot_network': 0.01463}",1.2213109099485923e-09
+xgb__pc_fixed_05,lgbm__c1_reliability,60,0.09144,0.01829,49,11,approx,2.9663071409270014e-09,4,4,"{'cicids2017': 0.28945, 'ciciot2023': 0.02086, 'edgeiiot': 0.00045, 'toniot_network': 0.055}",3.559568569112402e-08
+xgb__pc_fixed_05,rf__c1_reliability,60,0.04116,0.045,52,7,approx,9.724930042025674e-10,4,4,"{'cicids2017': 0.06698, 'ciciot2023': 0.04405, 'edgeiiot': 0.00205, 'toniot_network': 0.05157}",1.2642409054633375e-08
+xgb__pc_fixed_05,xgb_cyclic_fl__cyclic_10r,36,0.22458,0.05633,30,6,exact,4.2922329157590866e-07,4,4,"{'cicids2017': 0.23297, 'ciciot2023': 0.26887, 'edgeiiot': 0.09533, 'toniot_network': 0.30112}",3.0045630410313606e-06
+xgb__pc_fixed_05,ann__fedavg_ce,60,0.27824,0.25138,60,0,approx,1.6295557943119345e-11,4,4,"{'cicids2017': 0.13243, 'ciciot2023': 0.10352, 'edgeiiot': 0.59489, 'toniot_network': 0.28214}",3.4220671680550625e-10
+xgb__pc_fixed_05,ann__fedprox_ce_mu0001,60,0.28278,0.25685,60,0,approx,1.6295557943119345e-11,4,4,"{'cicids2017': 0.14291, 'ciciot2023': 0.10509, 'edgeiiot': 0.59544, 'toniot_network': 0.28769}",3.4220671680550625e-10
+xgb__pc_fixed_05,ann__fedrs_ce,60,0.2835,0.26107,60,0,approx,1.6295557943119345e-11,4,4,"{'cicids2017': 0.13545, 'ciciot2023': 0.11115, 'edgeiiot': 0.5955, 'toniot_network': 0.29191}",3.4220671680550625e-10
+xgb__pc_fixed_05,ann__fedlc_ce,60,0.27302,0.23551,60,0,approx,1.6295557943119345e-11,4,4,"{'cicids2017': 0.13108, 'ciciot2023': 0.10231, 'edgeiiot': 0.58448, 'toniot_network': 0.27422}",3.4220671680550625e-10
+xgb__pc_fixed_05,ann__oneshot_ce_c1_reliability,60,0.24029,0.1889,60,0,approx,1.6295557943119345e-11,4,4,"{'cicids2017': 0.1207, 'ciciot2023': 0.06685, 'edgeiiot': 0.53308, 'toniot_network': 0.24053}",3.4220671680550625e-10
+xgb__pc_fixed_05,xgb__equal,12,0.14324,0.10298,12,0,exact,0.00048828125,4,4,"{'cicids2017': 0.28123, 'ciciot2023': 0.09047, 'edgeiiot': 0.1256, 'toniot_network': 0.07568}",0.0019216729876314423
+xgb__pc_fixed_05,xgb__c1_reliability,12,0.01265,0.00946,10,2,exact,0.0068359375,4,4,"{'cicids2017': 0.02558, 'ciciot2023': 0.01289, 'edgeiiot': 0.0028, 'toniot_network': 0.00934}",0.0068359375
+xgb__da_pc,xgb__equal,12,0.11118,0.06785,12,0,exact,0.00048828125,4,4,"{'cicids2017': 0.24365, 'ciciot2023': 0.07472, 'edgeiiot': 0.05857, 'toniot_network': 0.06777}",0.0019216729876314423

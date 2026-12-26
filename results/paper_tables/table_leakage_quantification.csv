@@ -1,0 +1,16 @@
+ablation,dataset,stage,variant,macro_f1,d_in
+cicids2017_hard_ids,cicids2017,centralized,centralized,0.9841,82.0
+cicids2017_hard_ids,cicids2017,federated,da_pc,0.9182,82.0
+cicids2017_hard_ids,cicids2017,federated,equal,0.8387,82.0
+cicids2017_os_fingerprints,cicids2017,centralized,centralized,0.9802,82.0
+cicids2017_os_fingerprints,cicids2017,federated,da_pc,0.9195,82.0
+cicids2017_os_fingerprints,cicids2017,federated,equal,0.8386,82.0
+edgeiiot_hard_ids,edgeiiot,centralized,centralized,0.901,74.3333
+edgeiiot_hard_ids,edgeiiot,federated,da_pc,0.8587,74.3333
+edgeiiot_hard_ids,edgeiiot,federated,equal,0.8291,74.3333
+edgeiiot_pseudo_ids_only,edgeiiot,centralized,centralized,0.8475,75.3333
+edgeiiot_pseudo_ids_only,edgeiiot,federated,da_pc,0.8497,75.3333
+edgeiiot_pseudo_ids_only,edgeiiot,federated,equal,0.8223,75.3333
+toniot_hard_ids,toniot_network,centralized,centralized,0.989,46.0
+toniot_hard_ids,toniot_network,federated,da_pc,0.9808,46.0
+toniot_hard_ids,toniot_network,federated,equal,0.9791,46.0

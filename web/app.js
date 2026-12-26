@@ -1088,62 +1088,65 @@ function renderGroupedBarSvg(selector, categories, series, yLabel, maxYFixed = n
 function renderForensicsCharts() {
   renderShapChart();
 
-  const cls = Object.keys(DATA.ciciot_per_class.equal.per_class_f1);
-  renderGroupedBarSvg("#ciciotChart", cls.map((c) => c === "Reconnaissance" ? "Recon" : c), [
-    { name: "Equal", color: "#a1a1aa", values: cls.map((c) => DATA.ciciot_per_class.equal.per_class_f1[c]) },
-    { name: "C1-Rel", color: "#0d9488", values: cls.map((c) => DATA.ciciot_per_class.c1_reliability.per_class_f1[c]) },
-    { name: "PC-C1", color: "#0f172a", values: cls.map((c) => DATA.ciciot_per_class.pc_c1_calibrated.per_class_f1[c]) },
-  ], "Per-Class Test F1", 1.05);
+  const cf = DATA.conformal_soc || [];
+  renderGroupedBarSvg("#conformalChart", cf.map((r) => `α=${r.alpha_soc_pct}%`), [
+    { name: "FCP-SOC (Ours)", color: "#0d9488", values: cf.map((r) => r.fcp_soc_fpr), extra: cf.map((r) => `Auto-Block TPR ${r.fcp_soc_tpr}%`) },
+    { name: "FedCP-QQ", color: "#2563eb", values: cf.map((r) => r.fedcp_qq_fpr) },
+    { name: "Temp Scaling", color: "#d97706", values: cf.map((r) => r.temp_scale_fpr) },
+    { name: "Raw Argmax", color: "#be123c", values: cf.map((r) => r.argmax_fpr) },
+  ], "Empirical Benign FPR (%)", 5.5);
 
-  const sops = DATA.snn_sparsity;
-  renderGroupedBarSvg("#snnSopsChart", sops.map((s) => DS_LABELS[s.dataset]), [
-    { name: "Centralized SNN", color: "#0d9488", values: sops.map((s) => s.cent_sops_k), extra: sops.map((s) => `Spike rate ${s.cent_spike_pct}%`) },
-    { name: "Federated FedProx SNN", color: "#be123c", values: sops.map((s) => s.fed_sops_k), extra: sops.map((s) => `Spike rate ${s.fed_spike_pct}%`) },
-  ], "Synaptic Ops / Flow (kSOPs)", 155);
+  const bz = DATA.byzantine_spoof || [];
+  renderGroupedBarSvg("#byzantineChart", bz.map((r) => `f = ${r.f} / 15`), [
+    { name: "RC-FedTree Robust", color: "#0d9488", values: bz.map((r) => r.rc_robust) },
+    { name: "Equal Avg", color: "#64748b", values: bz.map((r) => r.equal) },
+    { name: "Un-defended PC-C1", color: "#be123c", values: bz.map((r) => r.undefended) },
+  ], "Test Macro-F1", 1.0);
 
-  const lk = DATA.leakage_temporal;
+  const lk = DATA.leakage_temporal || [];
   renderGroupedBarSvg("#leakageChart", lk.map((r) => DS_LABELS[r.dataset]), [
     { name: "With IDs (Leaked)", color: "#be123c", values: lk.map((r) => r.xgb_with_ids) },
     { name: "Clean Stratified", color: "#0f172a", values: lk.map((r) => r.xgb_clean) },
-    { name: "Clean Temporal (C1)", color: "#b45309", values: lk.map((r) => r.xgb_temporal_c1) },
+    { name: "Temporal (DA-PC)", color: "#0d9488", values: lk.map((r) => r.xgb_temporal_dapc) },
   ], "Test Macro-F1", 1.05);
 
   const W = 600, H = 265, m = { t: 28, r: 22, b: 44, l: 50 };
   const pw = W - m.l - m.r, ph = H - m.t - m.b;
-  const ms = [3, 5, 7, 10, 15];
-  const sx = (v) => m.l + ((v - 3) / 12) * pw;
-  const sy = (v) => m.t + ph - ((v - 0.4) / 0.5) * ph;
+  const sx = (v) => m.l + ((v - 0.35) / 1.85) * pw;
+  const sy = (v) => m.t + ph - ((v - 0.55) / 0.28) * ph;
 
   let grid = "";
-  for (let v = 0.4; v <= 0.901; v += 0.1) {
+  for (let v = 0.55; v <= 0.831; v += 0.07) {
     const y = sy(v);
     grid += `<line x1="${m.l}" y1="${y.toFixed(1)}" x2="${W - m.r}" y2="${y.toFixed(1)}" stroke="#e4e4e7" stroke-width="1"/>`;
     grid += `<text x="${m.l - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#71717a" font-family="JetBrains Mono,monospace">${v.toFixed(2)}</text>`;
   }
-  ms.forEach((mv) => {
-    grid += `<text x="${sx(mv).toFixed(1)}" y="${H - m.b + 16}" text-anchor="middle" font-size="10.5" fill="#3f3f46" font-family="JetBrains Mono,monospace">M=${mv}</text>`;
+  [0.5, 1.0, 1.5, 2.0].forEach((mb) => {
+    grid += `<text x="${sx(mb).toFixed(1)}" y="${H - m.b + 16}" text-anchor="middle" font-size="10.5" fill="#3f3f46" font-family="JetBrains Mono,monospace">${mb.toFixed(1)} MiB</text>`;
   });
 
   const seriesCfg = [
-    { key: "c2_submodular", name: "C2 Submodular + PC-C1", color: "#0f172a", dash: "" },
-    { key: "random_pc_c1_calibrated", name: "Random + PC-C1", color: "#b45309", dash: "5 3" },
-    { key: "random_equal", name: "Random + Equal", color: "#be123c", dash: "2 3" },
+    { key: "c2_knapsack_ours", name: "C2-Knapsack (Ours)", color: "#0d9488", dash: "" },
+    { key: "byte_top_nk", name: "Byte Top-n_k", color: "#d97706", dash: "5 3" },
+    { key: "byte_random_5x", name: "Byte Random (5x)", color: "#be123c", dash: "2 3" },
+    { key: "divfl_only", name: "DivFL-Only", color: "#7c3aed", dash: "4 2" },
   ];
   let lines = "", leg = "", lx = m.l;
   seriesCfg.forEach((sc) => {
-    const pts = DATA.alpha01_pruning_curves.filter((r) => r.selector === sc.key).sort((a, b) => a.budget_m - b.budget_m);
-    const d = pts.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.budget_m).toFixed(1)},${sy(p.macro_f1).toFixed(1)}`).join(" ");
+    const pts = (DATA.knapsack_byte_curves || []).filter((r) => r.selector === sc.key).sort((a, b) => a.actual_mb - b.actual_mb);
+    if (!pts.length) return;
+    const d = pts.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.actual_mb).toFixed(1)},${sy(p.macro_f1).toFixed(1)}`).join(" ");
     lines += `<path d="${d}" fill="none" stroke="${sc.color}" stroke-width="2.3" ${sc.dash ? `stroke-dasharray="${sc.dash}"` : ""}/>`;
     pts.forEach((p) => {
-      lines += `<circle class="svg-interactive" data-tt-title="${escHtml(sc.name + " (M=" + p.budget_m + ")")}" data-tt-detail="${escHtml("F1 " + p.macro_f1 + " · Coverage " + p.coverage_pct + "% · Size " + p.size_mb + " MiB")}" cx="${sx(p.budget_m).toFixed(1)}" cy="${sy(p.macro_f1).toFixed(1)}" r="5" fill="${sc.color}" stroke="#fff" stroke-width="1.4"/>`;
+      lines += `<circle class="svg-interactive" data-tt-title="${escHtml(sc.name + " (" + p.actual_mb + " MiB)")}" data-tt-detail="${escHtml("F1 " + p.macro_f1 + " · Coverage " + p.coverage_pct + "% · Cap " + p.budget_mb + " MiB")}" cx="${sx(p.actual_mb).toFixed(1)}" cy="${sy(p.macro_f1).toFixed(1)}" r="4.8" fill="${sc.color}" stroke="#fff" stroke-width="1.3"/>`;
     });
-    leg += `<line x1="${lx}" y1="11" x2="${lx + 14}" y2="11" stroke="${sc.color}" stroke-width="2.4" ${sc.dash ? `stroke-dasharray="${sc.dash}"` : ""}/>
-            <text x="${lx + 18}" y="15" font-size="10.2" fill="#3f3f46" font-family="Inter,sans-serif">${sc.name}</text>`;
-    lx += sc.name.length * 6.1 + 30;
+    leg += `<line x1="${lx}" y1="11" x2="${lx + 12}" y2="11" stroke="${sc.color}" stroke-width="2.4" ${sc.dash ? `stroke-dasharray="${sc.dash}"` : ""}/>
+            <text x="${lx + 16}" y="15" font-size="9.8" fill="#3f3f46" font-family="Inter,sans-serif">${sc.name}</text>`;
+    lx += sc.name.length * 5.8 + 24;
   });
-  $("#pruningChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="C2 submodular pruning vs random pruning">${grid}${leg}${lines}
+  $("#pruningChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Byte-matched C2-Knapsack pruning vs baselines">${grid}${leg}${lines}
     <line x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}" stroke="#a1a1aa" stroke-width="1.1"/>
-    <text x="${m.l + pw / 2}" y="${H - 6}" text-anchor="middle" font-size="10.5" fill="#52525b" font-weight="600" font-family="Inter,sans-serif">Selected Client Budget M (out of K = 15)</text>
+    <text x="${m.l + pw / 2}" y="${H - 6}" text-anchor="middle" font-size="10.5" fill="#52525b" font-weight="600" font-family="Inter,sans-serif">Actual Measured XGBoost UBJ Size (MiB, B = 25)</text>
   </svg>`;
 }
 

@@ -1,0 +1,11 @@
+stage,model_family,variant,macro_f1,best_val_macro_f1,benign_fpr,cpu_infer_ms_per_1k,gpu_infer_ms_per_1k
+centralized_bagged15,ann,cent_bagged15_ce,0.7882,0.7882,0.0472,,
+centralized_bagged15,dt,bagged15_clean,0.8468,,0.0445,2.9761,
+centralized_bagged15,xgb,bagged15_clean,0.8591,,0.0393,84.4842,
+centralized_single,ann,cent_single_ce,0.7876,0.7926,0.0516,2.5512,0.4319
+centralized_single,ann,cent_single_focal,0.8196,0.8425,0.053,2.0298,0.346
+centralized_single,dt,single_clean,0.8292,,0.0717,0.1842,
+centralized_single,lgbm,single_clean,0.7312,,0.0498,19.2566,
+centralized_single,rf,single_clean,0.8297,,0.0418,8.0385,
+centralized_single,xgb,single_clean,0.8546,,0.0412,5.8549,
+centralized_single,xgb_reg,single_clean,0.8477,,0.0449,5.3554,

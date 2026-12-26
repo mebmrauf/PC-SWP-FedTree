@@ -1,0 +1,40 @@
+feature,mean_abs_shap,xgb_gain,is_hard_id,is_pseudo_or_os
+Number,3.618818,0.29761294,False,False
+Tot sum,0.81080925,0.1741026,False,False
+AVG,0.5332409,0.08619533,False,False
+Header_Length,0.28174737,0.019089393,False,False
+Std,0.24666414,0.013358323,False,False
+Min,0.22834112,0.055903394,False,False
+IAT,0.22704206,0.007123457,False,False
+Max,0.18724953,0.014470257,False,False
+Rate,0.17964286,0.0040899394,False,False
+HTTPS,0.178017,0.030779602,False,False
+psh_flag_number,0.1519442,0.01978417,False,False
+Time_To_Live,0.13475013,0.006204567,False,False
+TCP,0.107076265,0.0064753946,False,False
+syn_flag_number,0.1052815,0.027136398,False,False
+ICMP,0.099708535,0.018498722,False,False
+ack_count,0.09622927,0.008476546,False,False
+fin_flag_number,0.09246084,0.046048354,False,False
+syn_count,0.08655677,0.01426216,False,False
+ARP,0.08502652,0.0046937848,False,False
+UDP,0.08479827,0.003269366,False,False
+ack_flag_number,0.07931136,0.0024171853,False,False
+Protocol Type,0.07164296,0.015501299,False,False
+DNS,0.06327515,0.0017990787,False,False
+HTTP,0.05183569,0.004550822,False,False
+rst_flag_number,0.04365001,0.0101817455,False,False
+SSH,0.013670299,0.061955247,False,False
+rst_count,0.01261714,0.011571426,False,False
+fin_count,0.010176612,0.025420964,False,False
+DHCP,0.0061202855,0.0010782442,False,False
+ece_flag_number,0.0013461235,0.0038457804,False,False
+IGMP,0.00082473486,0.00077004486,False,False
+IRC,0.00052794965,0.0006857308,False,False
+cwr_flag_number,0.00033758493,0.0010307282,False,False
+SMTP,2.2933616e-05,0.00025841754,False,False
+Telnet,8.483068e-06,0.0013586028,False,False
+LLC,0.0,0.0,False,False
+IPv,0.0,0.0,False,False
+Tot size,0.0,0.0,False,False
+Variance,0.0,0.0,False,False

@@ -1,93 +1,68 @@
-# PC-SWP-FedTree: Prior-Calibrated, Submodular-Pruned One-Shot Federated Tree Ensembles for IoT Intrusion Detection
+# RC-FedTree: Drift-Adaptive, Byte-Budgeted, and Conformal Risk-Controlled One-Shot Federated Tree Ensembles for IoT Intrusion Warning Systems
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Live Interactive Hub](https://img.shields.io/badge/Live_Demo-Cloudflare_Pages-0d9488.svg)](https://pc-swp-fedtree.pages.dev/)
+[![Live Interactive Hub](https://img.shields.io/badge/Live%20Explorer-pc--swp--fedtree.pages.dev-0d9488?style=flat-square)](https://pc-swp-fedtree.pages.dev/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0f172a?style=flat-square)](LICENSE)
 
-**Interactive Web Tool:** [pc-swp-fedtree.pages.dev](https://pc-swp-fedtree.pages.dev/) — Edge-Gateway Sizing Advisor, Live `PC-C1` & `C2` Simulator, Client-Side Zero-Leakage IDS CSV Auditor (with clean CSV export), and TreeSHAP/SNN Diagnostics.
-
-Official code, zero-leakage preprocessing pipeline, verified evaluation logs (**2,984 evaluation records**: 1,256 core multi-seed model/aggregation evaluations + 1,728 post-hoc C2 pruning evaluations), statistical tables (`MixedLM`, $N=864$; paired Holm–Bonferroni Wilcoxon tests), and camera-ready vector figures for:
-
-> **PC-SWP-FedTree: Prior-Calibrated, Submodular-Pruned One-Shot Federated Tree Ensembles versus Neural and Spiking Networks for IoT Intrusion Detection under Extreme Label Skew**  
-> B M Rauf, Azmari Sultana, Sayeba Nasir, Raiyan Rahman, and Jannatun Noor Mukta
+Official reproducibility repository for **RC-FedTree** (*Elsevier Knowledge-Based Systems* submission), comprising **6,561 verified evaluation records** across **71,677,441 audited raw network flows** from four pseudo-ID-purged benchmarks (**Edge-IIoTset**, **Engelen-2021 Improved CICIDS2017**, **ToN-IoT Network**, and **CICIoT2023**).
 
 ---
 
-## Key Highlights
+## Four-Pillar Architecture & Formal Guarantees
 
-- **PC-SWP-FedTree (C1 + C2):** Data-free local Bayes prior-shift calibration + support–reliability weighting (`PC-C1`) paired with greedy monotone submodular client selection and XGBoost booster truncation (`C2`) — requiring **zero central server data** and **1 communication round**.
-- **Clean Multi-Seed Benchmark (`MixedLM`, $N=864$):** `XGB (PC-C1)` achieves **0.8702 Macro-F1** (95% CI `[0.844, 0.894]`, Macro-AUC `0.9928`), significantly outperforming FedProx ANN (`0.7924`), FedProx SNN (`0.7367`), and matched One-Shot ANN/SNN ensembles (`0.7500` / `0.6873`, all $p < 0.001$) while reducing true federation loss vs. matched centralized **Bagged-15** controls to **`+0.27` points**.
-- **Extreme Pathological Skew ($\alpha = 0.1$, 33–42% missing client–class pairs):** `XGB (PC-C1)` achieves **0.8373 Macro-F1** (**+8.84 pts** over equal averaging, **+26.90 pts** over sample-size weighting), while `C2` (`M=10, B=25`, `1.66 MiB`, `–80.4%` size) reaches **0.8443** — surpassing even the full unpruned 15-client ensemble.
-- **Data-Free Edge Compression ($\alpha = 0.5$):** `C2` compresses federated XGBoost from `16.15 MiB` down to **`1.47–2.93 MiB` (`–81.7%` to `–90.9%`)** with `100%` class coverage while still beating the matched $\alpha=0.5$ full unpruned `XGB (equal)` baseline (`0.8498`).
-- **Forensic Leakage & Neuromorphic SNN Diagnostics:** Removing testbed identifiers (`ts`, ports, IPs) exposes **`+10.3` to `+16.8` pts** of leakage inflation on ToN-IoT (verified via TreeSHAP). Excluding LIF parameters from federated averaging collapses SNN Macro-F1 by **`–24.9` to `–41.8` pts**, and federation drives a **`+74.2%` surge in SNN synaptic operations** (`72.0k -> 125.5k` SOPs/flow).
-
----
-
-## Repository Structure
-
-```text
-PC-SWP-FedTree/
-├── notebooks/
-│   ├── 01_eda_audit.ipynb                      # 72.4M-row forensic audit (duplicates, conflicts, label mapping)
-│   ├── 02_zero_leakage_splits.ipynb            # Clean stratified (3 seeds) + temporal/file-grouped splits
-│   ├── 03_trees_and_pc_swp_fedtree.ipynb       # DT/XGB, Bagged-15, PC-C1, C2 Pareto, leakage/temporal, TreeSHAP
-│   ├── 04a_neural_ann_fl_and_ensembles.ipynb   # FedProx ANN, Matched One-Shot ANN, 19 targeted ablations
-│   ├── 04b_neural_snn_fl_and_ablations.ipynb   # FastLIF SNN, FedProx/One-Shot SNN, 15 ablations + SOPs audit
-│   ├── 05a_extreme_skew_alpha01_trees.ipynb    # Extreme skew (alpha=0.1) trees + C2 vs random pruning
-│   ├── 05b_extreme_skew_alpha01_neural.ipynb   # Extreme skew (alpha=0.1) FedProx & One-Shot ANN/SNN
-│   └── 06_stats_mixedlm_and_figures.ipynb      # Dataset-blocked MixedLM, effect sizes, all 9 tables & figures
-├── scripts/
-│   └── export_camera_ready_figures.py          # Exports all 9 figures in Vector PDF, EPS, and 1200 DPI PNG
-├── web/                                        # Zero-dependency Cloudflare Pages interactive web app (Edge Advisor, Sandbox, CSV Auditor, SHAP/SNN)
-├── results/
-│   ├── audits/                                 # Phase 1 & 2 JSON audit manifests (zero-overlap verification)
-│   ├── metrics/                                # All verified JSONL/CSV outputs (2,984 records, TreeSHAP, sparsity)
-│   └── paper_tables/                           # All 9 CSV tables, latex_tables.tex, and mixedlm_summary.txt
-├── figures/                                    # Camera-ready vector PDF figures (Figure_1.pdf .. Figure_9.pdf)
-├── requirements.txt
-└── LICENSE
-```
+1. **Pillar 1 — Common-Target-Prior Calibration & Unlabeled MLLS-EM (`Theorem 1`):**
+   - Aligns heterogeneous non-IID clients to a shared target prior $\pi^{\mathrm{tgt}}$ (`RC-FedTree-Bal`, `RC-FedTree-Glob`, and unlabeled MAP-shrunk MLLS-EM `RC-FedTree-DA`), proving exact cross-client likelihood-ratio invariance, an exact total-variation missing-support distortion bound ($\mathrm{TV} = m_k(x)$), and strict concavity / global convergence of unlabeled EM.
+   - Replaces degenerate constant sole-holder voting with a calibrated one-class `IsolationForest` guard (unit-test Macro-F1: `0.0769 → 0.9736`).
+2. **Pillar 2 — Data-Free Diversity-Aware Knapsack Submodular Pruning (`Theorem 2`):**
+   - Optimizes sum-normalized class coverage plus data-free Jensen–Shannon feature-gain/prior facility-location diversity over **exact measured XGBoost UBJ byte costs** (zero `pickle`) with a provable $\frac{1}{2}(1-e^{-1})$ guarantee.
+   - Achieves **99.27% mean optimality** (100% median) vs. exact branch-and-bound on $K=15$ and compresses $K=100$ ensembles by **92.1%** (`32.02 → 1.96 MiB` in `37.9 ms`) with **100% class coverage**.
+3. **Pillar 3 — Federated Conformal SOC Risk Control (`FCP-SOC`, `Theorem 3`):**
+   - Aggregates `<1 KiB` 256-bin upper-edge 1D score histograms per class into a three-way **Auto-Clear / Auto-Block / Analyst-Escalation** warning rule with finite-sample Benign $\mathrm{FPR} \le \alpha_{\mathrm{SOC}}$ and rare-attack coverage $\ge 1-\alpha_{\mathrm{att}}$.
+   - At $\alpha_{\mathrm{SOC}}=1\%$: **0.80% Benign FPR** (`0.77%` natural-prevalence, **6× fewer false alarms** than raw argmax), **95.75% Auto-Block recall** (`+5.50 pts` over `FedCP-QQ` with `-6.61 pts` lower analyst escalation), and **99.92% total attacks caught**.
+4. **Pillar 4 — Safe UBJ Serialization & Byzantine Metadata Defense (`D2-lite`):**
+   - Zero `pickle` deserialization; Winsorized counts ($2\times$ median), MAD-capped reliabilities, and unlabeled JSD divergence trust down-weighting sustain **0.793 vs. 0.294 Macro-F1** under $f=3/15$ metadata spoofers claiming $(n_k=10^9, r_k=1.0)$.
 
 ---
 
-## Local Setup & Quick Reproduction
+## Headline Verified Results (6,561 Audited Evaluations)
 
-### 1. Environment Installation
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-### 2. Instant Table & Figure Reproduction (No Raw Datasets Required)
-All verified evaluation outputs (`results/metrics/*.jsonl`, `results/audits/*.json`) are included in this repository so you can immediately regenerate every statistical test, LaTeX table, and vector figure locally in under 15 seconds:
-
-```bash
-# Regenerate all 9 figures (Vector PDF, EPS, and 1200 DPI PNG)
-python3 scripts/export_camera_ready_figures.py
-
-# Or run the full MixedLM + table + figure notebook
-jupyter lab notebooks/06_stats_mixedlm_and_figures.ipynb
-```
-
-### 3. Full End-to-End Local Pipeline Reproduction (From Raw CSVs)
-Download the four public benchmark datasets and place them under `./Datasets/` (or set `IOT_IDS_DATA_DIR=/path/to/datasets`):
-- `Datasets/Edge-IIoTset/` — [Edge-IIoTset (IEEE Dataport)](https://doi.org/10.21227/mbc1-1h68) (`DNN-EdgeIIoT-dataset.csv`)
-- `Datasets/CICIDS2017/` — [CICIDS2017 (UNB CIC)](https://www.unb.ca/cic/datasets/ids-2017.html) (`*.csv`)
-- `Datasets/TON-IoT/` — [ToN-IoT Network (UNSW)](https://research.unsw.edu.au/projects/toniot-datasets) (`*.csv`)
-- `Datasets/CICIoT2023/` — [CICIoT2023 (UNB CIC)](https://www.unb.ca/cic/datasets/iotdataset-2023.html) (`*.csv`)
-
-Then run the notebooks sequentially from `notebooks/`:
-1. `01_eda_audit.ipynb` → writes JSON forensic audits to `results/audits/`
-2. `02_zero_leakage_splits.ipynb` → writes deduplicated zero-overlap Parquet splits to `artifacts/splits/`
-3. `03_trees_and_pc_swp_fedtree.ipynb` → runs centralized, Bagged-15, `PC-SWP-FedTree` (C1+C2), leakage/temporal ablations, and TreeSHAP (CPU)
-4. `04a_neural_ann_fl_and_ensembles.ipynb` → runs 3-seed ANN FedProx, matched one-shot ANN ensembles, and 19 ablations (auto-detects multi-GPU CUDA / single-GPU / CPU)
-5. `04b_neural_snn_fl_and_ablations.ipynb` → runs 3-seed `FastLIF` SNN FedProx, matched one-shot SNN ensembles, and 15 ablations (auto-detects CUDA / CPU)
-6. `05a_extreme_skew_alpha01_trees.ipynb` → runs $\alpha=0.1$ trees and C2 submodular vs. 5-draw random pruning
-7. `05b_extreme_skew_alpha01_neural.ipynb` → runs $\alpha=0.1$ ANN & SNN FedProx vs. One-Shot ensembles
-8. `06_stats_mixedlm_and_figures.ipynb` → computes dataset-blocked `MixedLM` ($N=864$), bootstrap CIs, effect sizes, LaTeX tables, and figures
+| Method | Runs | Macro-F1 [95% CI] | Acc. | PR-AUC | Ben. FPR | Total kWh | Bidir. MiB | CPU ms/1k |
+|---|---:|---|---:|---:|---:|---:|---:|---:|
+| **XGB `RC-FedTree-Bal` (Ours)** | 60 | **0.8337** [0.830, 0.837] | 0.9500 | 0.8695 | 4.73% | 0.000426 | 13.92 | 65.3 |
+| **XGB `RC-FedTree-Glob` (Ours)** | 60 | 0.8204 [0.817, 0.824] | **0.9513** | 0.8689 | **4.35%** | 0.000426 | 13.92 | — |
+| **XGB `RC-FedTree-DA` (Ours)** | 60 | 0.8187 [0.813, 0.824] | 0.9485 | 0.8688 | 4.58% | 0.000426 | 13.92 | 65.3 |
+| **XGB `C2-Knapsack` (1.0 MiB, $\alpha=0.1$)** | 12 | **0.7791** (100% cov.) | — | — | **0.79%** (FCP) | 0.000426 | **~1.8** | **14.9** |
+| DT `RC-FedTree` | 60 | 0.8137 [0.809, 0.818] | 0.9466 | 0.8434 | 5.36% | 0.000201 | 2.21 | 8.5 |
+| RF (FedRand) `C1-Rel` | 60 | 0.7925 [0.789, 0.797] | 0.9478 | 0.8542 | 4.95% | 0.000244 | 36.31 | 114.7 |
+| XGB `Equal Avg` | 60 | 0.7797 [0.772, 0.789] | 0.9463 | 0.8694 | 4.22% | 0.000217 | 13.92 | 59.8 |
+| LightGBM `C1-Rel` | 60 | 0.7422 [0.730, 0.755] | 0.9409 | 0.8211 | 5.32% | 0.000727 | 24.87 | 195.9 |
+| XGB `Cyclic FL (10 rounds)` | 36 | 0.6084 [0.579, 0.645] | 0.7568 | 0.6792 | 28.76% | 0.000033 | 5.42 | — |
+| ANN `One-Shot C1-Rel (CE)` | 60 | 0.5934 [0.584, 0.602] | 0.8830 | 0.7433 | 11.48% | 0.000937 | 6.95 | 38.4 |
+| ANN `FedLC (CE, 50r)` | 60 | 0.5607 [0.553, 0.569] | 0.8535 | 0.6917 | 12.84% | 0.000766 | 43.45 | 2.53 |
+| ANN `FedAvg (CE, 50r)` | 60 | 0.5554 [0.549, 0.563] | 0.8531 | 0.6888 | 12.71% | 0.000743 | 43.45 | 2.67 |
+| ANN `FedProx (CE, 50r)` | 60 | 0.5509 [0.544, 0.558] | 0.8526 | 0.6927 | 12.97% | 0.000757 | 43.45 | 2.66 |
+| ANN `FedRS (CE, 50r)` | 60 | 0.5502 [0.543, 0.558] | 0.8476 | 0.6842 | 13.51% | 0.000749 | 43.45 | 2.66 |
 
 ---
+
+## Reproducible Pipeline (`notebooks/`)
+
+1. [`KB01_forensic_splits_and_audits.ipynb`](notebooks/KB01_forensic_splits_and_audits.ipynb) — 71.7M-row raw audit, 16 Edge-IIoT ID/pseudo-ID purge (`99.74%` duplicate/conflict collapse discovery), Engelen-2021 Improved CICIDS2017 cleaning + legacy diff, zero-hash-overlap stratified/temporal/natural-prevalence splits, and zero-duplication Dirichlet partition audits (`K ∈ {15, 50, 100}`).
+2. [`KB02_trees_dapc_conformal_byzantine.ipynb`](notebooks/KB02_trees_dapc_conformal_byzantine.ipynb) — 3-seed tree benchmark (`XGB`, `XGB-Reg`, `DT`, `RF/FedRand`, `LightGBM`, `CatBoost`, `Cyclic FL-XGB`), `IsolationForest` sole-holder unit test, hyperparameter sweeps, `y_alt` label-mapping sensitivity, Byzantine spoofing ($f=0..3$), temporal drift, and 4-dataset TreeSHAP.
+3. [`KB02b_conformal_exact_verification.ipynb`](notebooks/KB02b_conformal_exact_verification.ipynb) — Exact exchangeable Theorem 3 verification of `FCP-SOC` vs. `FedCP-QQ`, Temperature Scaling, and Raw Argmax across capped and natural-prevalence uncapped tests plus unaligned-EM exchangeability ablation.
+4. [`KB03_knapsack_pruning_and_k100.ipynb`](notebooks/KB03_knapsack_pruning_and_k100.ipynb) — Exact UBJ-byte `C2-Knapsack` Pareto evaluation vs. `DivFL`, `Top-n_k`, and byte-matched `Random (5×)`, branch-and-bound exact optimality (`99.27%`), and $K \in \{50, 100\}$ scalability.
+5. [`KB04_neural_fair_sota_fl.ipynb`](notebooks/KB04_neural_fair_sota_fl.ipynb) — Strict 100-epoch parity unweighted-CE `FedAvg`, `FedProx`, `FedRS`, `FedLC`, matched One-Shot CE ANNs, Centralized Single & Bagged-15 ANNs, plus FocalLoss FPR confound proof (`18.45%` vs `12.71%`).
+6. [`KB05_stats_theorems_and_figures.ipynb`](notebooks/KB05_stats_theorems_and_figures.ipynb) — Deduplicated 37-variant `MixedLM` ($N=2{,}220$), `(dataset, alpha)`-stratified cluster bootstrap ($B=5{,}000$), committed exact/approx Wilcoxon + Holm–Bonferroni + Demšar ($N_{\mathrm{ds}}=4$) tables, and all 7 vector PDF figures (`figures/fig1`–`fig7`).
+
+---
+
+## Directory Layout
+
+- `notebooks/`: Complete verified `KB01`–`KB05` + `KB02b` pipeline (zero `pickle`).
+- `results/metrics/`: All raw JSONL evaluation records (`6,561` audited records) & 4-dataset TreeSHAP CSVs.
+- `results/paper_tables/`: All 13 publication CSV tables + `mixedlm_summary.txt`.
+- `figures/`: All 7 publication vector PDFs + `graphical_abstract.pdf` / `.png`.
+- `web/`: Static zero-`px` responsive interactive research hub deployed on Cloudflare Pages (`https://pc-swp-fedtree.pages.dev/`).
 
 ## License
 
-This repository is released under the [MIT License](LICENSE).
+MIT License — see [`LICENSE`](LICENSE).

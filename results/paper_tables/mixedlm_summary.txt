@@ -1,36 +1,112 @@
-                                                Mixed Linear Model Regression Results
-======================================================================================================================================
-Model:                                       MixedLM                           Dependent Variable:                           macro_f1 
-No. Observations:                            864                               Method:                                       REML     
-No. Groups:                                  4                                 Scale:                                        0.0020   
-Min. group size:                             216                               Log-Likelihood:                               1373.7116
-Max. group size:                             216                               Converged:                                    Yes      
-Mean group size:                             216.0                                                                                    
---------------------------------------------------------------------------------------------------------------------------------------
-                                                                                           Coef.  Std.Err.    z    P>|z| [0.025 0.975]
---------------------------------------------------------------------------------------------------------------------------------------
-Intercept                                                                                   0.882    0.046  19.320 0.000  0.792  0.971
-C(method, Treatment(reference='XGB (pc_c1_calibrated)'))[T.ANN (FedProx final)]            -0.078    0.009  -8.612 0.000 -0.096 -0.060
-C(method, Treatment(reference='XGB (pc_c1_calibrated)'))[T.ANN (oneshot_c1_reliability)]   -0.114    0.009 -12.662 0.000 -0.132 -0.097
-C(method, Treatment(reference='XGB (pc_c1_calibrated)'))[T.ANN (oneshot_equal)]            -0.120    0.009 -13.298 0.000 -0.138 -0.102
-C(method, Treatment(reference='XGB (pc_c1_calibrated)'))[T.ANN (oneshot_pc_c1_calibrated)] -0.246    0.009 -27.175 0.000 -0.263 -0.228
-C(method, Treatment(reference='XGB (pc_c1_calibrated)'))[T.ANN (oneshot_sample_weighted)]  -0.111    0.009 -12.294 0.000 -0.129 -0.093
-C(method, Treatment(reference='XGB (pc_c1_calibrated)'))[T.DT (c1_reliability)]            -0.012    0.009  -1.350 0.177 -0.030  0.006
-C(method, Treatment(reference='XGB (pc_c1_calibrated)'))[T.DT (class_support)]             -0.015    0.009  -1.683 0.092 -0.033  0.003
-C(method, Treatment(reference='XGB (pc_c1_calibrated)'))[T.DT (equal)]                     -0.020    0.009  -2.191 0.028 -0.038 -0.002
-C(method, Treatment(reference='XGB (pc_c1_calibrated)'))[T.DT (pc_c1_calibrated)]          -0.012    0.009  -1.350 0.177 -0.030  0.006
-C(method, Treatment(reference='XGB (pc_c1_calibrated)'))[T.DT (sample_weighted)]           -0.026    0.009  -2.890 0.004 -0.044 -0.008
-C(method, Treatment(reference='XGB (pc_c1_calibrated)'))[T.SNN (FedProx final)]            -0.133    0.009 -14.768 0.000 -0.151 -0.116
-C(method, Treatment(reference='XGB (pc_c1_calibrated)'))[T.SNN (oneshot_c1_reliability)]   -0.175    0.011 -15.631 0.000 -0.197 -0.153
-C(method, Treatment(reference='XGB (pc_c1_calibrated)'))[T.SNN (oneshot_equal)]            -0.182    0.011 -16.242 0.000 -0.204 -0.160
-C(method, Treatment(reference='XGB (pc_c1_calibrated)'))[T.SNN (oneshot_pc_c1_calibrated)] -0.305    0.011 -27.289 0.000 -0.327 -0.283
-C(method, Treatment(reference='XGB (pc_c1_calibrated)'))[T.SNN (oneshot_sample_weighted)]  -0.198    0.011 -17.697 0.000 -0.220 -0.176
-C(method, Treatment(reference='XGB (pc_c1_calibrated)'))[T.XGB (c1_reliability)]           -0.007    0.009  -0.767 0.443 -0.025  0.011
-C(method, Treatment(reference='XGB (pc_c1_calibrated)'))[T.XGB (class_support)]            -0.011    0.009  -1.188 0.235 -0.028  0.007
-C(method, Treatment(reference='XGB (pc_c1_calibrated)'))[T.XGB (equal)]                    -0.015    0.009  -1.678 0.093 -0.033  0.003
-C(method, Treatment(reference='XGB (pc_c1_calibrated)'))[T.XGB (sample_weighted)]          -0.025    0.009  -2.731 0.006 -0.042 -0.007
-C(alpha_str, Treatment(reference='iid'))[T.0.5]                                            -0.025    0.004  -6.230 0.000 -0.033 -0.017
-C(alpha_str, Treatment(reference='iid'))[T.1.0]                                            -0.013    0.004  -2.933 0.003 -0.022 -0.004
-C(alpha_str, Treatment(reference='iid'))[T.2.0]                                            -0.007    0.004  -1.645 0.100 -0.016  0.001
-Group Var                                                                                   0.008    0.150                            
-======================================================================================================================================
+EXACT MIXEDLM SUMMARY (N_variants=37, N_obs=2220, ref=xgb__da_pc)
+AIC additive=-3382.99 | AIC interaction (method*alpha)=-3317.95 | AIC block-RE=-3239.69
+
+=== MODEL A: DATASET-GROUPED ADDITIVE ===
+                           Mixed Linear Model Regression Results
+===========================================================================================
+Model:                        MixedLM             Dependent Variable:             macro_f1 
+No. Observations:             2220                Method:                         ML       
+No. Groups:                   4                   Scale:                          0.0122   
+Min. group size:              555                 Log-Likelihood:                 1734.4952
+Max. group size:              555                 Converged:                      Yes      
+Mean group size:              555.0                                                        
+-------------------------------------------------------------------------------------------
+                                                Coef.  Std.Err.    z    P>|z| [0.025 0.975]
+-------------------------------------------------------------------------------------------
+Intercept                                        0.759    0.034  22.132 0.000  0.692  0.826
+C(method_cat)[T.ann__fedavg_ce]                 -0.263    0.020 -13.078 0.000 -0.303 -0.224
+C(method_cat)[T.ann__fedlc_ce]                  -0.258    0.020 -12.818 0.000 -0.298 -0.219
+C(method_cat)[T.ann__fedprox_ce_mu0001]         -0.268    0.020 -13.303 0.000 -0.307 -0.228
+C(method_cat)[T.ann__fedrs_ce]                  -0.269    0.020 -13.339 0.000 -0.308 -0.229
+C(method_cat)[T.ann__oneshot_ce_c1_reliability] -0.225    0.020 -11.192 0.000 -0.265 -0.186
+C(method_cat)[T.ann__oneshot_ce_class_support]  -0.235    0.020 -11.675 0.000 -0.274 -0.196
+C(method_cat)[T.ann__oneshot_ce_da_pc]          -0.227    0.020 -11.289 0.000 -0.267 -0.188
+C(method_cat)[T.ann__oneshot_ce_equal]          -0.268    0.020 -13.297 0.000 -0.307 -0.228
+C(method_cat)[T.dt__c1_reliability]             -0.005    0.020  -0.247 0.805 -0.044  0.034
+C(method_cat)[T.dt__class_support]              -0.003    0.020  -0.173 0.863 -0.043  0.036
+C(method_cat)[T.dt__da_pc]                      -0.005    0.020  -0.247 0.805 -0.044  0.034
+C(method_cat)[T.dt__equal]                      -0.030    0.020  -1.486 0.137 -0.069  0.010
+C(method_cat)[T.dt__pc_fixed_05]                -0.005    0.020  -0.247 0.805 -0.044  0.034
+C(method_cat)[T.dt__pc_glob]                    -0.005    0.020  -0.247 0.805 -0.044  0.034
+C(method_cat)[T.dt__sample_weighted]            -0.045    0.020  -2.260 0.024 -0.085 -0.006
+C(method_cat)[T.lgbm__c1_reliability]           -0.076    0.020  -3.798 0.000 -0.116 -0.037
+C(method_cat)[T.lgbm__class_support]            -0.101    0.020  -5.006 0.000 -0.140 -0.061
+C(method_cat)[T.lgbm__da_pc]                    -0.077    0.020  -3.827 0.000 -0.116 -0.038
+C(method_cat)[T.lgbm__equal]                    -0.131    0.020  -6.491 0.000 -0.170 -0.091
+C(method_cat)[T.rf__c1_reliability]             -0.026    0.020  -1.301 0.193 -0.066  0.013
+C(method_cat)[T.rf__class_support]              -0.043    0.020  -2.152 0.031 -0.083 -0.004
+C(method_cat)[T.rf__da_pc]                      -0.027    0.020  -1.327 0.184 -0.066  0.013
+C(method_cat)[T.rf__equal]                      -0.062    0.020  -3.067 0.002 -0.101 -0.022
+C(method_cat)[T.xgb__c1_reliability]             0.002    0.020   0.092 0.927 -0.038  0.041
+C(method_cat)[T.xgb__class_support]             -0.009    0.020  -0.464 0.643 -0.049  0.030
+C(method_cat)[T.xgb__equal]                     -0.039    0.020  -1.936 0.053 -0.078  0.000
+C(method_cat)[T.xgb__pc_fixed_05]                0.015    0.020   0.744 0.457 -0.024  0.054
+C(method_cat)[T.xgb__pc_glob]                    0.002    0.020   0.084 0.933 -0.038  0.041
+C(method_cat)[T.xgb__sample_weighted]           -0.063    0.020  -3.112 0.002 -0.102 -0.023
+C(method_cat)[T.xgb_reg__c1_reliability]        -0.040    0.020  -1.998 0.046 -0.080 -0.001
+C(method_cat)[T.xgb_reg__class_support]         -0.064    0.020  -3.199 0.001 -0.104 -0.025
+C(method_cat)[T.xgb_reg__da_pc]                 -0.041    0.020  -2.037 0.042 -0.080 -0.002
+C(method_cat)[T.xgb_reg__equal]                 -0.102    0.020  -5.058 0.000 -0.141 -0.062
+C(method_cat)[T.xgb_reg__pc_fixed_05]           -0.025    0.020  -1.240 0.215 -0.064  0.015
+C(method_cat)[T.xgb_reg__pc_glob]               -0.044    0.020  -2.178 0.029 -0.083 -0.004
+C(method_cat)[T.xgb_reg__sample_weighted]       -0.129    0.020  -6.428 0.000 -0.169 -0.090
+C(alpha)[T.0.5]                                  0.077    0.007  10.466 0.000  0.063  0.092
+C(alpha)[T.1.0]                                  0.073    0.007   9.884 0.000  0.059  0.088
+C(alpha)[T.2.0]                                  0.080    0.007  10.785 0.000  0.065  0.094
+C(alpha)[T.iid]                                  0.067    0.007   9.103 0.000  0.053  0.082
+Group Var                                        0.004    0.025                            
+===========================================================================================
+
+
+=== MODEL B: BLOCK-GROUPED (dataset x seed x alpha RE) ===
+                           Mixed Linear Model Regression Results
+===========================================================================================
+Model:                        MixedLM             Dependent Variable:             macro_f1 
+No. Observations:             2220                Method:                         ML       
+No. Groups:                   60                  Scale:                          0.0122   
+Min. group size:              37                  Log-Likelihood:                 1658.8471
+Max. group size:              37                  Converged:                      Yes      
+Mean group size:              37.0                                                         
+-------------------------------------------------------------------------------------------
+                                                Coef.  Std.Err.    z    P>|z| [0.025 0.975]
+-------------------------------------------------------------------------------------------
+Intercept                                        0.819    0.017  48.822 0.000  0.786  0.852
+C(method_cat)[T.ann__fedavg_ce]                 -0.263    0.020 -13.052 0.000 -0.303 -0.224
+C(method_cat)[T.ann__fedlc_ce]                  -0.258    0.020 -12.793 0.000 -0.298 -0.219
+C(method_cat)[T.ann__fedprox_ce_mu0001]         -0.268    0.020 -13.277 0.000 -0.307 -0.228
+C(method_cat)[T.ann__fedrs_ce]                  -0.269    0.020 -13.312 0.000 -0.308 -0.229
+C(method_cat)[T.ann__oneshot_ce_c1_reliability] -0.225    0.020 -11.170 0.000 -0.265 -0.186
+C(method_cat)[T.ann__oneshot_ce_class_support]  -0.235    0.020 -11.651 0.000 -0.275 -0.195
+C(method_cat)[T.ann__oneshot_ce_da_pc]          -0.227    0.020 -11.266 0.000 -0.267 -0.188
+C(method_cat)[T.ann__oneshot_ce_equal]          -0.268    0.020 -13.270 0.000 -0.307 -0.228
+C(method_cat)[T.dt__c1_reliability]             -0.005    0.020  -0.246 0.805 -0.045  0.035
+C(method_cat)[T.dt__class_support]              -0.003    0.020  -0.172 0.863 -0.043  0.036
+C(method_cat)[T.dt__da_pc]                      -0.005    0.020  -0.246 0.805 -0.045  0.035
+C(method_cat)[T.dt__equal]                      -0.030    0.020  -1.483 0.138 -0.069  0.010
+C(method_cat)[T.dt__pc_fixed_05]                -0.005    0.020  -0.246 0.805 -0.045  0.035
+C(method_cat)[T.dt__pc_glob]                    -0.005    0.020  -0.246 0.805 -0.045  0.035
+C(method_cat)[T.dt__sample_weighted]            -0.045    0.020  -2.256 0.024 -0.085 -0.006
+C(method_cat)[T.lgbm__c1_reliability]           -0.076    0.020  -3.791 0.000 -0.116 -0.037
+C(method_cat)[T.lgbm__class_support]            -0.101    0.020  -4.996 0.000 -0.140 -0.061
+C(method_cat)[T.lgbm__da_pc]                    -0.077    0.020  -3.819 0.000 -0.117 -0.037
+C(method_cat)[T.lgbm__equal]                    -0.131    0.020  -6.478 0.000 -0.170 -0.091
+C(method_cat)[T.rf__c1_reliability]             -0.026    0.020  -1.298 0.194 -0.066  0.013
+C(method_cat)[T.rf__class_support]              -0.043    0.020  -2.148 0.032 -0.083 -0.004
+C(method_cat)[T.rf__da_pc]                      -0.027    0.020  -1.324 0.185 -0.066  0.013
+C(method_cat)[T.rf__equal]                      -0.062    0.020  -3.061 0.002 -0.101 -0.022
+C(method_cat)[T.xgb__c1_reliability]             0.002    0.020   0.092 0.927 -0.038  0.041
+C(method_cat)[T.xgb__class_support]             -0.009    0.020  -0.463 0.644 -0.049  0.030
+C(method_cat)[T.xgb__equal]                     -0.039    0.020  -1.932 0.053 -0.079  0.001
+C(method_cat)[T.xgb__pc_fixed_05]                0.015    0.020   0.742 0.458 -0.025  0.055
+C(method_cat)[T.xgb__pc_glob]                    0.002    0.020   0.084 0.933 -0.038  0.041
+C(method_cat)[T.xgb__sample_weighted]           -0.063    0.020  -3.106 0.002 -0.102 -0.023
+C(method_cat)[T.xgb_reg__c1_reliability]        -0.040    0.020  -1.994 0.046 -0.080 -0.001
+C(method_cat)[T.xgb_reg__class_support]         -0.064    0.020  -3.193 0.001 -0.104 -0.025
+C(method_cat)[T.xgb_reg__da_pc]                 -0.041    0.020  -2.033 0.042 -0.081 -0.001
+C(method_cat)[T.xgb_reg__equal]                 -0.102    0.020  -5.048 0.000 -0.141 -0.062
+C(method_cat)[T.xgb_reg__pc_fixed_05]           -0.025    0.020  -1.237 0.216 -0.064  0.015
+C(method_cat)[T.xgb_reg__pc_glob]               -0.044    0.020  -2.173 0.030 -0.083 -0.004
+C(method_cat)[T.xgb_reg__sample_weighted]       -0.129    0.020  -6.415 0.000 -0.169 -0.090
+Group Var                                        0.005    0.008                            
+===========================================================================================
+
