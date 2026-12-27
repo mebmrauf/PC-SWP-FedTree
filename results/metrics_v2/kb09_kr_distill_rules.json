@@ -1,0 +1,1208 @@
+{
+  "edgeiiot": [
+    {
+      "rule_id": 4,
+      "conditions": [
+        "mqtt.conack.flags__0_0 > 0.500",
+        "http.request.method__0_0 <= 0.500",
+        "http.request.version__0 <= 0.500",
+        "http.file_data > 0.500",
+        "tcp.payload > 497.000"
+      ],
+      "predicted_class": 3,
+      "class_name": "Reconnaissance",
+      "mitre_tactic": "Reconnaissance (TA0043)",
+      "mitre_technique": "T1595",
+      "recommended_action": "Log scanner footprint and tighten firewall port exposure",
+      "coverage_count": 323,
+      "confidence": 1.0,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 5,
+      "conditions": [
+        "mqtt.conack.flags__0_0 > 0.500",
+        "http.request.method__0_0 <= 0.500",
+        "http.request.version__0 > 0.500",
+        "tcp.len <= 309.500"
+      ],
+      "predicted_class": 1,
+      "class_name": "DDoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1498",
+      "recommended_action": "Rate-limit / upstream scrub / blackhole source prefix",
+      "coverage_count": 26,
+      "confidence": 0.995826406645003,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 2,
+      "conditions": [
+        "mqtt.conack.flags__0_0 > 0.500",
+        "http.request.method__0_0 <= 0.500",
+        "http.request.version__0 <= 0.500",
+        "http.file_data <= 0.500",
+        "http.request.full_uri > 98.000"
+      ],
+      "predicted_class": 4,
+      "class_name": "BruteForce",
+      "mitre_tactic": "Credential Access (TA0006)",
+      "mitre_technique": "T1110",
+      "recommended_action": "Enforce exponential backoff / temporary IP block / MFA alert",
+      "coverage_count": 24,
+      "confidence": 1.0,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 7,
+      "conditions": [
+        "mqtt.conack.flags__0_0 > 0.500",
+        "http.request.method__0_0 > 0.500"
+      ],
+      "predicted_class": 6,
+      "class_name": "Malware",
+      "mitre_tactic": "Execution / C2 (TA0002/TA0011)",
+      "mitre_technique": "T1071",
+      "recommended_action": "Quarantine endpoint and trigger host forensic triage",
+      "coverage_count": 39,
+      "confidence": 0.5108162510963155,
+      "soc_decision": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 0,
+      "conditions": [
+        "mqtt.conack.flags__0_0 <= 0.500"
+      ],
+      "predicted_class": 0,
+      "class_name": "Benign",
+      "mitre_tactic": "None",
+      "mitre_technique": "N/A",
+      "recommended_action": "Allow and continue passive monitoring",
+      "coverage_count": 397,
+      "confidence": 1.0,
+      "soc_decision": "Auto-Clear"
+    },
+    {
+      "rule_id": 3,
+      "conditions": [
+        "mqtt.conack.flags__0_0 > 0.500",
+        "http.request.method__0_0 <= 0.500",
+        "http.request.version__0 <= 0.500",
+        "http.file_data > 0.500",
+        "tcp.payload <= 497.000"
+      ],
+      "predicted_class": 3,
+      "class_name": "Reconnaissance",
+      "mitre_tactic": "Reconnaissance (TA0043)",
+      "mitre_technique": "T1595",
+      "recommended_action": "Log scanner footprint and tighten firewall port exposure",
+      "coverage_count": 20,
+      "confidence": 1.0,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 6,
+      "conditions": [
+        "mqtt.conack.flags__0_0 > 0.500",
+        "http.request.method__0_0 <= 0.500",
+        "http.request.version__0 > 0.500",
+        "tcp.len > 309.500"
+      ],
+      "predicted_class": 1,
+      "class_name": "DDoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1498",
+      "recommended_action": "Rate-limit / upstream scrub / blackhole source prefix",
+      "coverage_count": 20,
+      "confidence": 0.9803552150946703,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 1,
+      "conditions": [
+        "mqtt.conack.flags__0_0 > 0.500",
+        "http.request.method__0_0 <= 0.500",
+        "http.request.version__0 <= 0.500",
+        "http.file_data <= 0.500",
+        "http.request.full_uri <= 98.000"
+      ],
+      "predicted_class": 3,
+      "class_name": "Reconnaissance",
+      "mitre_tactic": "Reconnaissance (TA0043)",
+      "mitre_technique": "T1595",
+      "recommended_action": "Log scanner footprint and tighten firewall port exposure",
+      "coverage_count": 27,
+      "confidence": 0.6531649967202323,
+      "soc_decision": "Analyst-Escalation"
+    }
+  ],
+  "cicids2017": [
+    {
+      "rule_id": 18,
+      "conditions": [
+        "Bwd Packet Length Std > 1297.743",
+        "Total Length of Fwd Packet > 41.000",
+        "Fwd Packet Length Std > 81.110",
+        "Total Bwd packets <= 9.500",
+        "Bwd Segment Size Avg > 865.982"
+      ],
+      "predicted_class": 2,
+      "class_name": "DoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1499",
+      "recommended_action": "Apply per-host connection cap and SYN/UDP flood filter",
+      "coverage_count": 7270,
+      "confidence": 0.9999190605466393,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 14,
+      "conditions": [
+        "Bwd Packet Length Std > 1297.743",
+        "Total Length of Fwd Packet <= 41.000"
+      ],
+      "predicted_class": 1,
+      "class_name": "DDoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1498",
+      "recommended_action": "Rate-limit / upstream scrub / blackhole source prefix",
+      "coverage_count": 4182,
+      "confidence": 1.0,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 1,
+      "conditions": [
+        "Bwd Packet Length Std <= 1297.743",
+        "Packet Length Mean <= 11.707",
+        "Total Length of Bwd Packet <= 166.000",
+        "Fwd IAT Min <= 1073.000",
+        "Total TCP Flow Time > 11891.000"
+      ],
+      "predicted_class": 3,
+      "class_name": "Reconnaissance",
+      "mitre_tactic": "Reconnaissance (TA0043)",
+      "mitre_technique": "T1595",
+      "recommended_action": "Log scanner footprint and tighten firewall port exposure",
+      "coverage_count": 762,
+      "confidence": 0.5910997301942166,
+      "soc_decision": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 4,
+      "conditions": [
+        "Bwd Packet Length Std <= 1297.743",
+        "Packet Length Mean <= 11.707",
+        "Total Length of Bwd Packet > 166.000",
+        "Packet Length Std <= 12.715"
+      ],
+      "predicted_class": 4,
+      "class_name": "BruteForce",
+      "mitre_tactic": "Credential Access (TA0006)",
+      "mitre_technique": "T1110",
+      "recommended_action": "Enforce exponential backoff / temporary IP block / MFA alert",
+      "coverage_count": 156,
+      "confidence": 1.0,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 7,
+      "conditions": [
+        "Bwd Packet Length Std <= 1297.743",
+        "Packet Length Mean > 11.707",
+        "Fwd PSH Flags <= 15.500",
+        "Bwd Segment Size Avg <= 32.071",
+        "Bwd Segment Size Avg > 31.967"
+      ],
+      "predicted_class": 6,
+      "class_name": "Malware",
+      "mitre_tactic": "Execution / C2 (TA0002/TA0011)",
+      "mitre_technique": "T1071",
+      "recommended_action": "Quarantine endpoint and trigger host forensic triage",
+      "coverage_count": 102,
+      "confidence": 0.9941983786088646,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 13,
+      "conditions": [
+        "Bwd Packet Length Std <= 1297.743",
+        "Packet Length Mean > 11.707",
+        "Fwd PSH Flags > 15.500",
+        "Total Length of Fwd Packet > 2211.500",
+        "Fwd PSH Flags > 76.500"
+      ],
+      "predicted_class": 5,
+      "class_name": "WebAttack",
+      "mitre_tactic": "Initial Access (TA0001)",
+      "mitre_technique": "T1190",
+      "recommended_action": "Route to WAF inspection and capture HTTP request evidence",
+      "coverage_count": 35,
+      "confidence": 0.34682449232556095,
+      "soc_decision": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 9,
+      "conditions": [
+        "Bwd Packet Length Std <= 1297.743",
+        "Packet Length Mean > 11.707",
+        "Fwd PSH Flags <= 15.500",
+        "Bwd Segment Size Avg > 32.071",
+        "Fwd Packet Length Max > 21.000"
+      ],
+      "predicted_class": 0,
+      "class_name": "Benign",
+      "mitre_tactic": "None",
+      "mitre_technique": "N/A",
+      "recommended_action": "Allow and continue passive monitoring",
+      "coverage_count": 55500,
+      "confidence": 0.9952785442549944,
+      "soc_decision": "Auto-Clear"
+    },
+    {
+      "rule_id": 0,
+      "conditions": [
+        "Bwd Packet Length Std <= 1297.743",
+        "Packet Length Mean <= 11.707",
+        "Total Length of Bwd Packet <= 166.000",
+        "Fwd IAT Min <= 1073.000",
+        "Total TCP Flow Time <= 11891.000"
+      ],
+      "predicted_class": 3,
+      "class_name": "Reconnaissance",
+      "mitre_tactic": "Reconnaissance (TA0043)",
+      "mitre_technique": "T1595",
+      "recommended_action": "Log scanner footprint and tighten firewall port exposure",
+      "coverage_count": 349,
+      "confidence": 0.9926261328210739,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 10,
+      "conditions": [
+        "Bwd Packet Length Std <= 1297.743",
+        "Packet Length Mean > 11.707",
+        "Fwd PSH Flags > 15.500",
+        "Total Length of Fwd Packet <= 2211.500",
+        "PSH Flag Count <= 34.500"
+      ],
+      "predicted_class": 4,
+      "class_name": "BruteForce",
+      "mitre_tactic": "Credential Access (TA0006)",
+      "mitre_technique": "T1110",
+      "recommended_action": "Enforce exponential backoff / temporary IP block / MFA alert",
+      "coverage_count": 137,
+      "confidence": 1.0,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 3,
+      "conditions": [
+        "Bwd Packet Length Std <= 1297.743",
+        "Packet Length Mean <= 11.707",
+        "Total Length of Bwd Packet <= 166.000",
+        "Fwd IAT Min > 1073.000",
+        "Fwd PSH Flags > 1.500"
+      ],
+      "predicted_class": 2,
+      "class_name": "DoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1499",
+      "recommended_action": "Apply per-host connection cap and SYN/UDP flood filter",
+      "coverage_count": 49,
+      "confidence": 1.0,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 8,
+      "conditions": [
+        "Bwd Packet Length Std <= 1297.743",
+        "Packet Length Mean > 11.707",
+        "Fwd PSH Flags <= 15.500",
+        "Bwd Segment Size Avg > 32.071",
+        "Fwd Packet Length Max <= 21.000"
+      ],
+      "predicted_class": 2,
+      "class_name": "DoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1499",
+      "recommended_action": "Apply per-host connection cap and SYN/UDP flood filter",
+      "coverage_count": 79,
+      "confidence": 0.4899828927872147,
+      "soc_decision": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 5,
+      "conditions": [
+        "Bwd Packet Length Std <= 1297.743",
+        "Packet Length Mean <= 11.707",
+        "Total Length of Bwd Packet > 166.000",
+        "Packet Length Std > 12.715"
+      ],
+      "predicted_class": 4,
+      "class_name": "BruteForce",
+      "mitre_tactic": "Credential Access (TA0006)",
+      "mitre_technique": "T1110",
+      "recommended_action": "Enforce exponential backoff / temporary IP block / MFA alert",
+      "coverage_count": 20,
+      "confidence": 0.9513211767203035,
+      "soc_decision": "Auto-Block"
+    }
+  ],
+  "toniot_network": [
+    {
+      "rule_id": 22,
+      "conditions": [
+        "duration > 9.082",
+        "src_ip_bytes <= 974.500",
+        "src_pkts > 1.500",
+        "proto__tcp > 0.500",
+        "conn_state__sf <= 0.500"
+      ],
+      "predicted_class": 1,
+      "class_name": "DDoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1498",
+      "recommended_action": "Rate-limit / upstream scrub / blackhole source prefix",
+      "coverage_count": 18568,
+      "confidence": 0.9953418826791403,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 12,
+      "conditions": [
+        "duration <= 9.082",
+        "service__http > 0.500",
+        "src_ip_bytes > 530.500",
+        "dst_pkts <= 8.500",
+        "conn_state__rsto <= 0.500"
+      ],
+      "predicted_class": 5,
+      "class_name": "WebAttack",
+      "mitre_tactic": "Initial Access (TA0001)",
+      "mitre_technique": "T1190",
+      "recommended_action": "Route to WAF inspection and capture HTTP request evidence",
+      "coverage_count": 16960,
+      "confidence": 0.9376155527571739,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 9,
+      "conditions": [
+        "duration <= 9.082",
+        "service__http > 0.500",
+        "src_ip_bytes <= 530.500",
+        "dst_bytes <= 3477.500",
+        "dst_bytes > 190.500"
+      ],
+      "predicted_class": 4,
+      "class_name": "BruteForce",
+      "mitre_tactic": "Credential Access (TA0006)",
+      "mitre_technique": "T1110",
+      "recommended_action": "Enforce exponential backoff / temporary IP block / MFA alert",
+      "coverage_count": 14663,
+      "confidence": 0.8273565341189758,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 5,
+      "conditions": [
+        "duration <= 9.082",
+        "service__http <= 0.500",
+        "conn_state__rej > 0.500",
+        "src_ip_bytes <= 46.000",
+        "src_ip_bytes > 42.000"
+      ],
+      "predicted_class": 3,
+      "class_name": "Reconnaissance",
+      "mitre_tactic": "Reconnaissance (TA0043)",
+      "mitre_technique": "T1595",
+      "recommended_action": "Log scanner footprint and tighten firewall port exposure",
+      "coverage_count": 1952,
+      "confidence": 1.0,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 6,
+      "conditions": [
+        "duration <= 9.082",
+        "service__http <= 0.500",
+        "conn_state__rej > 0.500",
+        "src_ip_bytes > 46.000",
+        "src_pkts <= 1.500"
+      ],
+      "predicted_class": 6,
+      "class_name": "Malware",
+      "mitre_tactic": "Execution / C2 (TA0002/TA0011)",
+      "mitre_technique": "T1071",
+      "recommended_action": "Quarantine endpoint and trigger host forensic triage",
+      "coverage_count": 1190,
+      "confidence": 0.8030719266077826,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 7,
+      "conditions": [
+        "duration <= 9.082",
+        "service__http <= 0.500",
+        "conn_state__rej > 0.500",
+        "src_ip_bytes > 46.000",
+        "src_pkts > 1.500"
+      ],
+      "predicted_class": 2,
+      "class_name": "DoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1499",
+      "recommended_action": "Apply per-host connection cap and SYN/UDP flood filter",
+      "coverage_count": 167,
+      "confidence": 0.9669158257168907,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 28,
+      "conditions": [
+        "duration > 9.082",
+        "src_ip_bytes > 974.500",
+        "conn_state__sf > 0.500",
+        "src_pkts > 15.500",
+        "dst_ip_bytes <= 16139.000"
+      ],
+      "predicted_class": 7,
+      "class_name": "Spoofing",
+      "mitre_tactic": "Defense Evasion / Collection (TA0005/TA0009)",
+      "mitre_technique": "T1557",
+      "recommended_action": "Verify ARP/DNS binding and isolate suspect L2 port",
+      "coverage_count": 55,
+      "confidence": 0.9826191394447836,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 1,
+      "conditions": [
+        "duration <= 9.082",
+        "service__http <= 0.500",
+        "conn_state__rej <= 0.500",
+        "conn_state__rsto <= 0.500",
+        "dst_bytes > 67.500"
+      ],
+      "predicted_class": 0,
+      "class_name": "Benign",
+      "mitre_tactic": "None",
+      "mitre_technique": "N/A",
+      "recommended_action": "Allow and continue passive monitoring",
+      "coverage_count": 6479,
+      "confidence": 0.7316000523871754,
+      "soc_decision": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 8,
+      "conditions": [
+        "duration <= 9.082",
+        "service__http > 0.500",
+        "src_ip_bytes <= 530.500",
+        "dst_bytes <= 3477.500",
+        "dst_bytes <= 190.500"
+      ],
+      "predicted_class": 1,
+      "class_name": "DDoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1498",
+      "recommended_action": "Rate-limit / upstream scrub / blackhole source prefix",
+      "coverage_count": 1418,
+      "confidence": 0.8826648936761752,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 2,
+      "conditions": [
+        "duration <= 9.082",
+        "service__http <= 0.500",
+        "conn_state__rej <= 0.500",
+        "conn_state__rsto > 0.500",
+        "dst_pkts <= 7.500"
+      ],
+      "predicted_class": 3,
+      "class_name": "Reconnaissance",
+      "mitre_tactic": "Reconnaissance (TA0043)",
+      "mitre_technique": "T1595",
+      "recommended_action": "Log scanner footprint and tighten firewall port exposure",
+      "coverage_count": 948,
+      "confidence": 0.9122535724128454,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 15,
+      "conditions": [
+        "duration <= 9.082",
+        "service__http > 0.500",
+        "src_ip_bytes > 530.500",
+        "dst_pkts > 8.500",
+        "duration > 0.913"
+      ],
+      "predicted_class": 5,
+      "class_name": "WebAttack",
+      "mitre_tactic": "Initial Access (TA0001)",
+      "mitre_technique": "T1190",
+      "recommended_action": "Route to WAF inspection and capture HTTP request evidence",
+      "coverage_count": 805,
+      "confidence": 0.9391267978519309,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 3,
+      "conditions": [
+        "duration <= 9.082",
+        "service__http <= 0.500",
+        "conn_state__rej <= 0.500",
+        "conn_state__rsto > 0.500",
+        "dst_pkts > 7.500"
+      ],
+      "predicted_class": 5,
+      "class_name": "WebAttack",
+      "mitre_tactic": "Initial Access (TA0001)",
+      "mitre_technique": "T1190",
+      "recommended_action": "Route to WAF inspection and capture HTTP request evidence",
+      "coverage_count": 409,
+      "confidence": 0.7088742560002894,
+      "soc_decision": "Analyst-Escalation"
+    }
+  ],
+  "ciciot2023": [
+    {
+      "rule_id": 17,
+      "conditions": [
+        "Number > 10.500",
+        "AVG > 373.395",
+        "Variance <= 306371.297",
+        "Std <= 482.977"
+      ],
+      "predicted_class": 6,
+      "class_name": "Malware",
+      "mitre_tactic": "Execution / C2 (TA0002/TA0011)",
+      "mitre_technique": "T1071",
+      "recommended_action": "Quarantine endpoint and trigger host forensic triage",
+      "coverage_count": 12941,
+      "confidence": 1.0,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 12,
+      "conditions": [
+        "Number > 10.500",
+        "AVG <= 373.395",
+        "AVG <= 60.015",
+        "IAT > 0.000",
+        "Header_Length > 7.980"
+      ],
+      "predicted_class": 1,
+      "class_name": "DDoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1498",
+      "recommended_action": "Rate-limit / upstream scrub / blackhole source prefix",
+      "coverage_count": 12543,
+      "confidence": 0.5208181707120951,
+      "soc_decision": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 15,
+      "conditions": [
+        "Number > 10.500",
+        "AVG <= 373.395",
+        "AVG > 60.015",
+        "UDP > 0.495",
+        "Rate <= 37167.072"
+      ],
+      "predicted_class": 2,
+      "class_name": "DoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1499",
+      "recommended_action": "Apply per-host connection cap and SYN/UDP flood filter",
+      "coverage_count": 5940,
+      "confidence": 0.971487463659594,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 3,
+      "conditions": [
+        "Number <= 10.500",
+        "Min > 59.000",
+        "HTTPS <= 0.450",
+        "syn_flag_number > 0.050",
+        "SSH <= 0.250"
+      ],
+      "predicted_class": 3,
+      "class_name": "Reconnaissance",
+      "mitre_tactic": "Reconnaissance (TA0043)",
+      "mitre_technique": "T1595",
+      "recommended_action": "Log scanner footprint and tighten firewall port exposure",
+      "coverage_count": 4112,
+      "confidence": 0.9060718421485772,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 0,
+      "conditions": [
+        "Number <= 10.500",
+        "Min <= 59.000"
+      ],
+      "predicted_class": 7,
+      "class_name": "Spoofing",
+      "mitre_tactic": "Defense Evasion / Collection (TA0005/TA0009)",
+      "mitre_technique": "T1557",
+      "recommended_action": "Verify ARP/DNS binding and isolate suspect L2 port",
+      "coverage_count": 1793,
+      "confidence": 1.0,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 2,
+      "conditions": [
+        "Number <= 10.500",
+        "Min > 59.000",
+        "HTTPS <= 0.450",
+        "syn_flag_number <= 0.050",
+        "IAT > 0.027"
+      ],
+      "predicted_class": 5,
+      "class_name": "WebAttack",
+      "mitre_tactic": "Initial Access (TA0001)",
+      "mitre_technique": "T1190",
+      "recommended_action": "Route to WAF inspection and capture HTTP request evidence",
+      "coverage_count": 892,
+      "confidence": 0.7607113248691109,
+      "soc_decision": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 4,
+      "conditions": [
+        "Number <= 10.500",
+        "Min > 59.000",
+        "HTTPS <= 0.450",
+        "syn_flag_number > 0.050",
+        "SSH > 0.250"
+      ],
+      "predicted_class": 4,
+      "class_name": "BruteForce",
+      "mitre_tactic": "Credential Access (TA0006)",
+      "mitre_technique": "T1110",
+      "recommended_action": "Enforce exponential backoff / temporary IP block / MFA alert",
+      "coverage_count": 52,
+      "confidence": 0.9834995482132369,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 8,
+      "conditions": [
+        "Number <= 10.500",
+        "Min > 59.000",
+        "HTTPS > 0.450",
+        "Max > 1504.500",
+        "Time_To_Live > 61.650"
+      ],
+      "predicted_class": 0,
+      "class_name": "Benign",
+      "mitre_tactic": "None",
+      "mitre_technique": "N/A",
+      "recommended_action": "Allow and continue passive monitoring",
+      "coverage_count": 4755,
+      "confidence": 0.9415047546150678,
+      "soc_decision": "Auto-Clear"
+    },
+    {
+      "rule_id": 9,
+      "conditions": [
+        "Number > 10.500",
+        "AVG <= 373.395",
+        "AVG <= 60.015",
+        "IAT <= 0.000",
+        "Header_Length <= 20.060"
+      ],
+      "predicted_class": 1,
+      "class_name": "DDoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1498",
+      "recommended_action": "Rate-limit / upstream scrub / blackhole source prefix",
+      "coverage_count": 6637,
+      "confidence": 0.957982641634757,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 13,
+      "conditions": [
+        "Number > 10.500",
+        "AVG <= 373.395",
+        "AVG > 60.015",
+        "UDP <= 0.495",
+        "ICMP <= 0.875"
+      ],
+      "predicted_class": 2,
+      "class_name": "DoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1499",
+      "recommended_action": "Apply per-host connection cap and SYN/UDP flood filter",
+      "coverage_count": 7397,
+      "confidence": 0.6159089234765347,
+      "soc_decision": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 11,
+      "conditions": [
+        "Number > 10.500",
+        "AVG <= 373.395",
+        "AVG <= 60.015",
+        "IAT > 0.000",
+        "Header_Length <= 7.980"
+      ],
+      "predicted_class": 1,
+      "class_name": "DDoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1498",
+      "recommended_action": "Rate-limit / upstream scrub / blackhole source prefix",
+      "coverage_count": 2666,
+      "confidence": 0.9943011774844929,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 19,
+      "conditions": [
+        "Number > 10.500",
+        "AVG > 373.395",
+        "Variance > 306371.297",
+        "Header_Length <= 20.420",
+        "Max <= 2968.000"
+      ],
+      "predicted_class": 1,
+      "class_name": "DDoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1498",
+      "recommended_action": "Rate-limit / upstream scrub / blackhole source prefix",
+      "coverage_count": 1350,
+      "confidence": 0.9961225875410825,
+      "soc_decision": "Auto-Block"
+    }
+  ],
+  "unswnb15": [
+    {
+      "rule_id": 3,
+      "conditions": [
+        "sttl > -0.004",
+        "service__dns <= 1.585",
+        "dbytes <= 0.178",
+        "ct_dst_src_ltm > -0.221",
+        "ct_state_ttl <= 0.792"
+      ],
+      "predicted_class": 3,
+      "class_name": "Reconnaissance",
+      "mitre_tactic": "Reconnaissance (TA0043)",
+      "mitre_technique": "T1595",
+      "recommended_action": "Log scanner footprint and tighten firewall port exposure",
+      "coverage_count": 5164,
+      "confidence": 0.6455967295103302,
+      "soc_decision": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 6,
+      "conditions": [
+        "sttl > -0.004",
+        "service__dns <= 1.585",
+        "dbytes > 0.178",
+        "sttl <= 0.433",
+        "dbytes > 0.369"
+      ],
+      "predicted_class": 5,
+      "class_name": "WebAttack",
+      "mitre_tactic": "Initial Access (TA0001)",
+      "mitre_technique": "T1190",
+      "recommended_action": "Route to WAF inspection and capture HTTP request evidence",
+      "coverage_count": 2397,
+      "confidence": 0.9651659551400433,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 1,
+      "conditions": [
+        "sttl > -0.004",
+        "service__dns <= 1.585",
+        "dbytes <= 0.178",
+        "ct_dst_src_ltm <= -0.221",
+        "sbytes <= -0.150"
+      ],
+      "predicted_class": 6,
+      "class_name": "Malware",
+      "mitre_tactic": "Execution / C2 (TA0002/TA0011)",
+      "mitre_technique": "T1071",
+      "recommended_action": "Quarantine endpoint and trigger host forensic triage",
+      "coverage_count": 1701,
+      "confidence": 0.7410316188326285,
+      "soc_decision": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 10,
+      "conditions": [
+        "sttl > -0.004",
+        "service__dns > 1.585",
+        "sbytes <= -1.376",
+        "sload > 1.487"
+      ],
+      "predicted_class": 1,
+      "class_name": "DDoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1498",
+      "recommended_action": "Rate-limit / upstream scrub / blackhole source prefix",
+      "coverage_count": 894,
+      "confidence": 1.0,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 5,
+      "conditions": [
+        "sttl > -0.004",
+        "service__dns <= 1.585",
+        "dbytes > 0.178",
+        "sttl <= 0.433",
+        "dbytes <= 0.369"
+      ],
+      "predicted_class": 2,
+      "class_name": "DoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1499",
+      "recommended_action": "Apply per-host connection cap and SYN/UDP flood filter",
+      "coverage_count": 782,
+      "confidence": 0.5144940820349335,
+      "soc_decision": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 0,
+      "conditions": [
+        "sttl <= -0.004"
+      ],
+      "predicted_class": 0,
+      "class_name": "Benign",
+      "mitre_tactic": "None",
+      "mitre_technique": "N/A",
+      "recommended_action": "Allow and continue passive monitoring",
+      "coverage_count": 8455,
+      "confidence": 1.0,
+      "soc_decision": "Auto-Clear"
+    },
+    {
+      "rule_id": 2,
+      "conditions": [
+        "sttl > -0.004",
+        "service__dns <= 1.585",
+        "dbytes <= 0.178",
+        "ct_dst_src_ltm <= -0.221",
+        "sbytes > -0.150"
+      ],
+      "predicted_class": 5,
+      "class_name": "WebAttack",
+      "mitre_tactic": "Initial Access (TA0001)",
+      "mitre_technique": "T1190",
+      "recommended_action": "Route to WAF inspection and capture HTTP request evidence",
+      "coverage_count": 1979,
+      "confidence": 0.598664354167155,
+      "soc_decision": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 7,
+      "conditions": [
+        "sttl > -0.004",
+        "service__dns <= 1.585",
+        "dbytes > 0.178",
+        "sttl > 0.433",
+        "service__smtp <= 2.425"
+      ],
+      "predicted_class": 2,
+      "class_name": "DoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1499",
+      "recommended_action": "Apply per-host connection cap and SYN/UDP flood filter",
+      "coverage_count": 470,
+      "confidence": 0.3967271325723614,
+      "soc_decision": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 8,
+      "conditions": [
+        "sttl > -0.004",
+        "service__dns <= 1.585",
+        "dbytes > 0.178",
+        "sttl > 0.433",
+        "service__smtp > 2.425"
+      ],
+      "predicted_class": 2,
+      "class_name": "DoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1499",
+      "recommended_action": "Apply per-host connection cap and SYN/UDP flood filter",
+      "coverage_count": 74,
+      "confidence": 0.9588314443900813,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 9,
+      "conditions": [
+        "sttl > -0.004",
+        "service__dns > 1.585",
+        "sbytes <= -1.376",
+        "sload <= 1.487"
+      ],
+      "predicted_class": 1,
+      "class_name": "DDoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1498",
+      "recommended_action": "Rate-limit / upstream scrub / blackhole source prefix",
+      "coverage_count": 20,
+      "confidence": 0.9916033789042654,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 12,
+      "conditions": [
+        "sttl > -0.004",
+        "service__dns > 1.585",
+        "sbytes > -1.376",
+        "sload > -0.429",
+        "ct_dst_src_ltm <= -0.221"
+      ],
+      "predicted_class": 2,
+      "class_name": "DoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1499",
+      "recommended_action": "Apply per-host connection cap and SYN/UDP flood filter",
+      "coverage_count": 20,
+      "confidence": 0.755307079627908,
+      "soc_decision": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 11,
+      "conditions": [
+        "sttl > -0.004",
+        "service__dns > 1.585",
+        "sbytes > -1.376",
+        "sload <= -0.429"
+      ],
+      "predicted_class": 5,
+      "class_name": "WebAttack",
+      "mitre_tactic": "Initial Access (TA0001)",
+      "mitre_technique": "T1190",
+      "recommended_action": "Route to WAF inspection and capture HTTP request evidence",
+      "coverage_count": 27,
+      "confidence": 0.5220082477642286,
+      "soc_decision": "Analyst-Escalation"
+    }
+  ],
+  "botiot": [
+    {
+      "rule_id": 7,
+      "conditions": [
+        "AR_P_Proto_P_Sport <= 13.939",
+        "dur <= 0.127",
+        "dur > -0.970",
+        "sbytes > -1.370",
+        "N_IN_Conn_P_DstIP > -0.231"
+      ],
+      "predicted_class": 1,
+      "class_name": "DDoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1498",
+      "recommended_action": "Rate-limit / upstream scrub / blackhole source prefix",
+      "coverage_count": 34889,
+      "confidence": 0.9978487807777635,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 10,
+      "conditions": [
+        "AR_P_Proto_P_Sport <= 13.939",
+        "dur > 0.127",
+        "dur <= 1.057",
+        "rate > -0.944",
+        "dur > 0.343"
+      ],
+      "predicted_class": 2,
+      "class_name": "DoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1499",
+      "recommended_action": "Apply per-host connection cap and SYN/UDP flood filter",
+      "coverage_count": 30071,
+      "confidence": 0.9881062504497662,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 18,
+      "conditions": [
+        "AR_P_Proto_P_Sport > 13.939",
+        "N_IN_Conn_P_DstIP > -3.893",
+        "AR_P_Proto_P_Sport > 14.702",
+        "AR_P_Proto_P_Sport > 16.011"
+      ],
+      "predicted_class": 3,
+      "class_name": "Reconnaissance",
+      "mitre_tactic": "Reconnaissance (TA0043)",
+      "mitre_technique": "T1595",
+      "recommended_action": "Log scanner footprint and tighten firewall port exposure",
+      "coverage_count": 2126,
+      "confidence": 1.0,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 15,
+      "conditions": [
+        "AR_P_Proto_P_Sport > 13.939",
+        "N_IN_Conn_P_DstIP <= -3.893"
+      ],
+      "predicted_class": 0,
+      "class_name": "Benign",
+      "mitre_tactic": "None",
+      "mitre_technique": "N/A",
+      "recommended_action": "Allow and continue passive monitoring",
+      "coverage_count": 34,
+      "confidence": 0.786766195756019,
+      "soc_decision": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 13,
+      "conditions": [
+        "AR_P_Proto_P_Sport <= 13.939",
+        "dur > 0.127",
+        "dur > 1.057",
+        "stddev > -0.449",
+        "max <= 0.285"
+      ],
+      "predicted_class": 1,
+      "class_name": "DDoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1498",
+      "recommended_action": "Rate-limit / upstream scrub / blackhole source prefix",
+      "coverage_count": 2966,
+      "confidence": 0.9662044045186726,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 11,
+      "conditions": [
+        "AR_P_Proto_P_Sport <= 13.939",
+        "dur > 0.127",
+        "dur > 1.057",
+        "stddev <= -0.449",
+        "dur <= 3.022"
+      ],
+      "predicted_class": 2,
+      "class_name": "DoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1499",
+      "recommended_action": "Apply per-host connection cap and SYN/UDP flood filter",
+      "coverage_count": 1881,
+      "confidence": 0.8965987557283607,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 1,
+      "conditions": [
+        "AR_P_Proto_P_Sport <= 13.939",
+        "dur <= 0.127",
+        "dur <= -0.970",
+        "proto__udp <= -0.500",
+        "TnP_Per_Dport > -2.434"
+      ],
+      "predicted_class": 2,
+      "class_name": "DoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1499",
+      "recommended_action": "Apply per-host connection cap and SYN/UDP flood filter",
+      "coverage_count": 1656,
+      "confidence": 0.5690593580392692,
+      "soc_decision": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 14,
+      "conditions": [
+        "AR_P_Proto_P_Sport <= 13.939",
+        "dur > 0.127",
+        "dur > 1.057",
+        "stddev > -0.449",
+        "max > 0.285"
+      ],
+      "predicted_class": 2,
+      "class_name": "DoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1499",
+      "recommended_action": "Apply per-host connection cap and SYN/UDP flood filter",
+      "coverage_count": 452,
+      "confidence": 0.6287716952167094,
+      "soc_decision": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 9,
+      "conditions": [
+        "AR_P_Proto_P_Sport <= 13.939",
+        "dur > 0.127",
+        "dur <= 1.057",
+        "rate > -0.944",
+        "dur <= 0.343"
+      ],
+      "predicted_class": 2,
+      "class_name": "DoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1499",
+      "recommended_action": "Apply per-host connection cap and SYN/UDP flood filter",
+      "coverage_count": 263,
+      "confidence": 0.5960422296896488,
+      "soc_decision": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 0,
+      "conditions": [
+        "AR_P_Proto_P_Sport <= 13.939",
+        "dur <= 0.127",
+        "dur <= -0.970",
+        "proto__udp <= -0.500",
+        "TnP_Per_Dport <= -2.434"
+      ],
+      "predicted_class": 3,
+      "class_name": "Reconnaissance",
+      "mitre_tactic": "Reconnaissance (TA0043)",
+      "mitre_technique": "T1595",
+      "recommended_action": "Log scanner footprint and tighten firewall port exposure",
+      "coverage_count": 175,
+      "confidence": 0.8287677259093268,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 8,
+      "conditions": [
+        "AR_P_Proto_P_Sport <= 13.939",
+        "dur > 0.127",
+        "dur <= 1.057",
+        "rate <= -0.944"
+      ],
+      "predicted_class": 1,
+      "class_name": "DDoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1498",
+      "recommended_action": "Rate-limit / upstream scrub / blackhole source prefix",
+      "coverage_count": 121,
+      "confidence": 1.0,
+      "soc_decision": "Auto-Block"
+    },
+    {
+      "rule_id": 5,
+      "conditions": [
+        "AR_P_Proto_P_Sport <= 13.939",
+        "dur <= 0.127",
+        "dur > -0.970",
+        "sbytes <= -1.370",
+        "sum > -0.061"
+      ],
+      "predicted_class": 2,
+      "class_name": "DoS",
+      "mitre_tactic": "Impact (TA0040)",
+      "mitre_technique": "T1499",
+      "recommended_action": "Apply per-host connection cap and SYN/UDP flood filter",
+      "coverage_count": 72,
+      "confidence": 1.0,
+      "soc_decision": "Auto-Block"
+    }
+  ]
+}

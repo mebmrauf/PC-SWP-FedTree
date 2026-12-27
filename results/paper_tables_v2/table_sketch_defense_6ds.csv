@@ -1,0 +1,3 @@
+method,benign_fpr,attack_autoblock_tpr,total_esc_rate,kept_clients
+sketch_poison_defended,0.007065052942978166,0.7629400673477392,0.22832405192977698,12.777777777777779
+sketch_poison_undefended,0.0,0.0,0.6640127214353924,12.777777777777779
