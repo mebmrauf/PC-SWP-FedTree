@@ -1098,10 +1098,79 @@ function renderForensicsCharts() {
 
   const bz = DATA.byzantine_spoof || [];
   renderGroupedBarSvg("#byzantineChart", bz.map((r) => `f = ${r.f} / 15`), [
-    { name: "RC-FedTree Robust", color: "#0d9488", values: bz.map((r) => r.rc_robust) },
-    { name: "Equal Avg", color: "#64748b", values: bz.map((r) => r.equal) },
-    { name: "Un-defended PC-C1", color: "#be123c", values: bz.map((r) => r.undefended) },
+    { name: "RC-Robust", color: "#0f172a", values: bz.map((r) => r.rc_robust) },
+    { name: "Trim-Mean", color: "#0d9488", values: bz.map((r) => r.trimmed_mean) },
+    { name: "Multi-Krum", color: "#7c3aed", values: bz.map((r) => r.multi_krum) },
+    { name: "Equal", color: "#64748b", values: bz.map((r) => r.equal) },
+    { name: "PC-C1 (no def)", color: "#be123c", values: bz.map((r) => r.undefended) },
   ], "Test Macro-F1", 1.0);
+
+  // External SOTA horizontal bar chart (KB06 + KB07 + KB04 + KB02 matched 36-block)
+  const extEl = $("#externalSotaChart");
+  if (extEl) {
+    const extKeys = ["xgb_rc_bal", "fedrand_equal", "fedtree_hist_gbdt", "moon_ce", "fednova_ce", "scaffold_ce", "xgb_cyclic", "mlp_fedlc", "cnn_gru_lstm_fedavg", "oneshot_feddf", "ft_transformer_fedavg", "oneshot_dense", "tabnet_fedavg", "oneshot_fedlpa"];
+    const extRows = extKeys.map((k) => (DATA.external_sota || []).find((r) => r.key === k)).filter(Boolean);
+    const eW = 600, rowH = 21, em = { t: 18, r: 52, b: 28, l: 175 };
+    const eH = em.t + em.b + extRows.length * rowH;
+    const epw = eW - em.l - em.r;
+    let eBody = "";
+    extRows.forEach((r, i) => {
+      const y = em.t + i * rowH;
+      const bw = Math.max(2, r.f1_all * epw);
+      const col = r.key === "xgb_rc_bal" ? "#0f172a" : (r.key.includes("fedtree") || r.key.includes("fedrand") || r.key.includes("cyclic") ? "#0d9488" : (r.key.includes("moon") || r.key.includes("fednova") || r.key.includes("scaffold") || r.key.includes("fedlc") ? "#2563eb" : "#d97706"));
+      eBody += `<text x="${em.l - 6}" y="${y + 13}" text-anchor="end" font-size="9.5" fill="${r.key === "xgb_rc_bal" ? "#0f172a" : "#3f3f46"}" font-weight="${r.key === "xgb_rc_bal" ? "700" : "400"}" font-family="Inter,sans-serif">${escHtml(r.method)}</text>
+        <rect class="svg-interactive" data-tt-title="${escHtml(r.method)}" data-tt-detail="${escHtml("All: " + r.f1_all.toFixed(4) + " · IID: " + (r.f1_iid ?? "N/A") + " · α=0.1: " + (r.f1_a01 ?? "N/A") + " · FPR: " + r.fpr_pct + "%")}" x="${em.l}" y="${y + 3}" width="${bw.toFixed(1)}" height="${rowH - 7}" rx="3" fill="${col}" fill-opacity="${r.key === "xgb_rc_bal" ? "0.95" : "0.78"}"/>
+        <text x="${(em.l + bw + 5).toFixed(1)}" y="${y + 13}" font-size="9.2" fill="#0f172a" font-weight="${r.key === "xgb_rc_bal" ? "700" : "500"}" font-family="JetBrains Mono,monospace">${r.f1_all.toFixed(3)}</text>`;
+    });
+    extEl.innerHTML = `<svg viewBox="0 0 ${eW} ${eH}" role="img" aria-label="Unified external SOTA Macro-F1 comparison">${eBody}
+      <line x1="${em.l}" y1="${eH - em.b}" x2="${eW - em.r}" y2="${eH - em.b}" stroke="#a1a1aa" stroke-width="1"/>
+      <text x="${em.l + epw / 2}" y="${eH - 8}" text-anchor="middle" font-size="9.5" fill="#52525b" font-weight="600" font-family="Inter,sans-serif">Macro-F1 (Matched 36-Block Design: 4 Datasets × 3 Seeds × {IID, 0.5, 0.1})</text>
+    </svg>`;
+  }
+
+  // Differential privacy-utility frontier SVG (KB07)
+  const dpEl = $("#dpFrontierChart");
+  if (dpEl) {
+    const dW = 600, dH = 285, dm = { t: 30, r: 24, b: 44, l: 50 };
+    const dpw = dW - dm.l - dm.r, dph = dH - dm.t - dm.b;
+    const epsTicks = [0.5, 1.0, 2.0, 5.0];
+    const logMin = Math.log10(0.42), logMax = Math.log10(5.9);
+    const dsx = (e) => dm.l + ((Math.log10(e) - logMin) / (logMax - logMin)) * dpw;
+    const dsy = (v) => dm.t + dph - ((v - 0.25) / 0.65) * dph;
+    let dGrid = "";
+    [0.3, 0.45, 0.6, 0.75, 0.9].forEach((v) => {
+      const y = dsy(v);
+      dGrid += `<line x1="${dm.l}" y1="${y.toFixed(1)}" x2="${dW - dm.r}" y2="${y.toFixed(1)}" stroke="#e4e4e7" stroke-width="1"/>
+        <text x="${dm.l - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#71717a" font-family="JetBrains Mono,monospace">${v.toFixed(2)}</text>`;
+    });
+    epsTicks.forEach((e) => {
+      dGrid += `<text x="${dsx(e).toFixed(1)}" y="${dH - dm.b + 16}" text-anchor="middle" font-size="10" fill="#3f3f46" font-family="JetBrains Mono,monospace">${e.toFixed(1)}</text>`;
+    });
+    dGrid += `<line x1="${dm.l}" y1="${dsy(0.8414).toFixed(1)}" x2="${dW - dm.r}" y2="${dsy(0.8414).toFixed(1)}" stroke="#0f172a" stroke-dasharray="4 3" stroke-width="1" opacity="0.5"/>
+      <text x="${dm.l + 4}" y="${(dsy(0.8414) - 4).toFixed(1)}" font-size="8.8" fill="#0f172a" font-family="Inter,sans-serif">Non-private RC-FedTree-Bal (0.841)</text>`;
+    const dpCfg = [
+      { key: "rc_fedtree_dp", name: "RC-FedTree + DP (Ours)", color: "#0f172a", dash: "" },
+      { key: "dprf_markovic", name: "DP-RF (Markovic-style)", color: "#0d9488", dash: "5 3" },
+      { key: "fedxhdp_dp", name: "FedXHDP-style DP Hist.", color: "#be123c", dash: "2 3" },
+    ];
+    let dLines = "", dLeg = "", dlx = dm.l;
+    dpCfg.forEach((sc) => {
+      const pts = (DATA.dp_frontier || []).filter((r) => r.family === sc.key).sort((a, b) => a.eps - b.eps);
+      if (!pts.length) return;
+      const path = pts.map((p, i) => `${i === 0 ? "M" : "L"}${dsx(p.eps).toFixed(1)},${dsy(p.macro_f1).toFixed(1)}`).join(" ");
+      dLines += `<path d="${path}" fill="none" stroke="${sc.color}" stroke-width="2.3" ${sc.dash ? `stroke-dasharray="${sc.dash}"` : ""}/>`;
+      pts.forEach((p) => {
+        dLines += `<circle class="svg-interactive" data-tt-title="${escHtml(sc.name + " (ε=" + p.eps + ")")}" data-tt-detail="${escHtml("Macro-F1: " + p.macro_f1.toFixed(4) + " · Benign FPR: " + p.fpr_pct + "%")}" cx="${dsx(p.eps).toFixed(1)}" cy="${dsy(p.macro_f1).toFixed(1)}" r="4.6" fill="${sc.color}" stroke="#fff" stroke-width="1.3"/>`;
+      });
+      dLeg += `<line x1="${dlx}" y1="12" x2="${dlx + 12}" y2="12" stroke="${sc.color}" stroke-width="2.4" ${sc.dash ? `stroke-dasharray="${sc.dash}"` : ""}/>
+        <text x="${dlx + 16}" y="16" font-size="9.2" fill="#3f3f46" font-family="Inter,sans-serif">${sc.name}</text>`;
+      dlx += sc.name.length * 5.6 + 22;
+    });
+    dpEl.innerHTML = `<svg viewBox="0 0 ${dW} ${dH}" role="img" aria-label="Differential privacy utility frontier">${dGrid}${dLeg}${dLines}
+      <line x1="${dm.l}" y1="${dH - dm.b}" x2="${dW - dm.r}" y2="${dH - dm.b}" stroke="#a1a1aa" stroke-width="1.1"/>
+      <text x="${dm.l + dpw / 2}" y="${dH - 6}" text-anchor="middle" font-size="10" fill="#52525b" font-weight="600" font-family="Inter,sans-serif">Privacy Budget ε (log scale; lower = stronger privacy)</text>
+    </svg>`;
+  }
 
   const lk = DATA.leakage_temporal || [];
   renderGroupedBarSvg("#leakageChart", lk.map((r) => DS_LABELS[r.dataset]), [
@@ -1129,7 +1198,7 @@ function renderForensicsCharts() {
     { key: "c2_knapsack_ours", name: "C2-Knapsack (Ours)", color: "#0d9488", dash: "" },
     { key: "byte_top_nk", name: "Byte Top-n_k", color: "#d97706", dash: "5 3" },
     { key: "byte_random_5x", name: "Byte Random (5x)", color: "#be123c", dash: "2 3" },
-    { key: "divfl_only", name: "DivFL-Only", color: "#7c3aed", dash: "4 2" },
+    { key: "divfl_only", name: "DivFL-adapted", color: "#7c3aed", dash: "4 2" },
   ];
   let lines = "", leg = "", lx = m.l;
   seriesCfg.forEach((sc) => {
