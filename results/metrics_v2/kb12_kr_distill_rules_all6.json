@@ -1,0 +1,646 @@
+{
+  "edgeiiot": [
+    {
+      "rule_id": 2,
+      "conditions": [
+        "mqtt.protoname__0 <= 0.500",
+        "http.request.method__0_0 <= 0.500",
+        "http.file_data > 0.500"
+      ],
+      "class": "Reconnaissance",
+      "mitre": "T1595",
+      "conf": 1.0,
+      "cov": 162,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 0,
+      "conditions": [
+        "mqtt.protoname__0 <= 0.500",
+        "http.request.method__0_0 <= 0.500",
+        "http.file_data <= 0.500",
+        "http.request.full_uri <= 41.000"
+      ],
+      "class": "DDoS",
+      "mitre": "T1498",
+      "conf": 0.8302,
+      "cov": 36,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 1,
+      "conditions": [
+        "mqtt.protoname__0 <= 0.500",
+        "http.request.method__0_0 <= 0.500",
+        "http.file_data <= 0.500",
+        "http.request.full_uri > 41.000"
+      ],
+      "class": "WebAttack",
+      "mitre": "T1190",
+      "conf": 0.9748,
+      "cov": 21,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 3,
+      "conditions": [
+        "mqtt.protoname__0 <= 0.500",
+        "http.request.method__0_0 > 0.500"
+      ],
+      "class": "Spoofing",
+      "mitre": "T1557",
+      "conf": 0.5094,
+      "cov": 20,
+      "soc": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 4,
+      "conditions": [
+        "mqtt.protoname__0 > 0.500"
+      ],
+      "class": "Benign",
+      "mitre": "N/A",
+      "conf": 1.0,
+      "cov": 199,
+      "soc": "Auto-Clear"
+    }
+  ],
+  "cicids2017": [
+    {
+      "rule_id": 16,
+      "conditions": [
+        "Bwd Packet Length Std > 1297.743",
+        "Total Length of Fwd Packet > 41.000",
+        "Fwd Packet Length Std > 81.110",
+        "Bwd PSH Flags <= 2.500",
+        "Packet Length Std > 1094.932"
+      ],
+      "class": "DoS",
+      "mitre": "T1499",
+      "conf": 0.9999,
+      "cov": 3669,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 13,
+      "conditions": [
+        "Bwd Packet Length Std > 1297.743",
+        "Total Length of Fwd Packet <= 41.000"
+      ],
+      "class": "DDoS",
+      "mitre": "T1498",
+      "conf": 1.0,
+      "cov": 2128,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 0,
+      "conditions": [
+        "Bwd Packet Length Std <= 1297.743",
+        "Bwd Packet Length Mean <= 11.279",
+        "Total Length of Bwd Packet <= 159.500",
+        "Flow IAT Max <= 1535.500",
+        "Fwd Packet Length Min <= 4.000"
+      ],
+      "class": "Reconnaissance",
+      "mitre": "T1595",
+      "conf": 0.9894,
+      "cov": 182,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 6,
+      "conditions": [
+        "Bwd Packet Length Std <= 1297.743",
+        "Bwd Packet Length Mean > 11.279",
+        "Fwd PSH Flags <= 15.500",
+        "Packet Length Mean <= 36.240",
+        "Fwd Segment Size Avg > 32.167"
+      ],
+      "class": "Malware",
+      "mitre": "T1071",
+      "conf": 0.9385,
+      "cov": 130,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 4,
+      "conditions": [
+        "Bwd Packet Length Std <= 1297.743",
+        "Bwd Packet Length Mean <= 11.279",
+        "Total Length of Bwd Packet > 159.500"
+      ],
+      "class": "BruteForce",
+      "mitre": "T1110",
+      "conf": 1.0,
+      "cov": 77,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 12,
+      "conditions": [
+        "Bwd Packet Length Std <= 1297.743",
+        "Bwd Packet Length Mean > 11.279",
+        "Fwd PSH Flags > 15.500",
+        "Total Fwd Packet > 24.500",
+        "Fwd Act Data Pkts > 73.000"
+      ],
+      "class": "WebAttack",
+      "mitre": "T1190",
+      "conf": 0.546,
+      "cov": 20,
+      "soc": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 8,
+      "conditions": [
+        "Bwd Packet Length Std <= 1297.743",
+        "Bwd Packet Length Mean > 11.279",
+        "Fwd PSH Flags <= 15.500",
+        "Packet Length Mean > 36.240",
+        "Fwd Packet Length Max > 21.000"
+      ],
+      "class": "Benign",
+      "mitre": "N/A",
+      "conf": 0.9935,
+      "cov": 27921,
+      "soc": "Auto-Clear"
+    },
+    {
+      "rule_id": 3,
+      "conditions": [
+        "Bwd Packet Length Std <= 1297.743",
+        "Bwd Packet Length Mean <= 11.279",
+        "Total Length of Bwd Packet <= 159.500",
+        "Flow IAT Max > 1535.500",
+        "SYN Flag Count > 3.500"
+      ],
+      "class": "Reconnaissance",
+      "mitre": "T1595",
+      "conf": 0.7266,
+      "cov": 133,
+      "soc": "Analyst-Escalation"
+    }
+  ],
+  "toniot_network": [
+    {
+      "rule_id": 19,
+      "conditions": [
+        "duration > 9.082",
+        "src_ip_bytes > 46.000",
+        "src_ip_bytes <= 974.500",
+        "proto__tcp > 0.500",
+        "conn_state__sf <= 0.500"
+      ],
+      "class": "DDoS",
+      "mitre": "T1498",
+      "conf": 0.9962,
+      "cov": 9345,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 6,
+      "conditions": [
+        "duration <= 9.082",
+        "conn_state__rej <= 0.500",
+        "dst_pkts > 2.500",
+        "dst_pkts <= 11.500",
+        "src_bytes > 276.500"
+      ],
+      "class": "WebAttack",
+      "mitre": "T1190",
+      "conf": 0.8774,
+      "cov": 8678,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 4,
+      "conditions": [
+        "duration <= 9.082",
+        "conn_state__rej <= 0.500",
+        "dst_pkts > 2.500",
+        "src_bytes <= 276.500",
+        "dst_bytes <= 3477.500"
+      ],
+      "class": "BruteForce",
+      "mitre": "T1110",
+      "conf": 0.6748,
+      "cov": 9590,
+      "soc": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 0,
+      "conditions": [
+        "duration <= 9.082",
+        "conn_state__rej <= 0.500",
+        "dst_pkts <= 2.500",
+        "dst_bytes <= 68.000",
+        "src_ip_bytes <= 4109.000"
+      ],
+      "class": "DoS",
+      "mitre": "T1499",
+      "conf": 0.5229,
+      "cov": 2992,
+      "soc": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 9,
+      "conditions": [
+        "duration <= 9.082",
+        "conn_state__rej > 0.500",
+        "src_ip_bytes > 42.000",
+        "src_ip_bytes <= 46.000"
+      ],
+      "class": "Reconnaissance",
+      "mitre": "T1595",
+      "conf": 1.0,
+      "cov": 979,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 10,
+      "conditions": [
+        "duration <= 0.034",
+        "conn_state__rej > 0.500",
+        "src_ip_bytes > 46.000",
+        "src_pkts <= 1.500"
+      ],
+      "class": "Malware",
+      "mitre": "T1071",
+      "conf": 0.9409,
+      "cov": 481,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 26,
+      "conditions": [
+        "duration > 112.872",
+        "src_ip_bytes > 974.500",
+        "conn_state__sf > 0.500"
+      ],
+      "class": "Spoofing",
+      "mitre": "T1557",
+      "conf": 0.9646,
+      "cov": 25,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 2,
+      "conditions": [
+        "duration <= 9.082",
+        "conn_state__rej <= 0.500",
+        "dst_pkts <= 2.500",
+        "dst_bytes > 68.000",
+        "src_pkts <= 1.500"
+      ],
+      "class": "Benign",
+      "mitre": "N/A",
+      "conf": 0.994,
+      "cov": 1437,
+      "soc": "Auto-Clear"
+    }
+  ],
+  "ciciot2023": [
+    {
+      "rule_id": 22,
+      "conditions": [
+        "Number > 10.500",
+        "AVG > 379.385",
+        "Variance <= 103695.516",
+        "Std > 0.100"
+      ],
+      "class": "Malware",
+      "mitre": "T1071",
+      "conf": 1.0,
+      "cov": 3660,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 14,
+      "conditions": [
+        "Number > 10.500",
+        "AVG <= 60.015",
+        "Rate <= 35900.916",
+        "Header_Length > 7.960"
+      ],
+      "class": "DDoS",
+      "mitre": "T1498",
+      "conf": 0.5301,
+      "cov": 6497,
+      "soc": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 19,
+      "conditions": [
+        "Number > 10.500",
+        "AVG > 60.015",
+        "AVG <= 379.385",
+        "UDP > 0.465",
+        "Rate <= 38723.219"
+      ],
+      "class": "DoS",
+      "mitre": "T1499",
+      "conf": 0.947,
+      "cov": 2953,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 4,
+      "conditions": [
+        "Number <= 10.500",
+        "HTTPS <= 0.450",
+        "Min > 59.000",
+        "Rate > 45.497",
+        "syn_flag_number > 0.050"
+      ],
+      "class": "Reconnaissance",
+      "mitre": "T1595",
+      "conf": 0.7733,
+      "cov": 1799,
+      "soc": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 0,
+      "conditions": [
+        "Number <= 10.500",
+        "HTTPS <= 0.450",
+        "Min <= 59.000"
+      ],
+      "class": "Spoofing",
+      "mitre": "T1557",
+      "conf": 1.0,
+      "cov": 626,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 1,
+      "conditions": [
+        "Number <= 10.500",
+        "HTTPS <= 0.450",
+        "Min > 59.000",
+        "Rate <= 45.497",
+        "syn_flag_number <= 0.050"
+      ],
+      "class": "WebAttack",
+      "mitre": "T1190",
+      "conf": 0.8681,
+      "cov": 500,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 12,
+      "conditions": [
+        "Number <= 10.500",
+        "HTTPS > 0.450",
+        "Max > 1512.000",
+        "Time_To_Live > 61.650",
+        "IAT > 0.000"
+      ],
+      "class": "Benign",
+      "mitre": "N/A",
+      "conf": 0.971,
+      "cov": 2245,
+      "soc": "Auto-Clear"
+    },
+    {
+      "rule_id": 15,
+      "conditions": [
+        "Number > 10.500",
+        "AVG <= 60.015",
+        "Rate > 35900.916",
+        "Header_Length <= 20.060"
+      ],
+      "class": "DDoS",
+      "mitre": "T1498",
+      "conf": 0.9694,
+      "cov": 2986,
+      "soc": "Auto-Block"
+    }
+  ],
+  "unswnb15": [
+    {
+      "rule_id": 3,
+      "conditions": [
+        "sttl > -0.067",
+        "service__dns <= 1.585",
+        "dbytes <= 0.179",
+        "ct_dst_src_ltm > -0.221",
+        "ct_state_ttl <= 0.792"
+      ],
+      "class": "Reconnaissance",
+      "mitre": "T1595",
+      "conf": 0.5457,
+      "cov": 2616,
+      "soc": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 7,
+      "conditions": [
+        "sttl > -0.067",
+        "sttl <= 0.430",
+        "service__dns <= 1.585",
+        "dbytes > 0.415"
+      ],
+      "class": "WebAttack",
+      "mitre": "T1190",
+      "conf": 0.9574,
+      "cov": 1144,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 1,
+      "conditions": [
+        "sttl > -0.067",
+        "service__dns <= 1.585",
+        "dbytes <= 0.179",
+        "ct_dst_src_ltm <= -0.221",
+        "sjit <= 0.188"
+      ],
+      "class": "Malware",
+      "mitre": "T1071",
+      "conf": 0.6511,
+      "cov": 992,
+      "soc": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 10,
+      "conditions": [
+        "sttl > -0.067",
+        "service__dns > 1.585",
+        "sbytes <= -1.354",
+        "ct_src_dport_ltm > 1.133"
+      ],
+      "class": "DDoS",
+      "mitre": "T1498",
+      "conf": 1.0,
+      "cov": 418,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 5,
+      "conditions": [
+        "sttl > -0.067",
+        "service__dns <= 1.585",
+        "dbytes > 0.179",
+        "dbytes <= 0.415",
+        "ct_dst_src_ltm <= -0.221"
+      ],
+      "class": "DoS",
+      "mitre": "T1499",
+      "conf": 0.8865,
+      "cov": 275,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 0,
+      "conditions": [
+        "sttl <= -0.067"
+      ],
+      "class": "Benign",
+      "mitre": "N/A",
+      "conf": 1.0,
+      "cov": 4192,
+      "soc": "Auto-Clear"
+    },
+    {
+      "rule_id": 2,
+      "conditions": [
+        "sttl > -0.067",
+        "service__dns <= 1.585",
+        "dbytes <= 0.179",
+        "ct_dst_src_ltm <= -0.221",
+        "sjit > 0.188"
+      ],
+      "class": "Reconnaissance",
+      "mitre": "T1595",
+      "conf": 0.6707,
+      "cov": 858,
+      "soc": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 8,
+      "conditions": [
+        "sttl > 0.430",
+        "service__dns <= 1.585",
+        "dbytes > 0.415"
+      ],
+      "class": "DoS",
+      "mitre": "T1499",
+      "conf": 0.7446,
+      "cov": 128,
+      "soc": "Analyst-Escalation"
+    }
+  ],
+  "botiot": [
+    {
+      "rule_id": 7,
+      "conditions": [
+        "AR_P_Proto_P_Dport <= 13.876",
+        "dur > -1.013",
+        "dur <= 0.122",
+        "sbytes > -1.370",
+        "N_IN_Conn_P_DstIP > -0.045"
+      ],
+      "class": "DDoS",
+      "mitre": "T1498",
+      "conf": 0.9978,
+      "cov": 17483,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 11,
+      "conditions": [
+        "AR_P_Proto_P_Dport <= 13.876",
+        "dur > 0.343",
+        "dur <= 1.056",
+        "rate > -0.943"
+      ],
+      "class": "DoS",
+      "mitre": "T1499",
+      "conf": 0.9892,
+      "cov": 15002,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 19,
+      "conditions": [
+        "AR_P_Proto_P_Dport > 15.662",
+        "Pkts_P_State_P_Protocol_P_DestIP > -2.571",
+        "N_IN_Conn_P_SrcIP > -2.641"
+      ],
+      "class": "Reconnaissance",
+      "mitre": "T1595",
+      "conf": 1.0,
+      "cov": 959,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 16,
+      "conditions": [
+        "AR_P_Proto_P_Dport > 13.876",
+        "Pkts_P_State_P_Protocol_P_DestIP <= -2.571"
+      ],
+      "class": "Malware",
+      "mitre": "T1071",
+      "conf": 0.4057,
+      "cov": 22,
+      "soc": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 1,
+      "conditions": [
+        "AR_P_Proto_P_Dport <= 13.876",
+        "dur <= -1.013",
+        "TnP_PDstIP <= -3.904",
+        "AR_P_Proto_P_SrcIP > -1.512"
+      ],
+      "class": "Benign",
+      "mitre": "N/A",
+      "conf": 0.9948,
+      "cov": 28,
+      "soc": "Auto-Clear"
+    },
+    {
+      "rule_id": 14,
+      "conditions": [
+        "AR_P_Proto_P_Dport <= 13.876",
+        "dur > 1.056",
+        "stddev > -0.450",
+        "max <= 0.285"
+      ],
+      "class": "DDoS",
+      "mitre": "T1498",
+      "conf": 0.9781,
+      "cov": 1489,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 12,
+      "conditions": [
+        "AR_P_Proto_P_Dport <= 13.876",
+        "dur > 1.056",
+        "dur <= 3.022",
+        "stddev <= -0.450"
+      ],
+      "class": "DoS",
+      "mitre": "T1499",
+      "conf": 0.9067,
+      "cov": 936,
+      "soc": "Auto-Block"
+    },
+    {
+      "rule_id": 3,
+      "conditions": [
+        "AR_P_Proto_P_Dport <= 13.876",
+        "dur <= -1.013",
+        "TnP_PDstIP > -3.904",
+        "TnP_Per_Dport > -2.424"
+      ],
+      "class": "DoS",
+      "mitre": "T1499",
+      "conf": 0.6004,
+      "cov": 854,
+      "soc": "Analyst-Escalation"
+    }
+  ]
+}

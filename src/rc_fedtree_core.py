@@ -405,22 +405,24 @@ def robust_aggregate_conformal_sketches(
     quantile_mad_mult: float = 2.5,
     mad_floor: float = 0.02,
     edges: Optional[np.ndarray] = None,
+    mode: str = "mad_and_cap",
 ) -> Tuple[np.ndarray, np.ndarray]:
     """
-    NEW: Byzantine defense for conformal calibration histograms h_k^{(c)}!
-    Prevents a malicious client from uploading a fake histogram placing all mass at s=1.0
-    (which would force q_tilde = 1.0 and blind Auto-Block to 0% recall).
-    Steps:
-      1. Cap each client's histogram total count at min(sum_b h_{k,b}, count_cap_mult * med_pos).
-      2. Compute each client's empirical 95th-percentile score; reject clients exceeding
-         med + quantile_mad_mult * max(MAD, mad_floor) (if >= 3 positive clients).
+    Byzantine defense for conformal calibration histograms h_k^{(c)}.
+    Supports three modes:
+      - 'count_cap_only': pure count capping at min(sum h_k, count_cap_mult * med_pos)
+        with ZERO honest-tail filtering (strictly preserves Theorem 4 exchangeability!).
+      - 'mad_and_cap': upper-tail q95 MAD screening + count capping (targets blunt s=1.0).
+      - 'rob_fcp_l1': Rob-FCP-inspired L1 histogram-distance screening against the
+        coordinate-wise median normalized histogram + count capping (catches both s=0.0
+        and s=1.0 / concentrated adaptive poisoners).
     Returns (aggregated_hist [B_q], kept_mask [K]).
     """
     K, B = sketches_by_client.shape
     totals = sketches_by_client.sum(axis=1).astype(np.float64)
     pos = totals > 0
     kept = pos.copy()
-    if pos.sum() >= 3:
+    if mode == "mad_and_cap" and pos.sum() >= 3:
         if edges is None:
             edges = np.linspace(0.0, 1.0, B + 1)
         mids = 0.5 * (edges[:-1] + edges[1:])
@@ -434,9 +436,24 @@ def robust_aggregate_conformal_sketches(
         thr_q = med_q + quantile_mad_mult * max(mad_q, mad_floor)
         kept = pos & (q95 <= thr_q)
         if not np.any(kept):
-            kept = pos  # fallback never empties completely
+            kept = pos
+    elif mode == "rob_fcp_l1" and pos.sum() >= 3:
+        norm_h = np.zeros((K, B), dtype=np.float64)
+        for k in np.where(pos)[0]:
+            norm_h[k] = sketches_by_client[k] / max(totals[k], 1.0)
+        med_h = np.median(norm_h[pos], axis=0)
+        dists = np.abs(norm_h - med_h[None, :]).sum(axis=1)
+        med_d = float(np.median(dists[pos]))
+        mad_d = float(np.median(np.abs(dists[pos] - med_d)))
+        thr_d = med_d + quantile_mad_mult * max(mad_d, 0.05)
+        kept = pos & (dists <= thr_d)
+        if not np.any(kept):
+            kept = pos
+    elif mode != "count_cap_only" and mode not in ("mad_and_cap", "rob_fcp_l1"):
+        raise ValueError(f"Unknown sketch guard mode: {mode}")
 
-    pos_cap_ref = client_counts[kept]
+    # Use actual histogram totals of kept clients (never blind trust in self-reported client_counts)
+    pos_cap_ref = totals[kept]
     med_c = float(np.median(pos_cap_ref[pos_cap_ref > 0])) if np.any(pos_cap_ref > 0) else 0.0
     agg = np.zeros(B, dtype=np.float64)
     for k in np.where(kept)[0]:
@@ -446,7 +463,7 @@ def robust_aggregate_conformal_sketches(
         if tot > cap and tot > 0:
             hk = hk * (cap / tot)
         agg += hk
-    return np.rint(agg).astype(np.int64), kept
+    return np.floor(agg).astype(np.int64), kept
 
 
 # ==============================================================================
@@ -797,6 +814,48 @@ class KnowledgeRule:
     coverage_count: int
     confidence: float
     soc_decision: str
+    raw_conds: List[Tuple[int, str, float]] = field(default_factory=list)
+
+
+def _simplify_conds(raw_conds: List[Tuple[int, str, float]], feature_names: Sequence[str]) -> Tuple[List[Tuple[int, str, float]], List[str]]:
+    """Merges redundant lower/upper bounds on the same feature (e.g. x > 0.178 AND x > 0.369 -> x > 0.369)."""
+    bounds: Dict[int, List[Optional[float]]] = {}
+    order: List[int] = []
+    for f, op, thr in raw_conds:
+        if f not in bounds:
+            bounds[f] = [None, None]
+            order.append(f)
+        if op == "<=":
+            bounds[f][1] = thr if bounds[f][1] is None else min(bounds[f][1], thr)
+        else:
+            bounds[f][0] = thr if bounds[f][0] is None else max(bounds[f][0], thr)
+    out_raw: List[Tuple[int, str, float]] = []
+    out_str: List[str] = []
+    for f in order:
+        lo, hi = bounds[f]
+        fname = feature_names[f]
+        if lo is not None:
+            out_raw.append((f, ">", lo))
+            out_str.append(f"{fname} > {lo:.3f}")
+        if hi is not None:
+            out_raw.append((f, "<=", hi))
+            out_str.append(f"{fname} <= {hi:.3f}")
+    return out_raw, out_str
+
+
+def predict_from_rules(rules: Sequence[KnowledgeRule], X: np.ndarray, default_class: int = 0) -> np.ndarray:
+    """Evaluates an EXACT truncated rule list (first matching rule wins; unmatched -> default_class)."""
+    out = np.full(len(X), int(default_class), dtype=np.int64)
+    unassigned = np.ones(len(X), dtype=bool)
+    for r in rules:
+        m = unassigned.copy()
+        for f, op, thr in r.raw_conds:
+            m &= (X[:, f] <= thr) if op == "<=" else (X[:, f] > thr)
+        out[m] = int(r.predicted_class)
+        unassigned &= ~m
+        if not np.any(unassigned):
+            break
+    return out
 
 
 def extract_cost_sensitive_rules(
@@ -845,13 +904,13 @@ def extract_cost_sensitive_rules(
     raw_rules: List[KnowledgeRule] = []
     rid = 0
 
-    def recurse(node: int, conds: List[str]):
+    def recurse(node: int, raw_c: List[Tuple[int, str, float]]):
         nonlocal rid
         if tree.feature[node] != -2:
-            fname = feature_names[tree.feature[node]]
+            fi = int(tree.feature[node])
             thr = float(tree.threshold[node])
-            recurse(int(tree.children_left[node]), conds + [f"{fname} <= {thr:.3f}"])
-            recurse(int(tree.children_right[node]), conds + [f"{fname} > {thr:.3f}"])
+            recurse(int(tree.children_left[node]), raw_c + [(fi, "<=", thr)])
+            recurse(int(tree.children_right[node]), raw_c + [(fi, ">", thr)])
         else:
             vals = tree.value[node][0]
             tot = float(vals.sum())
@@ -863,9 +922,10 @@ def extract_cost_sensitive_rules(
             cname = class_names[pred_c] if pred_c < len(class_names) else f"Class_{pred_c}"
             meta = MITRE_ATTACK_MAP.get(cname, {"tactic": "Unknown", "technique_id": "N/A", "recommended_action": "Escalate"})
             soc_act = "Auto-Clear" if (pred_c == 0 and c_conf >= 0.90) else ("Auto-Block" if (pred_c > 0 and c_conf >= 0.80) else "Analyst-Escalation")
+            s_raw, s_str = _simplify_conds(raw_c, feature_names)
             raw_rules.append(KnowledgeRule(
                 rule_id=rid,
-                conditions=conds,
+                conditions=s_str,
                 predicted_class=pred_c,
                 class_name=cname,
                 mitre_tactic=meta["tactic"],
@@ -874,6 +934,7 @@ def extract_cost_sensitive_rules(
                 coverage_count=n_cov,
                 confidence=c_conf,
                 soc_decision=soc_act,
+                raw_conds=s_raw,
             ))
             rid += 1
 
@@ -1008,13 +1069,14 @@ class FormallyPrivateRandomForest:
     def fit(self, X: np.ndarray, y: np.ndarray, public_lo: np.ndarray, public_hi: np.ndarray) -> "FormallyPrivateRandomForest":
         rng = np.random.default_rng(self.seed)
         n = len(y)
-        perm = rng.permutation(n)
-        chunks = np.array_split(perm, self.n_trees)
-        # Disjoint partitions => L1 sensitivity of counts vector per tree = 1 (parallel composition!)
-        # Using 1.0 / eps_leaves is exact for Laplace mechanism on disjoint shards.
+        # Strict parallel composition under add/remove adjacency:
+        # Independent random tree assignment ensures adding/removing 1 record alters
+        # EXACTLY 1 tree's leaf count by 1 (unlike np.array_split which shifts boundaries!).
+        tree_ids = rng.integers(0, self.n_trees, size=n)
         lap_scale_leaf = 1.0 / max(self.eps_leaves, 1e-6)
         self.trees = []
-        for idx in chunks:
+        for t in range(self.n_trees):
+            idx = np.where(tree_ids == t)[0]
             root = self._build_skeleton(rng, 0, public_lo, public_hi)
             self._fill_counts(root, X[idx], y[idx], rng, lap_scale_leaf)
             self.trees.append(root)
