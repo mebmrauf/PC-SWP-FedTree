@@ -1,0 +1,9 @@
+,macro_f1_8cls,macro_f1_8cls,macro_f1_present,macro_f1_present,benign_fpr,benign_fpr
+,mean,std,mean,std,mean,std
+method,,,,,,
+ablation_lam1.0,0.5375,0.0109,0.71667,0.01453,0.021,0.00374
+always_benign,0.10954,0.0,0.14605,0.0,0.0,0.0
+coord_median,0.10954,0.0,0.14605,0.0,0.0,0.0
+equal,0.10954,0.0,0.14605,0.0,0.0,0.0
+rc_fedtree,0.57824,0.00415,0.77098,0.00553,0.00558,0.00109
+trimmed_mean,0.10954,0.0,0.14605,0.0,0.0,0.0

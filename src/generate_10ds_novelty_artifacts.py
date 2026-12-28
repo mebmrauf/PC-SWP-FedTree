@@ -202,7 +202,7 @@ pd.DataFrame(lat_data["per_dataset"]).to_csv(TAB_OUT / "table_arm64_latency_10ds
 # 2. Vector Figures (Zero em dashes, zero v2/KB tags, zero overlapping text!)
 # ==============================================================================
 
-# --- FIG A1: Updated RC-FedTree Architecture (5 stages, 10 DS, CRC-RuleList, Thm 4B) ---
+# --- FIG A1: Updated RC-FedTree Architecture (5 stages, 10 DS, CRC-RuleList, sketch guard) ---
 fig, ax = plt.subplots(figsize=(11.2, 3.3))
 ax.set_xlim(0, 11.2); ax.set_ylim(0, 3.3); ax.axis("off")
 ax.text(5.6, 3.00, "RC-FedTree Architecture: 10 Audited Benchmarks to Conformal-Certified Symbolic Rule Knowledge",
@@ -211,13 +211,13 @@ boxes = [
     (0.18, 0.72, 1.98, 1.95, "#e0f2fe", "#0369a1", "1. Forensic Audit\n(10 Benchmarks)",
      "84.9M raw rows\nPurge IDs/IPs/ports\nExact & conflict dedup\nTrain-fit RobustLogScaler\n+ Natural-day CIC2018"),
     (2.38, 0.72, 1.98, 1.95, "#ccfbf1", "#0f766e", "2. Calibrated One-Shot\nGBDT & Robust Pool",
-     "Local XGB + 80/20 probe\nSoleHolderGuard (|C_k|=1)\nEq. (1) prior calibration\nCol-norm Eq. (2) + L1 trust\nDisjoint U_0 MLLS-EM"),
+     "Local XGB + 80/20 probe\nSoleHolderGuard (|C_k|=1)\nEq. (3) prior calibration\nCol-norm Eq. (4) + L1 trust\nDisjoint U_0 MLLS-EM"),
     (4.58, 0.72, 1.98, 1.95, "#fef3c7", "#b45309", "3. Byte-Budgeted\nEnsemble Selection",
-     "Exact UBJ byte cost c_k\nO(K^2(C+K+d)) greedy\nC2-Knapsack vs. DeDES\n0.5 to 4.0 MiB budgets\n>143x pruned vs. hist."),
-    (6.78, 0.72, 1.98, 1.95, "#f3e8ff", "#7e22ce", "4. Tail CRC-SOC &\nThm. 4B Sketch Guard",
+     "Exact UBJ byte cost c_k\nO(K^2(C+K+d)) greedy\nC2-Knapsack vs. DeDES\n0.5 to 4.0 MiB budgets\n1 round vs. 50 (hist.)"),
+    (6.78, 0.72, 1.98, 1.95, "#f3e8ff", "#7e22ce", "4. Tail CRC-SOC &\nSketch Guard (Thm. 4)",
      "1.0 KiB uint32/class\nLog bins in [0.90, 1.0]\nRob-FCP L1 + tail-surgery\nOnline ACI drift tracking\n3-way Clear/Esc./Block"),
     (8.98, 0.72, 2.04, 1.95, "#dcfce7", "#15803d", "5. CRC-RuleList\n(Thm. 5, Zero Trees)",
-     "Cost-wt. covering rules\n150 B/client rule sketch\nTie-safe conformal gate\nLTT shortcut downgrade\n4.2 KiB / 1.04 us arm64"),
+     "Cost-wt. covering rules\nGrown on client data\n100 B/client to certify\nTie-safe conformal gate\nLTT shortcut downgrade"),
 ]
 for x, y, w, h, fc, ec, title, body in boxes:
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.06,rounding_size=0.12",
@@ -229,7 +229,7 @@ for x_a in (2.18, 4.38, 6.58, 8.78):
                                  arrowstyle="-|>,head_length=4.5,head_width=3.0", color="#334155", linewidth=1.5))
 ax.add_patch(FancyBboxPatch((0.18, 0.14), 10.84, 0.38, boxstyle="round,pad=0.04,rounding_size=0.08",
                             facecolor="#f8fafc", edgecolor="#64748b", linewidth=1.0, linestyle="--"))
-ax.text(5.6, 0.33, "Security & Privacy: Native UBJ (zero pickle) | 3-Seed Blunt+Stealth Byzantine | Tail-Surgery Audit | Zero-Extra-eps DP Recalibration",
+ax.text(5.6, 0.33, "Security & Privacy: Native UBJ (zero pickle) | 3-Seed Blunt+Stealth Byzantine | Tail-Surgery Audit | DP Forest (negative result)",
         ha="center", va="center", fontsize=7.1, fontweight="bold", color="#334155")
 save_fig(fig, "figA1_architecture.pdf")
 
@@ -274,7 +274,7 @@ plt.colorbar(im, ax=ax2, fraction=0.042, pad=0.03, label="F1 Delta")
 fig.tight_layout(w_pad=2.0)
 save_fig(fig, "figA2_fair_sota_pareto.pdf")
 
-# --- FIG A3: Theorem 4B Adaptive Tail-Surgery + Real-Drift Online ACI ---
+# --- FIG A3: Adaptive Tail-Surgery + Real-Drift Online ACI ---
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.4, 3.6))
 aci_df = pd.read_csv(REPO / "results" / "paper_tables_v2" / "table_online_aci_real_drift_5ds.csv")
 x = np.arange(len(aci_df))
@@ -302,7 +302,7 @@ for direc, gmode, col, ls, lab in [
         ax2.plot(bud, ys, color=col, linestyle=ls, marker="s", linewidth=1.8, label=lab)
 ax2.set_xlabel("Adversary L1 Budget (Inside Full-Hist Screen)")
 ax2.set_ylabel("Benign FPR (%) / Auto-Block TPR (%)")
-ax2.set_title("(b) Thm. 4B Adaptive Tail-Surgery (f_s=2/15, a=1%)")
+ax2.set_title("(b) Adaptive Tail-Surgery Test (f_s=2/15, a=1%)")
 ax2.legend(fontsize=6.5, loc="center right"); ax2.grid(alpha=0.25, linestyle="--")
 fig.tight_layout(w_pad=2.2)
 save_fig(fig, "figA3_crc_soc_and_sketch_defense.pdf")
@@ -399,13 +399,13 @@ ax.add_patch(FancyBboxPatch((0.1, 0.1), 10.3, 4.0, boxstyle="round,pad=0.05,roun
                             facecolor="#f8fafc", edgecolor="#0f766e", linewidth=2.0))
 ax.text(5.25, 3.68, "RC-FedTree: Conformal-Certified Symbolic One-Shot Federated IDS",
         ha="center", va="center", fontsize=12.6, fontweight="bold", color="#0f172a")
-ax.text(5.25, 3.34, "10 Audited Benchmarks (84.9M Raw Rows)  |  14,673 Clean Runs  |  Zero Trees Needed at Symbolic Edge Runtime",
+ax.text(5.25, 3.34, "10 Audited Benchmarks (84.9M Raw Rows)  |  3 Seeds  |  Zero Trees Needed at Symbolic Edge Runtime",
         ha="center", va="center", fontsize=8.4, color="#334155")
 cards = [
-    (0.38, 1.32, 2.28, 1.72, "#e0f2fe", "#0369a1", "10/10 Clean Wins", "Holm p_H = 0.0195\n(<0.05 exact Wilcoxon)\n+8.6 to +12.1 pts vs.\n5 fairly-scaled 3s MLPs"),
-    (2.86, 1.32, 2.28, 1.72, "#ccfbf1", "#0f766e", "Natural-Day Non-IID", "CSE-CIC-IDS2018\n(K=10 capture days)\n+39.4 pts vs. Equal/\nMedian/Trimmed-Mean"),
-    (5.34, 1.32, 2.28, 1.72, "#f3e8ff", "#7e22ce", "Thm. 5 CRC-RuleList", "150 B/client sync\n0.03%-0.52% FPR at\n0.1%-1.0% SLAs\n4.2 KiB | 1.04 us arm64"),
-    (7.82, 1.32, 2.30, 1.72, "#dcfce7", "#15803d", "Thm. 4B & DP Recal", "Tail-surgery audit\nACI: 1.06% vs. 36.1%\nDP post-proc (0 eps):\n+17.5 pts F1, -8.2% FPR"),
+    (0.38, 1.32, 2.28, 1.72, "#e0f2fe", "#0369a1", "Severe Label Skew", "alpha = 0.1: beats 9\nbaselines on all 10\nbenchmarks\n(Holm p = 0.0195)"),
+    (2.86, 1.32, 2.28, 1.72, "#ccfbf1", "#0f766e", "Natural-Day Non-IID", "CSE-CIC-IDS2018\n(K=10 capture days)\n0.578 F1 vs. 0.110 for\nEqual/Median/Trimmed"),
+    (5.34, 1.32, 2.28, 1.72, "#f3e8ff", "#7e22ce", "Thm. 5 CRC-RuleList", "Grown on client data\n0.01%-0.33% mean FPR at\n0.1%-1.0% targets\n41% escalated at 1.0%"),
+    (7.82, 1.32, 2.30, 1.72, "#dcfce7", "#15803d", "Sketch Audit & Drift", "Tail surgery blinds\nL1 screening (79% to 5%)\nPost-drift FPR: ACI\n1.06% vs. 36.1% static"),
 ]
 for x, y, w, h, fc, ec, t, b in cards:
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.04,rounding_size=0.12",
@@ -414,7 +414,7 @@ for x, y, w, h, fc, ec, t, b in cards:
     ax.text(x + w/2, y + 0.72, b, ha="center", va="center", fontsize=7.2, color="#334155", linespacing=1.42)
 ax.add_patch(FancyBboxPatch((0.38, 0.38), 9.74, 0.62, boxstyle="round,pad=0.04,rounding_size=0.10",
                             facecolor="#0f172a", edgecolor="#0f172a"))
-ax.text(5.25, 0.69, "Within 2.2 pts of 50R FedTree-Hist (1R vs. 50R)  |  Native UBJ (zero pickle)  |  MITRE ATT&CK Rule Lists",
+ax.text(5.25, 0.69, "1 Training Round (50 for FedTree-Hist)  |  Native UBJ (zero pickle)  |  MITRE ATT&CK Rule Lists",
         ha="center", va="center", fontsize=8.0, fontweight="bold", color="#f8fafc")
 for gd in GA_DIRS:
     fig.savefig(gd / "graphical_abstract.pdf", bbox_inches="tight")
