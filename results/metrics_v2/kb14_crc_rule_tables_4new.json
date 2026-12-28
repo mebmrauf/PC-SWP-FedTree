@@ -1,0 +1,1019 @@
+{
+  "xiiotid": [
+    {
+      "rule_id": 0,
+      "conditions": [
+        "Avg_num_cswch/s > 1.369",
+        "Des_bytes <= 0.425",
+        "Duration > -0.683"
+      ],
+      "class_name": "DDoS",
+      "mitre_technique": "T1498",
+      "teacher_score": 0.998,
+      "cal_ben": 11,
+      "cal_att": 2687,
+      "soc_action": "Auto-Block"
+    },
+    {
+      "rule_id": 1,
+      "conditions": [
+        "Conn_state <= -1.153",
+        "Duration <= -0.683",
+        "Scr_bytes_ratio <= 0.367"
+      ],
+      "class_name": "Reconnaissance",
+      "mitre_technique": "T1595",
+      "teacher_score": 0.9893,
+      "cal_ben": 13,
+      "cal_att": 1629,
+      "soc_action": "Auto-Block"
+    },
+    {
+      "rule_id": 2,
+      "conditions": [
+        "Avg_nice_time > 1.289",
+        "Duration > -0.565",
+        "Duration <= -0.356"
+      ],
+      "class_name": "BruteForce",
+      "mitre_technique": "T1110",
+      "teacher_score": 0.9797,
+      "cal_ben": 0,
+      "cal_att": 1610,
+      "soc_action": "Auto-Block"
+    },
+    {
+      "rule_id": 3,
+      "conditions": [
+        "read_write_physical.process <= 0.181",
+        "Des_bytes_ratio > 0.518",
+        "Duration <= -0.651"
+      ],
+      "class_name": "Reconnaissance",
+      "mitre_technique": "T1595",
+      "teacher_score": 0.9709,
+      "cal_ben": 0,
+      "cal_att": 946,
+      "soc_action": "Auto-Block"
+    },
+    {
+      "rule_id": 4,
+      "conditions": [
+        "Avg_nice_time > 1.119",
+        "Duration > -0.685",
+        "read_write_physical.process <= 0.181"
+      ],
+      "class_name": "Reconnaissance",
+      "mitre_technique": "T1595",
+      "teacher_score": 0.9647,
+      "cal_ben": 13,
+      "cal_att": 467,
+      "soc_action": "Auto-Block"
+    },
+    {
+      "rule_id": 5,
+      "conditions": [
+        "OSSEC_alert_level > 3.172",
+        "read_write_physical.process <= 0.181"
+      ],
+      "class_name": "Reconnaissance",
+      "mitre_technique": "T1595",
+      "teacher_score": 0.9246,
+      "cal_ben": 1,
+      "cal_att": 100,
+      "soc_action": "Auto-Block"
+    },
+    {
+      "rule_id": 6,
+      "conditions": [
+        "Scr_bytes > 1.357",
+        "Des_pkts_ratio <= 0.812",
+        "Des_bytes_ratio <= 0.922"
+      ],
+      "class_name": "Malware",
+      "mitre_technique": "T1071",
+      "teacher_score": 0.8959,
+      "cal_ben": 31,
+      "cal_att": 784,
+      "soc_action": "Auto-Block"
+    },
+    {
+      "rule_id": 7,
+      "conditions": [
+        "Login_attempt > 1.398",
+        "Scr_bytes_ratio <= -0.114",
+        "Duration <= -0.662"
+      ],
+      "class_name": "BruteForce",
+      "mitre_technique": "T1110",
+      "teacher_score": 0.8947,
+      "cal_ben": 108,
+      "cal_att": 193,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 8,
+      "conditions": [
+        "Std_num_proc/s > -0.340",
+        "Des_bytes <= -0.223",
+        "Des_ip_bytes > -0.048"
+      ],
+      "class_name": "Malware",
+      "mitre_technique": "T1071",
+      "teacher_score": 0.8727,
+      "cal_ben": 8,
+      "cal_att": 211,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 9,
+      "conditions": [
+        "Des_bytes > 2.136",
+        "Des_bytes <= 2.162",
+        "paket_rate <= -0.399"
+      ],
+      "class_name": "WebAttack",
+      "mitre_technique": "T1190",
+      "teacher_score": 0.8719,
+      "cal_ben": 6,
+      "cal_att": 34,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 10,
+      "conditions": [
+        "Std_user_time > 1.178",
+        "Conn_state <= -1.153",
+        "Des_bytes_ratio <= 0.229"
+      ],
+      "class_name": "Malware",
+      "mitre_technique": "T1071",
+      "teacher_score": 0.8678,
+      "cal_ben": 18,
+      "cal_att": 214,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 11,
+      "conditions": [
+        "Login_attempt > 1.398",
+        "Succesful_login <= 1.448",
+        "Des_bytes > 0.996"
+      ],
+      "class_name": "BruteForce",
+      "mitre_technique": "T1110",
+      "teacher_score": 0.8646,
+      "cal_ben": 0,
+      "cal_att": 26,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 12,
+      "conditions": [
+        "read_write_physical.process <= 0.181",
+        "Des_bytes > 0.016",
+        "Des_bytes <= 0.022"
+      ],
+      "class_name": "Reconnaissance",
+      "mitre_technique": "T1595",
+      "teacher_score": 0.7456,
+      "cal_ben": 24,
+      "cal_att": 164,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 13,
+      "conditions": [
+        "Scr_bytes <= -0.217",
+        "Avg_num_Proc/s > 1.595",
+        "Avg_nice_time <= 0.711"
+      ],
+      "class_name": "Malware",
+      "mitre_technique": "T1071",
+      "teacher_score": 0.6825,
+      "cal_ben": 70,
+      "cal_att": 189,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 14,
+      "conditions": [
+        "Std_num_proc/s > -0.443",
+        "Avg_num_Proc/s <= -0.479",
+        "Scr_bytes <= -0.088"
+      ],
+      "class_name": "Malware",
+      "mitre_technique": "T1071",
+      "teacher_score": 0.5843,
+      "cal_ben": 307,
+      "cal_att": 193,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 15,
+      "conditions": [
+        "Avg_user_time > 2.210",
+        "FIN or RST <= -0.064"
+      ],
+      "class_name": "DDoS",
+      "mitre_technique": "T1498",
+      "teacher_score": 0.5056,
+      "cal_ben": 13,
+      "cal_att": 6,
+      "soc_action": "Auto-Clear"
+    },
+    {
+      "rule_id": 16,
+      "conditions": [
+        "Avg_num_cswch/s <= -0.952",
+        "Std_ldavg_1 > 0.096"
+      ],
+      "class_name": "WebAttack",
+      "mitre_technique": "T1190",
+      "teacher_score": 0.4403,
+      "cal_ben": 8,
+      "cal_att": 3,
+      "soc_action": "Auto-Clear"
+    },
+    {
+      "rule_id": 17,
+      "conditions": [
+        "Avg_num_cswch/s <= -0.851",
+        "Std_num_proc/s > -0.251",
+        "Std_nice_time <= -0.799"
+      ],
+      "class_name": "WebAttack",
+      "mitre_technique": "T1190",
+      "teacher_score": 0.4265,
+      "cal_ben": 19,
+      "cal_att": 6,
+      "soc_action": "Auto-Clear"
+    },
+    {
+      "rule_id": 18,
+      "conditions": [
+        "Std_iowait_time > 3.108",
+        "Avg_num_cswch/s > -0.034"
+      ],
+      "class_name": "BruteForce",
+      "mitre_technique": "T1110",
+      "teacher_score": 0.4185,
+      "cal_ben": 15,
+      "cal_att": 2,
+      "soc_action": "Auto-Clear"
+    },
+    {
+      "rule_id": 19,
+      "conditions": [
+        "Avg_num_cswch/s > -0.952",
+        "Avg_system_time > 4.729",
+        "Scr_bytes <= -0.991"
+      ],
+      "class_name": "WebAttack",
+      "mitre_technique": "T1190",
+      "teacher_score": 0.3509,
+      "cal_ben": 47,
+      "cal_att": 7,
+      "soc_action": "Auto-Clear"
+    },
+    {
+      "rule_id": 20,
+      "conditions": [
+        "Avg_num_cswch/s > -0.851",
+        "Duration > 2.905",
+        "Scr_bytes <= 0.677"
+      ],
+      "class_name": "WebAttack",
+      "mitre_technique": "T1190",
+      "teacher_score": 0.3491,
+      "cal_ben": 11,
+      "cal_att": 2,
+      "soc_action": "Auto-Clear"
+    },
+    {
+      "rule_id": 21,
+      "conditions": [
+        "Des_ip_bytes <= 0.352",
+        "Duration > -0.683",
+        "read_write_physical.process > 0.181"
+      ],
+      "class_name": "Benign",
+      "mitre_technique": "N/A",
+      "teacher_score": 0.1169,
+      "cal_ben": 1363,
+      "cal_att": 61,
+      "soc_action": "Auto-Clear"
+    },
+    {
+      "rule_id": 22,
+      "conditions": [
+        "Des_pkts <= -0.571",
+        "FIN or RST <= -0.064",
+        "Duration <= -0.684"
+      ],
+      "class_name": "Benign",
+      "mitre_technique": "N/A",
+      "teacher_score": 0.1029,
+      "cal_ben": 3024,
+      "cal_att": 44,
+      "soc_action": "Auto-Clear"
+    },
+    {
+      "rule_id": 23,
+      "conditions": [
+        "paket_rate <= 0.803",
+        "Scr_bytes > 0.523",
+        "Des_bytes_ratio > -0.346"
+      ],
+      "class_name": "Benign",
+      "mitre_technique": "N/A",
+      "teacher_score": 0.0451,
+      "cal_ben": 4751,
+      "cal_att": 68,
+      "soc_action": "Auto-Clear"
+    },
+    {
+      "rule_id": 24,
+      "conditions": [
+        "Conn_state > -1.153",
+        "byte_rate > 0.957"
+      ],
+      "class_name": "Benign",
+      "mitre_technique": "N/A",
+      "teacher_score": 0.0197,
+      "cal_ben": 3645,
+      "cal_att": 30,
+      "soc_action": "Auto-Clear"
+    }
+  ],
+  "wustl_iiot_2021": [
+    {
+      "rule_id": 0,
+      "conditions": [
+        "DstBytes <= -1.900",
+        "sTtl > 0.142"
+      ],
+      "class_name": "DoS",
+      "mitre_technique": "T1499",
+      "teacher_score": 0.9965,
+      "cal_ben": 1,
+      "cal_att": 943,
+      "soc_action": "Auto-Block"
+    },
+    {
+      "rule_id": 1,
+      "conditions": [
+        "SrcPkts > 2.163",
+        "SIntPkt > 1.522"
+      ],
+      "class_name": "DoS",
+      "mitre_technique": "T1499",
+      "teacher_score": 0.9835,
+      "cal_ben": 3,
+      "cal_att": 203,
+      "soc_action": "Auto-Block"
+    },
+    {
+      "rule_id": 2,
+      "conditions": [
+        "sTtl <= -1.182",
+        "SAppBytes <= -1.616",
+        "SrcLoad > -4.236"
+      ],
+      "class_name": "Reconnaissance",
+      "mitre_technique": "T1595",
+      "teacher_score": 0.9669,
+      "cal_ben": 1,
+      "cal_att": 504,
+      "soc_action": "Auto-Block"
+    },
+    {
+      "rule_id": 3,
+      "conditions": [
+        "SIntPkt <= -1.452",
+        "sTtl > -1.902",
+        "sTtl <= -0.545"
+      ],
+      "class_name": "Reconnaissance",
+      "mitre_technique": "T1595",
+      "teacher_score": 0.9373,
+      "cal_ben": 0,
+      "cal_att": 60,
+      "soc_action": "Auto-Block"
+    },
+    {
+      "rule_id": 4,
+      "conditions": [
+        "DAppBytes > 0.609",
+        "SAppBytes <= 1.192"
+      ],
+      "class_name": "Malware",
+      "mitre_technique": "T1071",
+      "teacher_score": 0.7896,
+      "cal_ben": 20,
+      "cal_att": 14,
+      "soc_action": "Auto-Block"
+    },
+    {
+      "rule_id": 5,
+      "conditions": [
+        "DAppBytes > 0.452",
+        "SynAck > -0.345"
+      ],
+      "class_name": "Spoofing",
+      "mitre_technique": "T1557",
+      "teacher_score": 0.5556,
+      "cal_ben": 3,
+      "cal_att": 13,
+      "soc_action": "Auto-Block"
+    },
+    {
+      "rule_id": 6,
+      "conditions": [
+        "SIntPkt <= -1.452",
+        "sTtl <= -0.905"
+      ],
+      "class_name": "Reconnaissance",
+      "mitre_technique": "T1595",
+      "teacher_score": 0.5517,
+      "cal_ben": 2,
+      "cal_att": 12,
+      "soc_action": "Auto-Block"
+    },
+    {
+      "rule_id": 7,
+      "conditions": [
+        "SrcJitter <= 0.427"
+      ],
+      "class_name": "Benign",
+      "mitre_technique": "N/A",
+      "teacher_score": 0.1613,
+      "cal_ben": 4078,
+      "cal_att": 10,
+      "soc_action": "Auto-Clear"
+    },
+    {
+      "rule_id": 8,
+      "conditions": [
+        "TotAppByte > 0.446",
+        "SrcLoad <= -1.964"
+      ],
+      "class_name": "Benign",
+      "mitre_technique": "N/A",
+      "teacher_score": 0.152,
+      "cal_ben": 107,
+      "cal_att": 1,
+      "soc_action": "Auto-Clear"
+    },
+    {
+      "rule_id": 9,
+      "conditions": [
+        "SrcJitAct <= 4.879",
+        "SIntPkt <= 4.533",
+        "sTtl > -7.884"
+      ],
+      "class_name": "Benign",
+      "mitre_technique": "N/A",
+      "teacher_score": 0.0049,
+      "cal_ben": 18499,
+      "cal_att": 0,
+      "soc_action": "Auto-Clear"
+    }
+  ],
+  "iotid20": [
+    {
+      "rule_id": 0,
+      "conditions": [
+        "Flow_Duration <= -0.059",
+        "Fwd_Pkt_Len_Min <= -0.307",
+        "Subflow_Bwd_Pkts <= 0.016"
+      ],
+      "class_name": "Spoofing",
+      "mitre_technique": "T1557",
+      "teacher_score": 0.9911,
+      "cal_ben": 10,
+      "cal_att": 833,
+      "soc_action": "Auto-Block"
+    },
+    {
+      "rule_id": 1,
+      "conditions": [
+        "Bwd_PSH_Flags > 1.864",
+        "Init_Bwd_Win_Byts <= -0.054",
+        "TotLen_Fwd_Pkts > 0.162"
+      ],
+      "class_name": "Reconnaissance",
+      "mitre_technique": "T1595",
+      "teacher_score": 0.9902,
+      "cal_ben": 0,
+      "cal_att": 119,
+      "soc_action": "Auto-Block"
+    },
+    {
+      "rule_id": 2,
+      "conditions": [
+        "Bwd_Pkt_Len_Std > 1.275",
+        "Init_Bwd_Win_Byts <= 0.247",
+        "Flow_Duration <= -0.045"
+      ],
+      "class_name": "Spoofing",
+      "mitre_technique": "T1557",
+      "teacher_score": 0.9862,
+      "cal_ben": 1,
+      "cal_att": 132,
+      "soc_action": "Auto-Block"
+    },
+    {
+      "rule_id": 3,
+      "conditions": [
+        "Flow_Duration <= -0.136",
+        "Fwd_Pkts/s <= 0.393",
+        "Bwd_IAT_Min <= 0.738"
+      ],
+      "class_name": "BruteForce",
+      "mitre_technique": "T1110",
+      "teacher_score": 0.9855,
+      "cal_ben": 21,
+      "cal_att": 462,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 4,
+      "conditions": [
+        "Flow_Duration > 0.654",
+        "Idle_Min > -0.265"
+      ],
+      "class_name": "DoS",
+      "mitre_technique": "T1499",
+      "teacher_score": 0.9848,
+      "cal_ben": 0,
+      "cal_att": 1330,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 5,
+      "conditions": [
+        "Flow_Duration <= -0.059",
+        "Fwd_Pkts/s <= 0.399",
+        "Pkt_Size_Avg > 1.182"
+      ],
+      "class_name": "BruteForce",
+      "mitre_technique": "T1110",
+      "teacher_score": 0.9814,
+      "cal_ben": 13,
+      "cal_att": 476,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 6,
+      "conditions": [
+        "Pkt_Len_Max > 1.233",
+        "Flow_Duration <= -0.059",
+        "Init_Bwd_Win_Byts > -0.079"
+      ],
+      "class_name": "BruteForce",
+      "mitre_technique": "T1110",
+      "teacher_score": 0.9802,
+      "cal_ben": 12,
+      "cal_att": 504,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 7,
+      "conditions": [
+        "Init_Bwd_Win_Byts <= -1.003",
+        "Bwd_Pkts/s > -0.500",
+        "Subflow_Fwd_Byts > -0.117"
+      ],
+      "class_name": "DDoS",
+      "mitre_technique": "T1498",
+      "teacher_score": 0.979,
+      "cal_ben": 3,
+      "cal_att": 3916,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 8,
+      "conditions": [
+        "Flow_Duration <= -0.066",
+        "Init_Bwd_Win_Byts > 1.324",
+        "Fwd_Pkts/s <= 0.513"
+      ],
+      "class_name": "Reconnaissance",
+      "mitre_technique": "T1595",
+      "teacher_score": 0.9736,
+      "cal_ben": 18,
+      "cal_att": 102,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 9,
+      "conditions": [
+        "Bwd_Pkt_Len_Max > 1.284",
+        "Bwd_IAT_Min > 0.729",
+        "Flow_Duration <= -0.136"
+      ],
+      "class_name": "Spoofing",
+      "mitre_technique": "T1557",
+      "teacher_score": 0.971,
+      "cal_ben": 0,
+      "cal_att": 0,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 10,
+      "conditions": [
+        "Flow_Duration <= -0.059",
+        "Fwd_Pkt_Len_Max > 0.330",
+        "Pkt_Len_Max <= 1.223"
+      ],
+      "class_name": "Reconnaissance",
+      "mitre_technique": "T1595",
+      "teacher_score": 0.9677,
+      "cal_ben": 5,
+      "cal_att": 94,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 11,
+      "conditions": [
+        "Pkt_Size_Avg > 1.315",
+        "Bwd_IAT_Tot > 0.658",
+        "Init_Bwd_Win_Byts <= -0.018"
+      ],
+      "class_name": "Spoofing",
+      "mitre_technique": "T1557",
+      "teacher_score": 0.9675,
+      "cal_ben": 0,
+      "cal_att": 1,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 12,
+      "conditions": [
+        "SYN_Flag_Cnt > 1.124",
+        "Flow_IAT_Mean > 0.948"
+      ],
+      "class_name": "DoS",
+      "mitre_technique": "T1499",
+      "teacher_score": 0.9084,
+      "cal_ben": 0,
+      "cal_att": 45,
+      "soc_action": "Auto-Clear"
+    },
+    {
+      "rule_id": 13,
+      "conditions": [
+        "SYN_Flag_Cnt > 1.124"
+      ],
+      "class_name": "DoS",
+      "mitre_technique": "T1499",
+      "teacher_score": 0.8258,
+      "cal_ben": 0,
+      "cal_att": 25,
+      "soc_action": "Auto-Clear"
+    },
+    {
+      "rule_id": 14,
+      "conditions": [
+        "Init_Bwd_Win_Byts <= 0.280",
+        "Flow_Duration > -0.096",
+        "Flow_Duration <= 0.264"
+      ],
+      "class_name": "DDoS",
+      "mitre_technique": "T1498",
+      "teacher_score": 0.812,
+      "cal_ben": 8,
+      "cal_att": 259,
+      "soc_action": "Auto-Clear"
+    },
+    {
+      "rule_id": 15,
+      "conditions": [
+        "Flow_Duration > -0.042",
+        "Fwd_IAT_Min <= 1.500"
+      ],
+      "class_name": "Benign",
+      "mitre_technique": "N/A",
+      "teacher_score": 0.4058,
+      "cal_ben": 970,
+      "cal_att": 49,
+      "soc_action": "Auto-Clear"
+    },
+    {
+      "rule_id": 16,
+      "conditions": [
+        "Flow_Duration > -0.062",
+        "Idle_Mean > -0.075",
+        "Fwd_Pkts/s <= 0.501"
+      ],
+      "class_name": "Benign",
+      "mitre_technique": "N/A",
+      "teacher_score": 0.0263,
+      "cal_ben": 720,
+      "cal_att": 21,
+      "soc_action": "Auto-Clear"
+    }
+  ],
+  "csecicids2018": [
+    {
+      "rule_id": 0,
+      "conditions": [
+        "Init Fwd Win Bytes > 1.085",
+        "Init Bwd Win Bytes <= 0.446"
+      ],
+      "class_name": "DDoS",
+      "mitre_technique": "T1498",
+      "teacher_score": 0.9982,
+      "cal_ben": 10,
+      "cal_att": 645,
+      "soc_action": "Auto-Block"
+    },
+    {
+      "rule_id": 1,
+      "conditions": [
+        "Fwd Act Data Packets > 3.197",
+        "Flow Duration <= 0.638",
+        "Bwd IAT Max > 0.692"
+      ],
+      "class_name": "BruteForce",
+      "mitre_technique": "T1110",
+      "teacher_score": 0.9981,
+      "cal_ben": 0,
+      "cal_att": 679,
+      "soc_action": "Auto-Block"
+    },
+    {
+      "rule_id": 2,
+      "conditions": [
+        "Fwd Act Data Packets > 3.197",
+        "Flow Duration <= 0.618"
+      ],
+      "class_name": "BruteForce",
+      "mitre_technique": "T1110",
+      "teacher_score": 0.9523,
+      "cal_ben": 1,
+      "cal_att": 19,
+      "soc_action": "Auto-Block"
+    },
+    {
+      "rule_id": 3,
+      "conditions": [
+        "Fwd Seg Size Min > 1.526",
+        "Fwd Packet Length Max <= 0.962",
+        "Init Fwd Win Bytes <= 0.881"
+      ],
+      "class_name": "DoS",
+      "mitre_technique": "T1499",
+      "teacher_score": 0.9196,
+      "cal_ben": 91,
+      "cal_att": 768,
+      "soc_action": "Auto-Block"
+    },
+    {
+      "rule_id": 4,
+      "conditions": [
+        "Bwd Packets/s > 0.860",
+        "Flow Bytes/s <= 0.978",
+        "RST Flag Count > 0.535"
+      ],
+      "class_name": "Malware",
+      "mitre_technique": "T1071",
+      "teacher_score": 0.8672,
+      "cal_ben": 1,
+      "cal_att": 537,
+      "soc_action": "Auto-Block"
+    },
+    {
+      "rule_id": 5,
+      "conditions": [
+        "Fwd Packets Length Total <= -0.543",
+        "Fwd Packets/s > -1.044",
+        "Init Bwd Win Bytes <= 0.283"
+      ],
+      "class_name": "DDoS",
+      "mitre_technique": "T1498",
+      "teacher_score": 0.8274,
+      "cal_ben": 812,
+      "cal_att": 2412,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 6,
+      "conditions": [
+        "Avg Fwd Segment Size > 1.221",
+        "Avg Packet Size > 1.195",
+        "Flow IAT Min > -0.515"
+      ],
+      "class_name": "WebAttack",
+      "mitre_technique": "T1190",
+      "teacher_score": 0.7319,
+      "cal_ben": 18,
+      "cal_att": 17,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 7,
+      "conditions": [
+        "RST Flag Count > 0.535",
+        "Bwd Packets Length Total <= 0.128",
+        "Flow Bytes/s > -0.182"
+      ],
+      "class_name": "Malware",
+      "mitre_technique": "T1071",
+      "teacher_score": 0.6489,
+      "cal_ben": 14,
+      "cal_att": 11,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 8,
+      "conditions": [
+        "Flow Duration <= -1.613",
+        "Fwd IAT Min > 0.018",
+        "Init Fwd Win Bytes > -0.049"
+      ],
+      "class_name": "WebAttack",
+      "mitre_technique": "T1190",
+      "teacher_score": 0.6485,
+      "cal_ben": 0,
+      "cal_att": 0,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 9,
+      "conditions": [
+        "Active Min > 3.605",
+        "Subflow Fwd Packets <= -0.221",
+        "Flow Packets/s > -1.061"
+      ],
+      "class_name": "Malware",
+      "mitre_technique": "T1071",
+      "teacher_score": 0.509,
+      "cal_ben": 4,
+      "cal_att": 0,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 10,
+      "conditions": [
+        "Avg Fwd Segment Size > 1.221",
+        "Fwd IAT Mean <= 0.772"
+      ],
+      "class_name": "WebAttack",
+      "mitre_technique": "T1190",
+      "teacher_score": 0.5086,
+      "cal_ben": 22,
+      "cal_att": 7,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 11,
+      "conditions": [
+        "Idle Std > 3.958",
+        "Fwd IAT Min <= -0.622",
+        "Init Bwd Win Bytes <= 0.624"
+      ],
+      "class_name": "Malware",
+      "mitre_technique": "T1071",
+      "teacher_score": 0.4432,
+      "cal_ben": 12,
+      "cal_att": 2,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 12,
+      "conditions": [
+        "Avg Fwd Segment Size <= 1.221",
+        "Fwd Packets/s > 2.300",
+        "Init Fwd Win Bytes > 0.150"
+      ],
+      "class_name": "WebAttack",
+      "mitre_technique": "T1190",
+      "teacher_score": 0.3827,
+      "cal_ben": 68,
+      "cal_att": 1,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 13,
+      "conditions": [
+        "Subflow Fwd Packets > 2.151"
+      ],
+      "class_name": "Benign",
+      "mitre_technique": "N/A",
+      "teacher_score": 0.3808,
+      "cal_ben": 366,
+      "cal_att": 21,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 14,
+      "conditions": [
+        "Fwd Act Data Packets > 3.943",
+        "Avg Fwd Segment Size <= 0.227"
+      ],
+      "class_name": "DDoS",
+      "mitre_technique": "T1498",
+      "teacher_score": 0.3662,
+      "cal_ben": 0,
+      "cal_att": 0,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 15,
+      "conditions": [
+        "Flow Packets/s <= -1.141",
+        "Init Fwd Win Bytes <= 1.079"
+      ],
+      "class_name": "DDoS",
+      "mitre_technique": "T1498",
+      "teacher_score": 0.3514,
+      "cal_ben": 23,
+      "cal_att": 1,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 16,
+      "conditions": [
+        "Avg Fwd Segment Size <= 1.221",
+        "Fwd Packet Length Std > 1.041",
+        "Fwd Header Length <= 0.371"
+      ],
+      "class_name": "WebAttack",
+      "mitre_technique": "T1190",
+      "teacher_score": 0.3496,
+      "cal_ben": 34,
+      "cal_att": 12,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 17,
+      "conditions": [
+        "Bwd Packet Length Std > 1.143",
+        "Bwd IAT Std <= 0.441"
+      ],
+      "class_name": "Malware",
+      "mitre_technique": "T1071",
+      "teacher_score": 0.2435,
+      "cal_ben": 12,
+      "cal_att": 0,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 18,
+      "conditions": [
+        "Bwd IAT Mean <= 0.944",
+        "Packet Length Variance > 0.925"
+      ],
+      "class_name": "Benign",
+      "mitre_technique": "N/A",
+      "teacher_score": 0.2281,
+      "cal_ben": 615,
+      "cal_att": 19,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 19,
+      "conditions": [
+        "Packet Length Mean > 0.525",
+        "Bwd Header Length > 0.740",
+        "Fwd Packet Length Mean > 0.218"
+      ],
+      "class_name": "Benign",
+      "mitre_technique": "N/A",
+      "teacher_score": 0.1268,
+      "cal_ben": 3851,
+      "cal_att": 70,
+      "soc_action": "Analyst-Escalation"
+    },
+    {
+      "rule_id": 20,
+      "conditions": [
+        "Fwd Header Length <= 1.326",
+        "Bwd IAT Min <= 2.170",
+        "Packet Length Mean <= 0.739"
+      ],
+      "class_name": "Benign",
+      "mitre_technique": "N/A",
+      "teacher_score": 0.1141,
+      "cal_ben": 12814,
+      "cal_att": 221,
+      "soc_action": "Auto-Clear"
+    },
+    {
+      "rule_id": 21,
+      "conditions": [
+        "ECE Flag Count <= 0.535",
+        "Fwd Packets/s <= -0.408",
+        "Init Fwd Win Bytes <= 0.812"
+      ],
+      "class_name": "Benign",
+      "mitre_technique": "N/A",
+      "teacher_score": 0.1111,
+      "cal_ben": 495,
+      "cal_att": 12,
+      "soc_action": "Auto-Clear"
+    }
+  ]
+}

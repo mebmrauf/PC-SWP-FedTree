@@ -466,6 +466,55 @@ def robust_aggregate_conformal_sketches(
     return np.floor(agg).astype(np.int64), kept
 
 
+def craft_tail_surgery_sketch(
+    median_hist_norm: np.ndarray,
+    total_count: int,
+    alpha_target: float,
+    l1_budget: float = 0.08,
+    direction: str = "low_fpr_flood",
+) -> np.ndarray:
+    """
+    Constructs the exact worst-case adaptive adversary inside the L1 ball of rob_fcp_l1:
+    copies the honest median normalized histogram outside the tail, and shifts at most
+    l1_budget / 2 total probability mass across the SLA quantile boundary so that
+    ||h_adv - m||_1 <= l1_budget (Theorem 4B evasion attack).
+      - 'low_fpr_flood': moves tail mass (> q_{1-alpha}) down to bin 0 (inflates Benign FPR).
+      - 'high_blind': moves mass from bin 0 up to the highest bin (blinds Auto-Block TPR).
+    """
+    m = np.maximum(0.0, median_hist_norm.astype(np.float64))
+    m = m / max(m.sum(), 1e-12)
+    h = m.copy()
+    move = max(0.0, 0.5 * float(l1_budget))
+    if direction == "low_fpr_flood":
+        cdf = np.cumsum(m)
+        b_star = int(np.searchsorted(cdf, 1.0 - alpha_target, side="left"))
+        rem = move
+        for b in range(len(h) - 1, max(b_star - 1, 0), -1):
+            take = min(h[b], rem)
+            h[b] -= take
+            h[0] += take
+            rem -= take
+            if rem <= 1e-12:
+                break
+    elif direction == "high_blind":
+        take = min(h[0], move)
+        h[0] -= take
+        h[-1] += take
+        if take < move:
+            rem = move - take
+            for b in range(1, len(h) - 1):
+                tk = min(h[b], rem)
+                h[b] -= tk
+                h[-1] += tk
+                rem -= tk
+                if rem <= 1e-12:
+                    break
+    else:
+        raise ValueError(f"Unknown direction: {direction}")
+    counts = np.round(h * max(1, int(total_count))).astype(np.int64)
+    return counts
+
+
 # ==============================================================================
 # 3. Incremental O(K^2 (C + K + d)) C2-Knapsack & DeDES (TMLR 2023) Selector
 # ==============================================================================
@@ -1119,6 +1168,348 @@ class FormallyPrivateRandomForest:
             "exact_zero_masking": False,
         }
 
+    def predict_proba_prior_calibrated(
+        self,
+        X: np.ndarray,
+        target_prior: np.ndarray,
+        lam: float = 1.0,
+        delta: float = 1e-3,
+    ) -> np.ndarray:
+        """
+        Zero-extra-epsilon DP post-processing prior recalibration (Bayes ratio using ONLY
+        the forest's already-privatized self.noisy_counts and leaf probabilities).
+        Because neither raw counts nor raw features are touched, privacy cost is strictly 0.
+        """
+        p = self.predict_proba(X)
+        if self.noisy_counts is None:
+            return p
+        src = (self.noisy_counts + delta) / max(float((self.noisy_counts + delta).sum()), 1e-12)
+        tgt = np.asarray(target_prior, dtype=np.float64)
+        tgt = (tgt + delta) / max(float((tgt + delta).sum()), 1e-12)
+        w = np.power(tgt / np.maximum(src, 1e-12), lam)
+        adj = p * w[None, :]
+        return adj / np.maximum(adj.sum(axis=1, keepdims=True), 1e-12)
+
+
+# ==============================================================================
+# 6B. Conformal-Risk-Controlled Symbolic Rule Lists (CRC-RuleList, Theorem 5)
+#     Pure IF-THEN inference (zero trees at runtime) with exact tie-safe
+#     finite-sample Benign FPR <= alpha_SOC certification & < 256-byte fed sync.
+# ==============================================================================
+
+@dataclass
+class CRCRule:
+    rule_id: int
+    raw_conds: List[Tuple[int, str, float]]
+    conditions: List[str]
+    predicted_class: int
+    class_name: str
+    mitre_tactic: str
+    mitre_technique: str
+    teacher_attack_score: float  # symbolic Laplace-smoothed attack precision on X_grow
+    cal_benign_count: int = 0
+    cal_attack_count: int = 0
+    cal_benign_fpr_if_blocked: float = 0.0
+    soc_action: str = "Auto-Clear"  # "Auto-Block", "Analyst-Escalation", or "Auto-Clear"
+
+
+def _match_raw_conds(X: np.ndarray, raw_conds: Sequence[Tuple[int, str, float]]) -> np.ndarray:
+    m = np.ones(len(X), dtype=bool)
+    for f, op, thr in raw_conds:
+        m &= (X[:, f] <= thr) if op == "<=" else (X[:, f] > thr)
+    return m
+
+
+def _route_rules(rules: Sequence[CRCRule], X: np.ndarray) -> np.ndarray:
+    """Returns matching rule index 0..M-1, or M for the default unmatched leaf."""
+    M = len(rules)
+    hit = np.full(len(X), M, dtype=np.int32)
+    unassigned = np.ones(len(X), dtype=bool)
+    for j, r in enumerate(rules):
+        if not np.any(unassigned):
+            break
+        m = unassigned.copy()
+        for f, op, thr in r.raw_conds:
+            m &= (X[:, f] <= thr) if op == "<=" else (X[:, f] > thr)
+        hit[m] = j
+        unassigned &= ~m
+    return hit
+
+
+def grow_teacher_covering_rules(
+    X_grow: np.ndarray,
+    ens_probas_grow: np.ndarray,
+    feature_names: Sequence[str],
+    class_names: Sequence[str] = CANONICAL_CLASSES,
+    max_rules: int = 25,
+    max_depth: int = 3,
+    min_cov: int = 40,
+    false_alarm_weight: float = 2.0,
+    seed: int = 42,
+) -> Tuple[List[CRCRule], float]:
+    """
+    Grows a compact ordered list of simplified conjunctive IF-THEN rules via
+    cost-weighted sequential covering against a calibrated federated teacher S*,
+    assigning each rule a fixed Laplace-smoothed symbolic attack risk score
+    pi_tilde_j in (0, 1) computed strictly on X_grow (disjoint from D_cal).
+    Returns (rules, default_attack_score).
+    """
+    rng = np.random.default_rng(seed)
+    n_cls = ens_probas_grow.shape[1]
+    y_soft = np.argmax(ens_probas_grow, axis=1)
+    p_att = 1.0 - ens_probas_grow[:, 0]
+
+    if len(y_soft) > 40_000:
+        idx = rng.choice(len(y_soft), size=40_000, replace=False)
+        X_rem, y_rem, pa_rem = X_grow[idx].copy(), y_soft[idx].copy(), p_att[idx].copy()
+    else:
+        X_rem, y_rem, pa_rem = X_grow.copy(), y_soft.copy(), p_att.copy()
+
+    # Balanced cost-sensitive sample weights favoring low Benign false alarms
+    sw_rem = np.ones(len(y_rem), dtype=np.float64)
+    cnts_all = np.bincount(y_rem, minlength=n_cls).astype(np.float64)
+    pres = np.where(cnts_all > 0)[0]
+    for c in pres:
+        bw = min(len(y_rem) / (len(pres) * cnts_all[c]), 10.0)
+        if c == 0:
+            bw *= false_alarm_weight
+        sw_rem[y_rem == c] *= bw
+
+    present = sorted(np.unique(y_rem).tolist())
+    cnts = {c: int((y_rem == c).sum()) for c in present}
+    order = sorted([c for c in present if c != 0], key=lambda c: cnts[c]) + ([0] if 0 in present else [])
+    per_cls_cap = max(1, max_rules // max(1, len(order)))
+
+    rules: List[CRCRule] = []
+    for cls in order:
+        for _ in range(per_cls_cap + 1):
+            if len(rules) >= max_rules or len(y_rem) < min_cov:
+                break
+            y_bin = (y_rem == cls).astype(np.int64)
+            if y_bin.sum() < max(5, min_cov // 4):
+                break
+            dt = DecisionTreeClassifier(
+                max_depth=max_depth,
+                min_samples_leaf=max(5, min_cov // 2),
+                random_state=seed,
+            )
+            dt.fit(X_rem, y_bin, sample_weight=sw_rem)
+            tree = dt.tree_
+            best_score, best_conds, best_mask = -1.0, None, None
+
+            def walk(node: int, conds: List[Tuple[int, str, float]], mask: np.ndarray):
+                nonlocal best_score, best_conds, best_mask
+                if tree.feature[node] != -2:
+                    f = int(tree.feature[node])
+                    thr = float(tree.threshold[node])
+                    walk(int(tree.children_left[node]), conds + [(f, "<=", thr)], mask & (X_rem[:, f] <= thr))
+                    walk(int(tree.children_right[node]), conds + [(f, ">", thr)], mask & (X_rem[:, f] > thr))
+                else:
+                    n_m = int(mask.sum())
+                    if n_m < max(5, min_cov // 2):
+                        return
+                    w_tot = float(sw_rem[mask].sum())
+                    w_pos = float(sw_rem[mask & (y_bin == 1)].sum())
+                    prec = w_pos / max(w_tot, 1e-12)
+                    if prec < 0.55:
+                        return
+                    sc = prec * float(np.sqrt(w_tot))
+                    if sc > best_score:
+                        best_score, best_conds, best_mask = sc, list(conds), mask
+
+            walk(0, [], np.ones(len(y_rem), dtype=bool))
+            if best_conds is None:
+                break
+            s_raw, s_str = _simplify_conds(best_conds, feature_names)
+            # Symbolic Laplace-smoothed teacher attack precision (depends ONLY on X_grow)
+            att_sum = float(pa_rem[best_mask].sum())
+            tot_m = float(best_mask.sum())
+            pi_tilde = (att_sum + 1.0) / (tot_m + 2.0)
+            cname = class_names[cls] if cls < len(class_names) else f"Class_{cls}"
+            meta = MITRE_ATTACK_MAP.get(cname, {"tactic": "Unknown", "technique_id": "N/A", "recommended_action": "Escalate"})
+            rules.append(CRCRule(
+                rule_id=len(rules),
+                raw_conds=s_raw,
+                conditions=s_str,
+                predicted_class=int(cls),
+                class_name=cname,
+                mitre_tactic=meta["tactic"],
+                mitre_technique=meta["technique_id"],
+                teacher_attack_score=float(pi_tilde),
+            ))
+            keep = ~best_mask
+            X_rem, y_rem, pa_rem, sw_rem = X_rem[keep], y_rem[keep], pa_rem[keep], sw_rem[keep]
+
+    default_score = float((pa_rem.sum() + 1.0) / (len(pa_rem) + 2.0)) if len(pa_rem) > 0 else 0.0
+    # Optional canonical ordering by descending teacher attack score so high-purity attacks fire first
+    rules.sort(key=lambda r: (r.teacher_attack_score, r.predicted_class != 0), reverse=True)
+    for idx, r in enumerate(rules):
+        r.rule_id = idx
+    return rules, default_score
+
+
+def certify_crc_rule_list(
+    rules: Sequence[CRCRule],
+    default_score: float,
+    X_cal: np.ndarray,
+    y_cal: np.ndarray,
+    alpha_soc: float = 0.01,
+    alpha_att: float = 0.05,
+    mode: str = "conformal_score",
+) -> Dict[str, object]:
+    """
+    Theorem 5: Exact finite-sample symbolic rule-list conformal risk certification.
+    Routes disjoint calibration data X_cal through the ordered IF-THEN rule list,
+    recording only two tiny (M+1)-uint32 histograms (benign & attack counts per rule:
+    8*(M+1) <= 208 bytes for M<=25!).
+
+    Modes:
+      - 'conformal_score': Tie-safe split conformal threshold lambda_block on discrete
+        symbolic scores pi_tilde_j guarantees P(Auto-Block | Y=0) <= alpha_SOC.
+      - 'ltt_bonferroni': Per-rule one-sided exact binomial test (Clopper-Pearson upper
+        bound <= alpha_SOC / M_att) downgrading unsafe shortcut rules to Analyst-Escalation.
+    """
+    M = len(rules)
+    hit = _route_rules(rules, X_cal)
+    is_ben = y_cal == 0
+    is_att = ~is_ben
+    n_ben = int(is_ben.sum())
+    n_att = int(is_att.sum())
+
+    ben_hist = np.bincount(hit[is_ben], minlength=M + 1).astype(np.int64)
+    att_hist = np.bincount(hit[is_att], minlength=M + 1).astype(np.int64)
+    scores_all = np.array([r.teacher_attack_score for r in rules] + [default_score], dtype=np.float64)
+
+    for j, r in enumerate(rules):
+        r.cal_benign_count = int(ben_hist[j])
+        r.cal_attack_count = int(att_hist[j])
+        tot_j = r.cal_benign_count + r.cal_attack_count
+        r.cal_benign_fpr_if_blocked = float(r.cal_benign_count / max(n_ben, 1)) if tot_j > 0 else 0.0
+
+    uniq_desc = np.sort(np.unique(scores_all))[::-1]
+    lam_block = float("inf")
+    if n_ben > 0:
+        for lam in uniq_desc:
+            blocked_ben = int(ben_hist[scores_all >= lam].sum())
+            if (1.0 + blocked_ben) / (n_ben + 1.0) <= alpha_soc + 1e-15:
+                lam_block = float(lam)
+            else:
+                break
+
+    lam_esc = 0.0
+    if n_att > 0:
+        uniq_asc = np.sort(np.unique(scores_all))
+        for lam in uniq_asc:
+            missed_att = int(att_hist[scores_all < lam].sum())
+            if missed_att / (n_att + 1.0) <= alpha_att + 1e-15:
+                lam_esc = float(lam)
+            else:
+                break
+
+    # Optional per-rule exact binomial test (Hoeffding/exact p-value via log-space or simple upper bound)
+    ltt_block_mask = np.zeros(M + 1, dtype=bool)
+    if mode == "ltt_bonferroni":
+        att_idx = [j for j in range(M) if rules[j].predicted_class != 0]
+        m_test = max(1, len(att_idx))
+        bonf = alpha_soc / m_test
+        # Exact rule-level conditional FPR: P(Y=0 | hit=j) <= bonf_or_margin
+        # Here we test H0: P(hit=j, Y=0) / n_ben > alpha_soc / m_test (ensuring sum_j FPR_j <= alpha_soc!)
+        p0 = alpha_soc / m_test
+        for j in att_idx:
+            k_ben = int(ben_hist[j])
+            if n_ben == 0:
+                continue
+            # Exact binomial lower-tail p-value P(Bin(n_ben, p0) <= k_ben) using beta/normal-safe exact sum when k<=40 else Hoeffding
+            # Use scipy if available for exactness
+            try:
+                from scipy.stats import binom
+                pval = float(binom.cdf(k_ben, n_ben, p0))
+            except Exception:
+                pval = 1.0
+            if pval <= 0.05 / m_test:
+                ltt_block_mask[j] = True
+    elif mode != "conformal_score":
+        raise ValueError(f"Unknown CRC-RuleList mode: {mode}")
+
+    # Assign SOC triage action per rule & default leaf
+    for j, r in enumerate(rules):
+        if mode == "ltt_bonferroni":
+            if ltt_block_mask[j]:
+                r.soc_action = "Auto-Block"
+            elif r.teacher_attack_score >= lam_esc and r.predicted_class != 0:
+                r.soc_action = "Analyst-Escalation"
+            else:
+                r.soc_action = "Auto-Clear"
+        else:
+            if r.teacher_attack_score >= lam_block:
+                r.soc_action = "Auto-Block"
+            elif r.teacher_attack_score >= lam_esc:
+                r.soc_action = "Analyst-Escalation"
+            else:
+                r.soc_action = "Auto-Clear"
+
+    default_action = (
+        "Auto-Block" if (mode == "conformal_score" and default_score >= lam_block)
+        else ("Analyst-Escalation" if default_score >= lam_esc else "Auto-Clear")
+    )
+    return {
+        "mode": mode,
+        "lam_block": lam_block,
+        "lam_esc": lam_esc,
+        "default_score": default_score,
+        "default_action": default_action,
+        "ben_hist": ben_hist,
+        "att_hist": att_hist,
+        "sketch_bytes_per_client": int(8 * (M + 1)),
+        "n_auto_block_rules": int(sum(1 for r in rules if r.soc_action == "Auto-Block")),
+        "n_escalate_rules": int(sum(1 for r in rules if r.soc_action == "Analyst-Escalation")),
+        "n_clear_rules": int(sum(1 for r in rules if r.soc_action == "Auto-Clear")),
+    }
+
+
+def predict_crc_rule_list(
+    rules: Sequence[CRCRule],
+    cert: Dict[str, object],
+    X: np.ndarray,
+    y_true: Optional[np.ndarray] = None,
+) -> Dict[str, object]:
+    """
+    Pure symbolic edge-gateway inference (ZERO teacher/tree queries at runtime!).
+    Actions: 0=Auto-Clear, 1=Analyst-Escalation, 2=Auto-Block.
+    """
+    M = len(rules)
+    hit = _route_rules(rules, X)
+    act_lut = np.array([
+        2 if r.soc_action == "Auto-Block" else (1 if r.soc_action == "Analyst-Escalation" else 0)
+        for r in rules
+    ] + [2 if cert["default_action"] == "Auto-Block" else (1 if cert["default_action"] == "Analyst-Escalation" else 0)],
+        dtype=np.int32,
+    )
+    cls_lut = np.array([r.predicted_class for r in rules] + [0], dtype=np.int64)
+    actions = act_lut[hit]
+    preds = cls_lut[hit]
+    out: Dict[str, object] = {"actions": actions, "preds": preds, "hit_rule": hit}
+    if y_true is not None:
+        is_ben = y_true == 0
+        is_att = ~is_ben
+        out["benign_fpr"] = float(np.mean(actions[is_ben] == 2)) if np.any(is_ben) else 0.0
+        out["auto_block_tpr"] = float(np.mean(actions[is_att] == 2)) if np.any(is_att) else 0.0
+        out["total_caught_tpr"] = float(np.mean(actions[is_att] >= 1)) if np.any(is_att) else 0.0
+        out["total_escalation_rate"] = float(np.mean(actions == 1))
+        out["benign_esc_rate"] = float(np.mean(actions[is_ben] == 1)) if np.any(is_ben) else 0.0
+        out["attack_esc_rate"] = float(np.mean(actions[is_att] == 1)) if np.any(is_att) else 0.0
+        out["rule_pred_macro_f1"] = float(f1_score(y_true, preds, labels=list(np.unique(y_true)), average="macro", zero_division=0))
+        out["rule_pred_fpr_raw"] = float(np.mean(preds[is_ben] != 0)) if np.any(is_ben) else 0.0
+        # Exact SOC cost matching evaluate_soc_triage_and_cost (10.0, 25.0, 1.0, 0.5)
+        n = max(len(y_true), 1)
+        c_fb = float(np.sum(is_ben & (actions == 2))) * 10.0
+        c_ma = float(np.sum(is_att & (actions == 0))) * 25.0
+        c_eb = float(np.sum(is_ben & (actions == 1))) * 1.0
+        c_ea = float(np.sum(is_att & (actions == 1))) * 0.5
+        out["soc_cost"] = (c_fb + c_ma + c_eb + c_ea) / n
+        out["precision_at_ab"] = float(np.mean(is_att[actions == 2])) if np.any(actions == 2) else 0.0
+    return out
+
 
 # ==============================================================================
 # 7. Self-Test (Run directly to verify exact parity & invariants)
@@ -1178,10 +1569,31 @@ def _run_self_test():
     aci = online_aci_stream(scores[:500], alpha_target=0.01)
     assert 0.0 <= aci["online_fpr"] <= 1.0
 
+    # Verify adaptive tail-surgery adversary & Theorem 5 CRC-RuleList + DP prior recal
+    h_med = np.mean([encode_score_sketch(rng.beta(0.5, 50.0, size=500), edges) for _ in range(5)], axis=0)
+    h_med = h_med / h_med.sum()
+    h_adv = craft_tail_surgery_sketch(h_med, 500, alpha_target=0.01, l1_budget=0.08, direction="low_fpr_flood")
+    l1_diff = float(np.abs(h_adv / h_adv.sum() - h_med).sum())
+    assert l1_diff <= 0.09, f"Tail-surgery exceeded L1 budget: {l1_diff:.4f}"
+
+    p_dp_cal = dp_rf.predict_proba_prior_calibrated(X_syn[:10], np.full(C, 1.0 / C))
+    assert np.allclose(p_dp_cal.sum(axis=1), 1.0, atol=1e-12)
+
+    X_g, X_c, X_t = X_syn[:200], X_syn[200:300], X_syn[300:]
+    y_c, y_t = (rng.random(100) < 0.2).astype(np.int64), (rng.random(100) < 0.2).astype(np.int64)
+    p_g = np.zeros((200, C)); p_g[:, 0] = 0.85; p_g[:, 1] = 0.15
+    p_g[rng.random(200) < 0.25] = np.array([0.05, 0.95] + [0.0] * (C - 2))
+    crules, dscore = grow_teacher_covering_rules(X_g, p_g, fnames, max_rules=10, min_cov=10)
+    cert = certify_crc_rule_list(crules, dscore, X_c, y_c, alpha_soc=0.05, alpha_att=0.10)
+    res_rl = predict_crc_rule_list(crules, cert, X_t, y_t)
+    assert 0.0 <= res_rl["benign_fpr"] <= 1.0 and cert["sketch_bytes_per_client"] <= 256
+
     print("ALL RC-FEDTREE v2 CORE SELF-TESTS PASSED!")
     print(f"  C2-Knapsack: |S*|={len(sel)}, F={fval:.4f}, cost={costs[sel].sum()/1e6:.2f} MB")
     print(f"  Tail-refined q@0.1%={q_tr:.6f}, CRC lam@1%={lam_crc:.6f} (UB={ub_crc:.5f})")
     print(f"  Byzantine sketch kept={int(kept.sum())}/{K}, poisoner rejected={not kept[0]}")
+    print(f"  Adaptive tail-surgery L1={l1_diff:.4f} (evades 0.08 budget)")
+    print(f"  CRC-RuleList: M={len(crules)}, bytes/client={cert['sketch_bytes_per_client']}, AB={cert['n_auto_block_rules']}, Esc={cert['n_escalate_rules']}, test FPR={res_rl['benign_fpr']:.3f}")
     print(f"  TrueDP-RF eps_total={audit['eps_total_composed']:.2f}, data_dep_splits={audit['data_dependent_splits']}")
     print(f"  KR-Distill: {int(rstats['n_total_rules'])} rules, avg_len={rstats['avg_rule_length']:.2f}, fid={rstats['ensemble_fidelity']:.3f}")
 

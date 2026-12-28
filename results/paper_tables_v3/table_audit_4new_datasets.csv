@@ -1,0 +1,5 @@
+dataset,raw_rows,unmapped_dropped,exact_dups_removed,conflict_groups,conflict_rows_removed,clean_pool_rows,working_pool_rows,n_features,benign_count,n_classes_present,elapsed_s
+xiiotid,820834,0,121590,36,73,699171,350000,50,202661,6,5.9
+wustl_iiot_2021,1194464,0,22196,0,0,1172268,350000,39,324787,5,4.5
+iotid20,625783,55124,405047,6785,16335,149277,149277,66,25693,6,2.8
+csecicids2018,6659532,0,339580,21959,43927,6276025,354765,68,276652,6,197.6
