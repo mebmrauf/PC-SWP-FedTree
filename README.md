@@ -12,6 +12,7 @@ All results of the paper use one deployed configuration. The six original benchm
 - **`notebooks/KB16a..d`**: main run, built by `src/build_kb16.py` (trees on 6 and 4 datasets, neural baselines on 6 and 4 datasets).
 - **`notebooks/KB17a..d`**: second run, built by `src/build_kb17.py`.
 - **`notebooks/KB18a..d`**: repeated run of the four added benchmarks with reproducible splits, built by `src/build_kb18.py`.
+- **`notebooks/KB19a..b`** (not run yet): FedRand (Babalola et al., TrustCom 2025) on the same splits, built by `src/build_kb19.py` from `src/fedrand.py`. They stop if a client partition differs from the logged one.
 - **`src/run_logs.py`**: selects the logs used by the paper and checks that all KB18 files share identical rows and splits.
 - **`src/generate_kb16_artifacts.py`**: builds the tables in `results/paper_tables_v5/` and figures A2 to A5, with the validation-tuned FedLC scores of KB17c and KB18d. It stops if any dataset, seed, or cell is missing.
 - **`src/generate_kb17_artifacts.py`**: builds the tables in `results/paper_tables_v6/`, with the same completeness checks.
