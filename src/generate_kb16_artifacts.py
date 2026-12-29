@@ -1,5 +1,6 @@
 """
-Tables and figures from the KB16 rerun (KB16a-d), with FedLC taken from the KB17c/d tau search. Every number is read from the logs in
+Tables and figures from the KB16 rerun (KB16a-d), with FedLC taken from the KB17c/d tau search. KB18 logs
+replace those of the four added benchmarks (see run_logs.py). Every number is read from the logs in
 results/metrics_v2; nothing is typed in by hand.
 
   python src/generate_kb16_artifacts.py
@@ -17,6 +18,7 @@ import numpy as np
 import pandas as pd
 
 from per_alpha_significance import holm, wilcoxon_hl
+from run_logs import check_same_splits, log_files
 
 REPO = Path(__file__).resolve().parents[1]
 SCORES = ["macro_f1_8cls", "macro_f1_present", "benign_fpr"]
@@ -81,7 +83,7 @@ def check_complete(kb, nn):
 def with_tuned_fedlc(nn, logs):
     """KB16 ran FedLC with tau = 1. KB17c/d searched tau, so the comparison uses, for each dataset, skew and seed,
     the tau with the best validation score. tau = 1 is among the candidates; test scores never enter the choice."""
-    t = pd.concat([pd.read_json(p, lines=True, dtype={"alpha": object}) for p in sorted(logs.glob("kb17[cd]_*.jsonl"))])
+    t = pd.concat([pd.read_json(p, lines=True, dtype={"alpha": object}) for p in log_files(logs, ("kb17c", "kb17d"))])
     t["alpha"] = t.alpha.map(lambda v: v if v == "natural_day" else float(v))
     key = ["ds", "alpha", "seed"]
     t = t.assign(k=t[key].astype(str).agg("|".join, axis=1)).reset_index(drop=True)
@@ -146,21 +148,22 @@ def main():
     a.out.mkdir(parents=True, exist_ok=True)
     a.figs.mkdir(parents=True, exist_ok=True)
 
-    def load(pat):
-        ps = sorted(a.logs.glob(pat))
+    def load(*tags):
+        ps = log_files(a.logs, tags)
         return pd.concat([pd.read_json(p, lines=True, dtype={"eps": str, "alpha": object}) for p in ps], ignore_index=True)
 
-    kb = load("kb16[ab]_*datasets.jsonl")
+    kb = load("kb16a", "kb16b")
     kb["alpha"] = kb.alpha.astype(float)
     kb["eps"] = kb.eps.map(lambda v: "inf" if str(v).startswith("inf") else v)
-    nn = load("kb16[cd]_*datasets.jsonl")
-    if any(a.logs.glob("kb17[cd]_*.jsonl")):
+    nn = load("kb16c", "kb16d")
+    if log_files(a.logs, ("kb17c", "kb17d")):
         nn = with_tuned_fedlc(nn, a.logs)
     nn = nn.rename(columns={"f1_8cls_raw": "macro_f1_8cls", "f1_present_raw": "macro_f1_present", "fpr_raw": "benign_fpr"})
     nn["method"] = "mlp_" + nn.method
     nn["alpha"] = nn.alpha.map(lambda v: v if v == "natural_day" else float(v))
     if not a.partial:
         check_complete(kb, nn)
+        print("identical splits checked in:", check_same_splits(a.logs))
 
     def save(df, name):
         df.round(5).to_csv(a.out / f"{name}.csv")
@@ -235,7 +238,7 @@ def main():
     nd = pd.concat([kb[kb.part == "natural_day"][["seed", "method"] + SCORES], nn[nn.alpha == "natural_day"][["seed", "method"] + SCORES]])
     if len(nd):
         save(nd.groupby("method")[SCORES].agg(["mean", "std"]), "table_natural_day")
-    for p in sorted(a.logs.glob("kb16[ab]_*_rule_tables.json")):
+    for p in log_files(a.logs, ("kb16a", "kb16b"), "_rule_tables.json"):
         for ds, rl in json.loads(p.read_text(encoding="utf-8")).items():
             print(f"rules {ds}: n={len(rl)} actions={pd.Series([r['soc_action'] for r in rl]).value_counts().to_dict()}")
 
@@ -348,7 +351,7 @@ def main():
     ax1.set_title("(a) Cost at the 1% target; dashed line: escalate all")
     if len(nd):
         g = nd.groupby("method")[SCORES].mean()
-        mo = [k for k in ["always_benign", "equal", "coord_median", "trimmed_mean", "true_cyclic_xgb", "mlp_fedavg", "mlp_true_fedlc", "mlp_menon_la",
+        mo = [k for k in ["always_benign", "equal", "coord_median", "trimmed_mean", "true_cyclic_xgb", "mlp_fedavg", "mlp_fedprox", "mlp_menon_la", "mlp_true_fedlc", "mlp_moon",
                           "ablation_weights_only", "rc_fedtree", "fedtree_hist_50r"] if k in g.index]
         nm = {**LABEL, "always_benign": "Always Benign", "ablation_weights_only": "Weights only", "rc_fedtree": "RC-FedTree", "fedtree_hist_50r": "FedTree-Hist"}
         for off, metric, col, lab in ((-0.2, "macro_f1_present", TEAL, "Present-class F1"), (0.2, "benign_fpr", RED, "Benign FPR")):

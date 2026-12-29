@@ -1,5 +1,5 @@
 """
-Tables from the KB17 run (KB17a-d): byte-budgeted pruning, model traffic, tail sketch, prior shift,
+Tables from the KB17 run (KB17a-d; KB18 logs replace those of the four added benchmarks): byte-budgeted pruning, model traffic, tail sketch, prior shift,
 centralized references, latency, capture-day shift and stream, and the FedLC tau search.
 Every number is read from the logs in results/metrics_v2; nothing is typed in by hand.
 
@@ -16,6 +16,7 @@ import pandas as pd
 
 from generate_kb16_artifacts import ds_mean, seed_sd
 from per_alpha_significance import holm
+from run_logs import check_same_splits, log_files
 
 REPO = Path(__file__).resolve().parents[1]
 F1 = ["macro_f1_8cls", "macro_f1_present", "benign_fpr"]
@@ -77,7 +78,7 @@ def pruning(kb, out, facts):
     facts["pruning"] = {"n_tests": len(s), "n_sig_05": int((s.p_holm < 0.05).sum()), "min_p_holm": float(s.p_holm.min())}
 
 
-def fedlc(nn, out, facts):
+def fedlc(nn, out, facts, logs):
     """tau is chosen per dataset, alpha and seed on validation rows; test scores never enter the choice."""
     key = ["ds", "alpha", "seed"]
     nn = nn.copy()
@@ -90,8 +91,8 @@ def fedlc(nn, out, facts):
     raw = nn.loc[nn.groupby(key).val_f1_present.idxmax()]
     facts["fedlc_tau_chosen"] = {f"{k[0]}|{k[1]}": int(v) for k, v in raw.groupby(["alpha", "tau"]).size().items()}
 
-    # Does a tuned tau change the paper's comparison? RC-FedTree scores come from the KB16 logs.
-    kb16 = [json.loads(l) for f in sorted((REPO / "results/metrics_v2").glob("kb16[ab]_*.jsonl")) for l in f.open()]
+    # Does a tuned tau change the paper's comparison? RC-FedTree scores come from the main comparison.
+    kb16 = [json.loads(l) for f in log_files(logs, ("kb16a", "kb16b")) for l in f.open()]
     rc = pd.DataFrame([r for r in kb16 if r["part"] == "main_tree" and r["method"] == "rc_fedtree"])
     res = []
     for alpha, g in pick[pick.alpha != "natural_day"].groupby("alpha"):
@@ -111,12 +112,13 @@ def main():
     ap.add_argument("--partial", action="store_true")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    rows = [json.loads(l) for f in sorted(a.logs.glob("kb17[a-d]_*.jsonl")) for l in f.open()]
+    rows = [json.loads(l) for f in log_files(a.logs, ("kb17a", "kb17b", "kb17c", "kb17d")) for l in f.open()]
     df = pd.DataFrame(rows)
     nn = df[df.part == "fedlc_tau"].dropna(axis=1, how="all")
     kb = df[df.part != "fedlc_tau"].dropna(axis=1, how="all")
     if not a.partial:
         check_complete(kb, nn)
+        check_same_splits(a.logs)
     facts = {"n_records": len(df)}
 
     pruning(kb, a.out, facts)
@@ -160,7 +162,7 @@ def main():
             s["pooled_fpr"] = d.assign(w=d.benign_fpr * d.n_benign).groupby(by).w.sum() / d.groupby(by).n_benign.sum()
             s.to_csv(a.out / f"table_{part}.csv")
     if len(nn):
-        fedlc(nn, a.out, facts)
+        fedlc(nn, a.out, facts, a.logs)
     (a.out / "facts.json").write_text(json.dumps(facts, indent=1))
     print(json.dumps(facts, indent=1))
 
