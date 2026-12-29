@@ -1,0 +1,6 @@
+method,macro_f1_8cls_mean,macro_f1_8cls_std,macro_f1_present_mean,macro_f1_present_std,benign_fpr_mean,benign_fpr_std
+fedrand,0.10953573,0.0,0.14604763,0.0,0.0,0.0
+fedrand_published_protocol,0.10953573,0.0,0.14604763,0.0,0.0,0.0
+fedrand_val,0.10953573,0.0,0.14604763,0.0,0.0,0.0
+rf_equal_soft,0.10953573,0.0,0.14604763,0.0,0.0,0.0
+rf_rc_pooling,0.49730063,0.00091658,0.66306751,0.00122211,0.06937165,0.00987151

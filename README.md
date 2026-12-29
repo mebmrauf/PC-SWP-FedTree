@@ -3,18 +3,19 @@
 [![Live Interactive Hub](https://img.shields.io/badge/Live%20Explorer-pc--swp--fedtree.pages.dev-0d9488?style=flat-square)](https://pc-swp-fedtree.pages.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0f172a?style=flat-square)](LICENSE)
 
-Official reproducibility repository for the **RC-FedTree** method (submission in preparation for *Elsevier Knowledge-Based Systems*): **35,829 logged evaluations** in **40 JSONL files** over **84,904,249 audited raw rows** from **10 public IDS benchmarks**: `Edge-IIoTset`, Engelen-2021 `CICIDS2017`, `ToN-IoT Network`, `CICIoT2023`, `UNSW-NB15`, `BoT-IoT (5%)`, `X-IIoTID`, `IoTID20`, `WUSTL-IIoT-2021`, and `CSE-CIC-IDS2018`.
+Official reproducibility repository for the **RC-FedTree** method (submission in preparation for *Elsevier Knowledge-Based Systems*): **37,341 logged evaluations** in **42 JSONL files** over **84,904,249 audited raw rows** from **10 public IDS benchmarks**: `Edge-IIoTset`, Engelen-2021 `CICIDS2017`, `ToN-IoT Network`, `CICIoT2023`, `UNSW-NB15`, `BoT-IoT (5%)`, `X-IIoTID`, `IoTID20`, `WUSTL-IIoT-2021`, and `CSE-CIC-IDS2018`.
 
-All results of the paper use one deployed configuration. The six original benchmarks come from `KB16a`, `KB16c`, `KB17a`, and `KB17c`. The four added benchmarks (`X-IIoTID`, `IoTID20`, `WUSTL-IIoT-2021`, `CSE-CIC-IDS2018`) come from `KB18a` to `KB18d`, which repeat `KB16b`, `KB17b`, `KB16d`, and `KB17d` with a fixed row order. Together they hold 7,980 records of the main comparison, Byzantine clients, rule lists, sketch poisoning, DP forest, and capture-day clients, and 3,597 records of pruning, sketch comparison, prior shift, real capture-day drift, traffic, latency, LightGBM, and the FedLC margin search. Superseded records are kept for reference.
+All results of the paper use one deployed configuration. The six original benchmarks come from `KB16a`, `KB16c`, `KB17a`, and `KB17c`. The four added benchmarks (`X-IIoTID`, `IoTID20`, `WUSTL-IIoT-2021`, `CSE-CIC-IDS2018`) come from `KB18a` to `KB18d`, which repeat `KB16b`, `KB17b`, `KB16d`, and `KB17d` with a fixed row order. Together they hold 7,980 records of the main comparison, Byzantine clients, rule lists, sketch poisoning, DP forest, and capture-day clients, and 3,597 records of pruning, sketch comparison, prior shift, real capture-day drift, traffic, latency, LightGBM, and the FedLC margin search. `KB19a` and `KB19b` add 1,512 records of the FedRand comparison. Superseded records are kept for reference.
 
 ## Code and Artifacts
 - **`src/rc_fedtree_core.py`**: all methods in one module, with a single deployed configuration (`lambda = 0.5`, `delta = 0.01`).
 - **`notebooks/KB16a..d`**: main run, built by `src/build_kb16.py` (trees on 6 and 4 datasets, neural baselines on 6 and 4 datasets).
 - **`notebooks/KB17a..d`**: second run, built by `src/build_kb17.py`.
 - **`notebooks/KB18a..d`**: repeated run of the four added benchmarks with reproducible splits, built by `src/build_kb18.py`.
-- **`notebooks/KB19a..b`** (not run yet): FedRand (Babalola et al., TrustCom 2025) on the same splits, built by `src/build_kb19.py` from `src/fedrand.py`. They stop if a client partition differs from the logged one.
+- **`notebooks/KB19a..b`**: FedRand (Babalola et al., TrustCom 2025) on the same splits, built by `src/build_kb19.py` from `src/fedrand.py`. They stop if a client partition differs from the logged one.
 - **`src/run_logs.py`**: selects the logs used by the paper and checks that all KB18 files share identical rows and splits.
 - **`src/generate_kb16_artifacts.py`**: builds the tables in `results/paper_tables_v5/` and figures A2 to A5, with the validation-tuned FedLC scores of KB17c and KB18d. It stops if any dataset, seed, or cell is missing.
+- **`src/fedrand_comparison.py`**: builds the FedRand tables (`results/paper_tables_v5/table_fedrand_*.csv`, Table S19) from the KB19 logs and checks that all client partitions match the main run.
 - **`src/generate_kb17_artifacts.py`**: builds the tables in `results/paper_tables_v6/`, with the same completeness checks.
 - **`requirements.txt`**: the package versions of the Kaggle image used for KB17.
 - **`src/per_alpha_significance.py`**: exact Wilcoxon tests with Hodges-Lehmann intervals and Holm correction, separately for each skew level (`--defended` for the defended variant).
@@ -36,11 +37,16 @@ The tree experiments on the four added benchmarks were run four times (KB14, KB1
 | FedTree-Hist (50 rounds, pooled rows) | 0.6806 | 0.6806 |
 | Cyclic XGBoost | 0.6495 | 0.1679 |
 | Equal averaging | 0.6432 | 0.5431 |
+| FedRand, adapted to one round | 0.6410 | 0.5071 |
+| FedRand, tuned on validation rows | 0.6577 | 0.5894 |
+| Random forests with our pooling | 0.6829 | 0.6733 |
 | Neural: Menon-LA | 0.6627 | 0.4902 |
 | Neural: FedLC, margin tuned on validation rows | 0.6446 | 0.5078 |
 
 - **Severe skew (`alpha = 0.1`):** RC-FedTree beats three simple pooling rules, cyclic XGBoost, and five neural baselines on every benchmark (Holm `p = 0.0195`).
 - **Moderate skew (`alpha = 0.5`):** only the gains over uncalibrated pooling and MOON are significant.
+- **FedRand (secondary comparison):** RC-FedTree beats our one-round version of FedRand on all 10 benchmarks at both skew levels (Holm `p = 0.0098`), and the version tuned on validation rows on 8 of 10 (`alpha = 0.5`) and all 10 (`alpha = 0.1`).
+- **The pooling matters more than the learner:** random forests with our pooling are not significantly different from RC-FedTree.
 - **Pooled XGBoost is better:** it beats RC-FedTree on 8 of 10 benchmarks at `alpha = 0.5` and on all 10 at `alpha = 0.1`, by 2 to 3 points of the mean.
 - **50-round FedTree-Hist:** not significantly different from undefended RC-FedTree; significantly better than the defended version at `alpha = 0.1`.
 - **Capture days as clients (`CSE-CIC-IDS2018`, `K = 10`):** 0.547, against 0.110 for naive pooling, 0.490 for the best neural baseline (FedProx; 0.566 after a post-hoc prior adjustment, though that order was reversed in the previous run), and 0.687 for FedTree-Hist.
