@@ -1,0 +1,12 @@
+attack,l1_budget,exceeds,runs,mean_fpr,mean_bound
+clean,0.0,4,30,0.00736,0.01
+high_blind,0.04,0,30,0.00481,0.0131
+high_blind,0.08,0,30,0.0007,0.0131
+high_blind,0.16,0,30,0.0,0.0131
+high_blind,0.32,0,30,0.0,0.0131
+high_blind,0.64,0,30,0.0,0.0131
+low_fpr_flood,0.04,2,30,0.00987,0.01308
+low_fpr_flood,0.08,2,30,0.00987,0.0131
+low_fpr_flood,0.16,2,30,0.00987,0.0131
+low_fpr_flood,0.32,2,30,0.00987,0.0131
+low_fpr_flood,0.64,2,30,0.00987,0.0131

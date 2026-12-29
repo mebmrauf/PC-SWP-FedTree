@@ -219,14 +219,21 @@ def calibrate_client_proba(
     pi_target: np.ndarray,
     lam: float = DEPLOYED_LAM,
     delta: float = DEPLOYED_DELTA,
+    guard_abstain: bool = True,
 ) -> np.ndarray:
     """
     Canonical Eq. (1): common-target-prior damped Bayes reweighting.
+    A single-class client keeps its SoleHolderGuard inlier score p_in as unnormalised
+    mass, so an outlier row receives almost no vote from it. Renormalising such a row
+    over one class always gives exactly 1.0 and would switch the guard off
+    (guard_abstain=False reproduces that behaviour for the ablation).
     Note: at lam=1.0, delta=0.0, recovers exact Bayes prior shift (Theorem 1a/b).
     At lam=0.5, delta=0.01, interpolates geometrically toward pi_target.
     """
     eps = 1e-12
     support = pi_local > 0
+    if guard_abstain and support.sum() == 1:
+        return np.where(support[None, :], p_local, 0.0)
     ratio = np.zeros_like(pi_local, dtype=np.float64)
     ratio[support] = ((pi_target[support] + delta) / (pi_local[support] + delta)) ** lam
     out = p_local * ratio[None, :]
@@ -286,8 +293,10 @@ def build_column_normalized_weights(
     rel_mat: np.ndarray,
     eps_rel: float = 0.05,
     mask_single_on_shared: bool = True,
+    uniform: bool = False,
 ) -> np.ndarray:
     """
+    uniform=True gives every eligible holder the same weight (calibration-only ablation).
     Canonical Eq. (2) WITH explicit column normalization W_{k,c} = w_{k,c} / sum_j w_{j,c}.
     Fixes the KB02 vs KB07 raw-W discrepancy (90.7x rare-class dilution if unnormalized).
     """
@@ -300,7 +309,7 @@ def build_column_normalized_weights(
         for c in range(C):
             if multi_present[c]:
                 present[single_mask, c] = 0.0
-    w_raw = present * np.log1p(np.maximum(counts_mat, 0.0)) * (eps_rel + np.maximum(rel_mat, 0.0))
+    w_raw = present.copy() if uniform else present * np.log1p(np.maximum(counts_mat, 0.0)) * (eps_rel + np.maximum(rel_mat, 0.0))
     col_sum = w_raw.sum(axis=0, keepdims=True)
     W = np.zeros_like(w_raw, dtype=np.float64)
     valid = col_sum[0] > 0
@@ -325,14 +334,22 @@ def pool_calibrated_ensemble(
     delta: float = DEPLOYED_DELTA,
     eps_rel: float = 0.05,
     mask_single_on_shared: bool = True,
+    prior_counts: Optional[np.ndarray] = None,
+    uniform_weights: bool = False,
+    guard_abstain: bool = True,
 ) -> np.ndarray:
-    """Canonical Eq. (1) + column-normalized Eq. (2) pooling over subset S."""
+    """
+    Canonical Eq. (1) + column-normalized Eq. (2) pooling over subset S.
+    prior_counts: counts used for the client priors in Eq. (1). Pass the uncapped counts
+    in defended mode so that capping changes the pooling weights only.
+    """
     if subset_idx is None:
         subset_idx = list(range(len(probas_list)))
     idx = np.asarray(subset_idx, dtype=int)
     c_sub = counts_mat[idx]
     r_sub = rel_mat[idx]
-    W = build_column_normalized_weights(c_sub, r_sub, eps_rel=eps_rel, mask_single_on_shared=mask_single_on_shared)
+    W = build_column_normalized_weights(c_sub, r_sub, eps_rel=eps_rel, mask_single_on_shared=mask_single_on_shared, uniform=uniform_weights)
+    q_sub = c_sub if prior_counts is None else np.asarray(prior_counts, dtype=np.float64)[idx]
     if trust is not None:
         t_sub = np.asarray(trust, dtype=np.float64)[idx]
         W = W * t_sub[:, None]
@@ -343,9 +360,9 @@ def pool_calibrated_ensemble(
     n_samples, C = probas_list[idx[0]].shape
     acc = np.zeros((n_samples, C), dtype=np.float64)
     for local_i, k in enumerate(idx):
-        ck = c_sub[local_i]
+        ck = q_sub[local_i]
         pi_k = ck / max(ck.sum(), 1.0)
-        p_cal = calibrate_client_proba(probas_list[k], pi_k, pi_target, lam=lam, delta=delta)
+        p_cal = calibrate_client_proba(probas_list[k], pi_k, pi_target, lam=lam, delta=delta, guard_abstain=guard_abstain)
         acc += p_cal * W[local_i][None, :]
     denom = np.maximum(acc.sum(axis=1, keepdims=True), 1e-12)
     return acc / denom
@@ -412,6 +429,7 @@ def federated_l1_trust(
     client_probas: Sequence[np.ndarray],
     counts_mat: np.ndarray,
     min_rows: int = 20,
+    lying: Sequence[int] = (),
 ) -> np.ndarray:
     """
     L1 trust without a server-side reference batch. Evaluator i runs all K uploaded
@@ -419,10 +437,17 @@ def federated_l1_trust(
     and returns K mean supported-class L1 distances (4K bytes). The server takes the
     coordinate-wise median over evaluators, so a minority of lying evaluators cannot
     move a distance outside the range reported by honest ones.
+    lying: evaluators that collude, reporting distance 0 for each other and the maximum
+    distance 2 for every honest client.
     """
     K = counts_mat.shape[0]
     rows = []
-    for stack in client_probas:
+    for i, stack in enumerate(client_probas):
+        if i in lying:
+            d = np.full(K, 2.0)
+            d[list(lying)] = 0.0
+            rows.append(d)
+            continue
         if stack.shape[1] < min_rows:
             continue
         med = np.median(stack, axis=0)
@@ -445,14 +470,21 @@ def robust_aggregate_conformal_sketches(
     mad_floor: float = 0.02,
     edges: Optional[np.ndarray] = None,
     mode: str = "mad_and_cap",
+    n_benign: Optional[int] = None,
 ) -> Tuple[np.ndarray, np.ndarray]:
     """
     Byzantine defense for conformal calibration histograms h_k^{(c)}.
-    Supports three modes:
+    The capped histogram is returned as real-valued weights. Rounding it down removed
+    sparse tail counts and pushed the clean false-positive rate above alpha.
+    Supports four modes:
+      - 'rob_fcp': the published Rob-FCP screen (Kang et al., ICML 2024, Eq. 4-6): L2
+        distances between normalised histograms, score = mean distance to the n_benign - 1
+        nearest neighbours, keep the n_benign lowest. No count cap, as in the original.
+        Use sketch_conformal_quantile(..., n_extra=n_benign) for its (N + K) rank.
       - 'count_cap_only': pure count capping at min(sum h_k, count_cap_mult * med_pos)
         with ZERO honest-tail filtering (strictly preserves Theorem 4 exchangeability!).
       - 'mad_and_cap': upper-tail q95 MAD screening + count capping (targets blunt s=1.0).
-      - 'rob_fcp_l1': Rob-FCP-inspired L1 histogram-distance screening against the
+      - 'l1_median' (old name 'rob_fcp_l1'): our own screen, NOT Rob-FCP: L1 histogram-distance screening against the
         coordinate-wise median normalized histogram + count capping (catches both s=0.0
         and s=1.0 / concentrated adaptive poisoners).
     Returns (aggregated_hist [B_q], kept_mask [K]).
@@ -476,7 +508,18 @@ def robust_aggregate_conformal_sketches(
         kept = pos & (q95 <= thr_q)
         if not np.any(kept):
             kept = pos
-    elif mode == "rob_fcp_l1" and pos.sum() >= 3:
+    elif mode == "rob_fcp":
+        ids = np.where(pos)[0]
+        kb = len(ids) if n_benign is None else int(np.clip(n_benign, 1, max(len(ids), 1)))
+        if len(ids) > kb and kb >= 2:
+            V = sketches_by_client[ids] / totals[ids, None]
+            D = np.linalg.norm(V[:, None, :] - V[None, :, :], axis=2)
+            np.fill_diagonal(D, np.inf)
+            score = np.sort(D, axis=1)[:, :kb - 1].mean(axis=1)
+            kept = np.zeros(K, dtype=bool)
+            kept[ids[np.argsort(score, kind="stable")[:kb]]] = True
+        return sketches_by_client[kept].sum(axis=0).astype(np.float64), kept
+    elif mode in ("l1_median", "rob_fcp_l1") and pos.sum() >= 3:
         norm_h = np.zeros((K, B), dtype=np.float64)
         for k in np.where(pos)[0]:
             norm_h[k] = sketches_by_client[k] / max(totals[k], 1.0)
@@ -488,7 +531,7 @@ def robust_aggregate_conformal_sketches(
         kept = pos & (dists <= thr_d)
         if not np.any(kept):
             kept = pos
-    elif mode != "count_cap_only" and mode not in ("mad_and_cap", "rob_fcp_l1"):
+    elif mode != "count_cap_only" and mode not in ("mad_and_cap", "rob_fcp_l1", "l1_median"):
         raise ValueError(f"Unknown sketch guard mode: {mode}")
 
     # Use actual histogram totals of kept clients (never blind trust in self-reported client_counts)
@@ -502,7 +545,7 @@ def robust_aggregate_conformal_sketches(
         if tot > cap and tot > 0:
             hk = hk * (cap / tot)
         agg += hk
-    return np.floor(agg).astype(np.int64), kept
+    return agg, kept
 
 
 def l1_screen_cdf_bound(hist_norm: np.ndarray, median_hist: np.ndarray) -> float:
@@ -743,20 +786,67 @@ def encode_score_sketch(scores: np.ndarray, edges: np.ndarray) -> np.ndarray:
     return h.astype(np.uint32)
 
 
-def sketch_conformal_quantile(hist: np.ndarray, alpha: float, edges: np.ndarray) -> float:
+def sketch_conformal_quantile(hist: np.ndarray, alpha: float, edges: np.ndarray, n_extra: float = 1.0) -> float:
     """
-    Exact conservative upper-edge quantile from summed client histograms.
-    Returns 1.0 when ceil((N + 1) * (1 - alpha)) > N (no silent rank clamping!).
+    Conservative upper-edge quantile from summed client histograms: the first bin whose
+    cumulative weight reaches (N + 1)(1 - alpha), or 1.0 if none does. For integer counts
+    this equals the usual ceil((N + 1)(1 - alpha)) rank. For count-capped histograms each
+    calibration point has weight w_i <= 1 and the test point has weight 1, which is the
+    weighted split-conformal rule and stays valid for weights that do not depend on scores.
     """
-    n = int(hist.sum())
-    if n <= 0:
+    csum = np.cumsum(np.asarray(hist, dtype=np.float64))
+    n = float(csum[-1]) if len(csum) else 0.0
+    target = (n + n_extra) * (1.0 - alpha)
+    tol = 1e-9 * max(n, 1.0)
+    if n <= 0 or target > n + tol:
         return 1.0
-    rank = int(math.ceil((n + 1) * (1.0 - alpha)))
-    if rank > n:
-        return 1.0
-    csum = np.cumsum(hist)
-    b = int(np.searchsorted(csum, rank, side="left"))
+    b = int(np.searchsorted(csum, target - tol, side="left"))
     return float(edges[min(b + 1, len(edges) - 1)])
+
+
+def fedcp_qq_coverage(n_k: np.ndarray, l_k: np.ndarray) -> np.ndarray:
+    """
+    Exact marginal coverage M(l_1..l_m, k), k = 1..m, of the quantile-of-quantiles rule for
+    i.i.d. continuous scores (Humbert et al., ICML 2023, Theorem 3.2 and Appendix A.1).
+    Computed as the integral over u in [0, 1] of P(fewer than k clients have their l_j-th
+    order statistic <= u); that order statistic is Beta(l_j, n_j - l_j + 1).
+    """
+    from scipy.stats import beta
+    u = np.unique(np.concatenate([np.linspace(0.0, 1.0, 1001), 1.0 - np.geomspace(1e-8, 1.0, 4001)]))
+    m = len(n_k)
+    pmf = np.zeros((m + 1, len(u)))
+    pmf[0] = 1.0
+    for n, l in zip(n_k, l_k):
+        p = beta.cdf(u, l, n - l + 1) if l <= n else np.zeros(len(u))
+        pmf[1:] = pmf[1:] * (1.0 - p) + pmf[:-1] * p
+        pmf[0] *= 1.0 - p
+    below = np.cumsum(pmf, axis=0)[:m]
+    return ((below[:, 1:] + below[:, :-1]) * 0.5 * np.diff(u)).sum(axis=1)
+
+
+def fedcp_qq_threshold(client_scores: Sequence[np.ndarray], alpha: float, search_local: bool = False) -> Tuple[float, int, float]:
+    """
+    FedCP-QQ for unequal client sizes. search_local=False is the rule of Appendix A.1:
+    l_j = ceil((1 - alpha)(n_j + 1)), then the k with the smallest coverage >= 1 - alpha.
+    search_local=True additionally searches a common local level, which for equal sizes is
+    the original search over (l, k). Returns (threshold, k, coverage); 1.0 = never block.
+    """
+    s = [np.sort(np.asarray(a, dtype=np.float64)) for a in client_scores if len(a)]
+    if not s:
+        return 1.0, 0, 1.0
+    n_k = np.array([len(a) for a in s])
+    levels = [1.0 - alpha]
+    if search_local:
+        levels += [1.0 - b for b in np.geomspace(alpha / 20.0, min(20.0 * alpha, 0.5), 60)]
+    best = (1.0, 0, 1.0)
+    for lev in levels:
+        l_k = np.ceil(lev * (n_k + 1) - 1e-9).astype(int)
+        cov = fedcp_qq_coverage(n_k, l_k)
+        ok = np.where(cov >= 1.0 - alpha - 1e-9)[0]
+        if len(ok) and (best[1] == 0 or cov[ok[0]] < best[2]):
+            loc = np.sort([a[l - 1] if l <= len(a) else 1.0 for a, l in zip(s, l_k)])
+            best = (float(loc[ok[0]]), int(ok[0]) + 1, float(cov[ok[0]]))
+    return best
 
 
 def conformal_risk_control_threshold(
@@ -1343,6 +1433,7 @@ def grow_teacher_covering_rules(
     min_cov: int = 40,
     false_alarm_weight: float = 2.0,
     seed: int = 42,
+    rescore: bool = True,
 ) -> Tuple[List[CRCRule], float]:
     """
     Grows a compact ordered list of simplified conjunctive IF-THEN rules via
@@ -1361,6 +1452,7 @@ def grow_teacher_covering_rules(
         X_rem, y_rem, pa_rem = X_grow[idx].copy(), y_soft[idx].copy(), p_att[idx].copy()
     else:
         X_rem, y_rem, pa_rem = X_grow.copy(), y_soft.copy(), p_att.copy()
+    X_all, pa_all = X_rem, pa_rem
 
     # Balanced cost-sensitive sample weights favoring low Benign false alarms
     sw_rem = np.ones(len(y_rem), dtype=np.float64)
@@ -1440,9 +1532,31 @@ def grow_teacher_covering_rules(
     default_score = float((pa_rem.sum() + 1.0) / (len(pa_rem) + 2.0)) if len(pa_rem) > 0 else 0.0
     # Optional canonical ordering by descending teacher attack score so high-purity attacks fire first
     rules.sort(key=lambda r: (r.teacher_attack_score, r.predicted_class != 0), reverse=True)
+    if rescore and rules:
+        rules = _rescore_in_deployed_order(rules, *_rule_hits_and_mass(rules, X_all, pa_all))
     for idx, r in enumerate(rules):
         r.rule_id = idx
     return rules, default_score
+
+
+def _rule_hits_and_mass(rules: Sequence[CRCRule], X: np.ndarray, p_attack: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    hit = _route_rules(rules, X)
+    M = len(rules)
+    return np.bincount(hit, minlength=M + 1)[:M].astype(np.float64), np.bincount(hit, weights=p_attack, minlength=M + 1)[:M]
+
+
+def _rescore_in_deployed_order(rules: Sequence[CRCRule], n_hit: np.ndarray, att_mass: np.ndarray) -> List[CRCRule]:
+    """
+    Rules are grown in one order and deployed in another, so their growth-time scores do not
+    describe the rows they receive. Recomputes each score on the growth data in deployed
+    order and drops rules that receive no row (routing is unchanged by that).
+    """
+    out = []
+    for r, n, a in zip(rules, n_hit, att_mass):
+        if n > 0:
+            r.teacher_attack_score = float((a + 1.0) / (n + 2.0))
+            out.append(r)
+    return out
 
 
 def certify_crc_rule_list(
@@ -1619,7 +1733,7 @@ def federated_grow_covering_rules(
     for i, (X, P) in enumerate(shards):
         local, _ = grow_teacher_covering_rules(
             X, P, feature_names, class_names, max_rules=max_local_rules, max_depth=max_depth,
-            min_cov=max(10, min(min_cov, len(X) // 10)), false_alarm_weight=false_alarm_weight, seed=seed + i,
+            min_cov=max(10, min(min_cov, len(X) // 10)), false_alarm_weight=false_alarm_weight, seed=seed + i, rescore=False,
         )
         cond_bytes = max(cond_bytes, sum(4 + 9 * len(r.raw_conds) for r in local))
         for r in local:
@@ -1685,6 +1799,12 @@ def federated_grow_covering_rules(
             class_name=r.class_name, mitre_tactic=r.mitre_tactic, mitre_technique=r.mitre_technique, teacher_attack_score=sc,
         ))
     rules.sort(key=lambda r: (r.teacher_attack_score, r.predicted_class != 0), reverse=True)
+    if rules:
+        stats = [_rule_hits_and_mass(rules, X, pa) for (X, _), pa in zip(shards, pa_sh)]
+        n_final = len(rules)
+        rules = _rescore_in_deployed_order(rules, sum(s[0] for s in stats), sum(s[1] for s in stats))
+        cond_bytes += 8 * n_final
+        comm["rescoring_rounds"] = 1
     for i, r in enumerate(rules):
         r.rule_id = i
     comm["upload_bytes_per_client_max"] = int(cond_bytes + comm["covering_rounds"] * 4 * (J * (C + 1) + C) + 8 * (len(rules) + 1))
@@ -1713,6 +1833,45 @@ def federated_certify_rule_list(
             ben += b
             att += a
     return certify_from_rule_histograms(rules, default_score, ben, att, alpha_soc, alpha_att, mode)
+
+
+def apply_cost_aware_actions(
+    rules: Sequence[CRCRule],
+    cert: Dict[str, object],
+    costs: Optional[Dict[str, float]] = None,
+) -> Dict[str, object]:
+    """
+    Picks each rule's cheapest action by expected cost under its growth-split attack score,
+    with Auto-Block allowed only where the certified threshold lam_block already allows it.
+    The blocked set is a subset of the certified one, so Benign FPR <= alpha_SOC still holds.
+    The attack-miss threshold lam_esc is not used, so no miss-rate guarantee is claimed.
+    Call it after federated_certify_rule_list; it overwrites soc_action.
+    """
+    c = costs or DEFAULT_DECISION_COSTS
+
+    def best(p: float) -> str:
+        exp_cost = {
+            "Analyst-Escalation": (1.0 - p) * c["escalate_benign"] + p * c["escalate_attack"],
+            "Auto-Clear": (1.0 - p) * c["auto_clear_benign"] + p * c["missed_attack_clear"],
+        }
+        if p >= cert["lam_block"]:
+            exp_cost["Auto-Block"] = (1.0 - p) * c["false_block_benign"] + p * c["auto_block_attack"]
+        return min(exp_cost, key=exp_cost.get)
+
+    for r in rules:
+        r.soc_action = best(r.teacher_attack_score)
+    return {**cert, "mode": "cost_aware", "default_action": best(float(cert["default_score"]))}
+
+
+def raw_unit_conditions(rule: CRCRule, feature_names: Sequence[str], scaler) -> List[str]:
+    """Inverts the monotone train-fit scaler so thresholds read in the input feature's units."""
+    out = []
+    for f, op, thr in rule.raw_conds:
+        v = float(thr) * float(scaler.std[f]) + float(scaler.mean[f])
+        if scaler.heavy[f]:
+            v = math.copysign(math.expm1(min(abs(v), 700.0)), v)
+        out.append(f"{feature_names[f]} {op} {v:.6g}")
+    return out
 
 
 def dirichlet_partition_paired(
@@ -1850,6 +2009,93 @@ def _run_round3_tests(rng: np.random.Generator):
     assert np.array_equal(f_c["ben_hist"], p_c["ben_hist"]) and f_c["lam_block"] == p_c["lam_block"]
 
 
+def _run_round4_tests(rng: np.random.Generator):
+    """Regression tests for the Round 4 findings."""
+    # C-2: the guard's inlier score must reach the pooled output
+    pi = np.zeros(8); pi[3] = 1.0
+    P = np.full((2, 8), 0.0); P[0, 3], P[1, 3] = 0.9999, 0.0001
+    assert np.allclose(calibrate_client_proba(P, pi, np.full(8, 0.125))[:, 3], [0.9999, 0.0001])
+    assert np.allclose(calibrate_client_proba(P, pi, np.full(8, 0.125), guard_abstain=False)[:, 3], 1.0)
+    # an outlier row is no longer captured by the sole holder of a rare class
+    c = np.zeros((2, 8)); c[0, 3] = 50; c[1, :3] = 500
+    q = np.zeros((1, 8)); q[0, :3] = (0.6, 0.3, 0.1)
+    tgt = np.array([1, 1, 1, 1, 0, 0, 0, 0]) / 4
+    assert pool_calibrated_ensemble([P[1:2], q], c, np.ones((2, 8)), tgt).argmax() != 3
+    assert pool_calibrated_ensemble([P[0:1], q], c, np.ones((2, 8)), tgt).argmax() == 3
+
+    # C-6: capping counts with raw priors leaves Eq. (1) unchanged when weights are uniform
+    cnt = rng.integers(1, 500, size=(5, 8)).astype(float)
+    pr = [rng.dirichlet(np.ones(8), 20) for _ in range(5)]
+    a = pool_calibrated_ensemble(pr, cnt, np.ones((5, 8)), np.full(8, 0.125), uniform_weights=True)
+    b = pool_calibrated_ensemble(pr, np.minimum(cnt, 50), np.ones((5, 8)), np.full(8, 0.125), uniform_weights=True, prior_counts=cnt)
+    assert np.allclose(a, b)
+
+    # D-1: integer histograms give the classical rank; capped ones keep clean FPR <= alpha
+    edges = make_tail_refined_edges(256, 128, 0.90)
+    for _ in range(200):
+        h = rng.integers(0, 5, 256); n = int(h.sum()); al = float(rng.choice([0.001, 0.01, 0.05]))
+        rk = math.ceil((n + 1) * (1 - al))
+        want = 1.0 if rk > n else float(edges[min(int(np.searchsorted(np.cumsum(h), rk)) + 1, 256)])
+        assert sketch_conformal_quantile(h, al, edges) == want
+    fpr = []
+    big = np.sort(rng.beta(0.3, 6.0, 200_000))
+    for _ in range(400):
+        sizes = np.maximum((rng.dirichlet(np.full(15, 0.5)) * 3000).astype(int), 1)
+        sk = np.stack([encode_score_sketch(rng.beta(0.3, 6.0, m), edges) for m in sizes]).astype(np.int64)
+        agg, _ = robust_aggregate_conformal_sketches(sk, sk.sum(axis=1), mode="count_cap_only", edges=edges)
+        fpr.append(1.0 - np.searchsorted(big, sketch_conformal_quantile(agg, 0.01, edges), side="right") / len(big))
+    assert np.mean(fpr) <= 0.01 + 2 * np.std(fpr) / 20, np.mean(fpr)
+
+    # C-3: published Rob-FCP removes blunt outliers and keeps exactly n_benign clients
+    sk = np.stack([encode_score_sketch(rng.beta(0.3, 6.0, 500), edges) for _ in range(15)]).astype(np.int64)
+    for a, pos in ((0, -1), (1, 0)):
+        sk[a] = 0; sk[a, pos] = 500
+    _, kept = robust_aggregate_conformal_sketches(sk, sk.sum(axis=1), mode="rob_fcp", edges=edges, n_benign=13)
+    assert kept.sum() == 13 and not kept[:2].any()
+
+    # A-3: coverage formula against the published nested sum (m=2) and against simulation
+    def nested(n, l, k):
+        tot = 0.0
+        for i1 in range(n + 1):
+            for i2 in range(n + 1):
+                if (i1 >= l) + (i2 >= l) >= k:
+                    tot += math.comb(n, i1) * math.comb(n, i2) / math.comb(2 * n, i1 + i2)
+        return 1.0 - tot / (2 * n + 1)
+    for n, l in ((6, 4), (9, 9), (12, 11)):
+        cov = fedcp_qq_coverage(np.array([n, n]), np.array([l, l]))
+        assert np.allclose(cov, [nested(n, l, 1), nested(n, l, 2)], atol=1e-4), (cov, n, l)
+    sizes = np.array([40, 200, 900, 1500, 60])
+    for sl in (False, True):
+        q, k, cov = fedcp_qq_threshold([rng.random(m) for m in sizes], 0.05, search_local=sl)
+        hit = np.mean([fedcp_qq_threshold([rng.random(m) for m in sizes], 0.05, search_local=sl)[0] for _ in range(300 if not sl else 40)])
+        assert k > 0 and cov >= 0.95 - 1e-9 and abs(hit - cov) < 0.01, (hit, cov)
+
+    # B-6: two colluding evaluators cannot remove an honest majority
+    cnt = np.ones((9, 8)) * 10
+    stacks = [np.stack([rng.dirichlet(np.ones(8) * 50, 30) for _ in range(9)]) for _ in range(9)]
+    assert np.all(federated_l1_trust(stacks, cnt, lying=(0, 1))[2:] > 0.9)
+
+    # C-12 / A-1: scores match deployed order; cost-aware blocks are certified blocks
+    y = (rng.random(6000) < 0.4).astype(np.int64)
+    X = rng.normal(size=(6000, 5)) + 1.5 * y[:, None]
+    P = np.zeros((6000, 8)); P[:, 1] = 1 / (1 + np.exp(-(2 * X.mean(axis=1) - 1.5))); P[:, 0] = 1 - P[:, 1]
+    names = [f"f{i}" for i in range(5)]
+    for rl, d in (grow_teacher_covering_rules(X[:3000], P[:3000], names),
+                  federated_grow_covering_rules([X[i:3000:4] for i in range(4)], [P[i:3000:4] for i in range(4)], names)[:2]):
+        n_h, mass = _rule_hits_and_mass(rl, X[:3000], 1.0 - P[:3000, 0])
+        assert np.allclose([r.teacher_attack_score for r in rl], (mass + 1) / (n_h + 2)) and n_h.min() > 0
+        cert = certify_crc_rule_list(rl, d, X[3000:], y[3000:], 0.05, 0.05)
+        blocked = {r.rule_id for r in rl if r.soc_action == "Auto-Block"}
+        base = predict_crc_rule_list(rl, cert, X[3000:], y[3000:])
+        ca = predict_crc_rule_list(rl, apply_cost_aware_actions(rl, cert), X[3000:], y[3000:])
+        assert {r.rule_id for r in rl if r.soc_action == "Auto-Block"} <= blocked and ca["benign_fpr"] <= base["benign_fpr"]
+
+    # B-3: eps = inf adds no noise
+    f = FormallyPrivateRandomForest(3, 3, 8, float("inf"), seed=1).fit(np.clip(X, -4, 4), y, np.full(5, -4.0), np.full(5, 4.0))
+    assert np.array_equal(f.noisy_counts, np.bincount(y, minlength=8))
+    assert np.allclose(aggregate_private_forests([f, f], X[:9]).sum(axis=1), 1.0)
+
+
 def _run_self_test():
     rng = np.random.default_rng(42)
     K, C, d, N = 15, 8, 20, 400
@@ -1924,6 +2170,7 @@ def _run_self_test():
     assert 0.0 <= res_rl["benign_fpr"] <= 1.0 and cert["sketch_bytes_per_client"] <= 256
 
     _run_round3_tests(rng)
+    _run_round4_tests(rng)
     print("ALL RC-FEDTREE v2 CORE SELF-TESTS PASSED!")
     print(f"  C2-Knapsack: |S*|={len(sel)}, F={fval:.4f}, cost={costs[sel].sum()/1e6:.2f} MB")
     print(f"  Tail-refined q@0.1%={q_tr:.6f}, CRC lam@1%={lam_crc:.6f} (UB={ub_crc:.5f})")

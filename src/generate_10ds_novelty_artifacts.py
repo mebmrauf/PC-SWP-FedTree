@@ -215,7 +215,7 @@ boxes = [
     (4.58, 0.72, 1.98, 1.95, "#fef3c7", "#b45309", "3. Byte-Budgeted\nEnsemble Selection",
      "Exact UBJ byte cost c_k\nO(K^2(C+K+d)) greedy\nC2-Knapsack vs. DeDES\n0.5 to 4.0 MiB budgets\n1 round vs. 50 (hist.)"),
     (6.78, 0.72, 1.98, 1.95, "#f3e8ff", "#7e22ce", "4. Tail CRC-SOC &\nSketch Guard (Thm. 4)",
-     "1.0 KiB uint32/class\nLog bins in [0.90, 1.0]\nRob-FCP L1 + tail-surgery\nOnline ACI drift tracking\n3-way Clear/Esc./Block"),
+     "1.0 KiB uint32/class\nLog bins in [0.90, 1.0]\nL1 screen + adaptive test\nOnline ACI drift tracking\n3-way Clear/Esc./Block"),
     (8.98, 0.72, 2.04, 1.95, "#dcfce7", "#15803d", "5. CRC-RuleList\n(Thm. 5, Zero Trees)",
      "Cost-wt. covering rules\nGrown on client data\n100 B/client to certify\nTie-safe conformal gate\nLTT shortcut downgrade"),
 ]
@@ -403,9 +403,9 @@ ax.text(5.25, 3.34, "10 Audited Benchmarks (84.9M Raw Rows)  |  3 Seeds  |  Zero
         ha="center", va="center", fontsize=8.4, color="#334155")
 cards = [
     (0.38, 1.32, 2.28, 1.72, "#e0f2fe", "#0369a1", "Severe Label Skew", "alpha = 0.1: beats 9\nbaselines on all 10\nbenchmarks\n(Holm p = 0.0195)"),
-    (2.86, 1.32, 2.28, 1.72, "#ccfbf1", "#0f766e", "Natural-Day Non-IID", "CSE-CIC-IDS2018\n(K=10 capture days)\n0.578 F1 vs. 0.110 for\nEqual/Median/Trimmed"),
-    (5.34, 1.32, 2.28, 1.72, "#f3e8ff", "#7e22ce", "Thm. 5 CRC-RuleList", "Grown on client data\n0.01%-0.33% mean FPR at\n0.1%-1.0% targets\n41% escalated at 1.0%"),
-    (7.82, 1.32, 2.30, 1.72, "#dcfce7", "#15803d", "Sketch Audit & Drift", "Tail surgery blinds\nL1 screening (79% to 5%)\nPost-drift FPR: ACI\n1.06% vs. 36.1% static"),
+    (2.86, 1.32, 2.28, 1.72, "#ccfbf1", "#0f766e", "Natural-Day Non-IID", "CSE-CIC-IDS2018\n(K=10 capture days)\n0.555 F1 vs. 0.110 for\nEqual/Median/Trimmed"),
+    (5.34, 1.32, 2.28, 1.72, "#f3e8ff", "#7e22ce", "Thm. 5 CRC-RuleList", "Grown on client data\n0.03%-0.37% mean FPR at\n0.1%-1.0% targets\n41% escalated at 1.0%"),
+    (7.82, 1.32, 2.30, 1.72, "#dcfce7", "#15803d", "Calibration Poisoning", "Adaptive attack cuts\nblocked attacks: L1 screen\n79% to 11%, Rob-FCP\n70% to 16%"),
 ]
 for x, y, w, h, fc, ec, t, b in cards:
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.04,rounding_size=0.12",
