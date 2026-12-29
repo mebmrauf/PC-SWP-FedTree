@@ -3,7 +3,8 @@
  "pruning": {
   "n_tests": 60,
   "n_sig_05": 0,
-  "min_p_holm": 0.234375
+  "min_p_holm": 0.234375,
+  "smallest_attainable_p_holm": 0.1171875
  },
  "prior_shift_datasets": [
   "cicids2017",

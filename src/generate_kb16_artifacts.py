@@ -34,6 +34,7 @@ LABEL = {
     "mlp_menon_la": "MLP Menon-LA", "mlp_fedprox": "MLP FedProx", "mlp_true_fedlc": "MLP FedLC",
     "mlp_moon": "MLP MOON", "mlp_fedavg": "MLP FedAvg",
 }
+MISSED_ATTACK_COST = 25.0  # cost table of the paper: (false block, missed attack, benign esc., attack esc.) = (10, 25, 1, 0.5)
 # Benchmarks from the same laboratory are not independent evidence.
 FAMILY = {"cicids2017": "CIC", "csecicids2018": "CIC", "ciciot2023": "CIC", "toniot_network": "UNSW", "botiot": "UNSW",
           "unswnb15": "UNSW", "xiiotid": "UNSW", "edgeiiot": "Edge-IIoTset", "wustl_iiot_2021": "WUSTL", "iotid20": "IoTID20"}
@@ -221,16 +222,29 @@ def main():
         c = rules[(rules.method == meth) & (rules.alpha_soc == asoc)].groupby("ds")[["cost_per_benign", "cost_per_attack"]].mean()
         for q in (0.001, 0.01, 0.05, 0.10, 0.25, 0.50, 0.75):
             share[(meth, q)] = (1 - q) * c.cost_per_benign + q * c.cost_per_attack
+            share[("clear_all", q)] = pd.Series(q * MISSED_ATTACK_COST, index=c.index)  # blocks and escalates nothing
     share = pd.DataFrame(share).T
     share.index.names = ["method", "attack_share"]
     esc_share = share.xs("escalate_all").reindex(share.index.get_level_values("attack_share")).set_axis(share.index)
-    save(pd.DataFrame({"mean_cost": share.mean(axis=1), "n_ds_cheaper_than_escalate_all": (share < esc_share - 1e-12).sum(axis=1)}).join(share),
+    clr_share = share.xs("clear_all").reindex(share.index.get_level_values("attack_share")).set_axis(share.index)
+    save(pd.DataFrame({"mean_cost": share.mean(axis=1), "n_ds_cheaper_than_escalate_all": (share < esc_share - 1e-12).sum(axis=1),
+                       "n_ds_cheaper_than_clear_all": (share < clr_share - 1e-12).sum(axis=1)}).join(share),
          "table_cost_by_attack_share")
+    for meth in ("crc_rl_federated_conformal_score", "cost_aware_federated", "hybrid_split_alpha", "teacher_crc_soc"):
+        r = r10.loc[(meth, 0.01)]
+        low = r.cost_per_benign / (r.cost_per_benign + MISSED_ATTACK_COST - r.cost_per_attack)
+        print(f"{meth} (1%): cheaper on average than clearing everything above an attack share of {low:.4f}")
     ca, ce = (r10.loc[(m, 0.01)] for m in ("cost_aware_federated", "crc_rl_federated_conformal_score"))
     gb, ga = ca.cost_per_benign - ce.cost_per_benign, ce.cost_per_attack - ca.cost_per_attack
     print("cost-aware is cheaper than the certified list above an attack share of", round(gb / (gb + ga), 4))
     cr = rules[(rules.method == "crc_rl_federated_conformal_score") & (rules.alpha_soc > 0)]
     save(cr.pivot_table(index="ds", columns=["alpha_soc", "seed"], values="auto_block_tpr"), "table_rules_block_rate_by_seed")
+    miss = rules.assign(missed=1 - rules.total_caught_tpr).query("alpha_soc == 0.01").groupby("method").missed
+    save(pd.DataFrame({"mean": miss.mean(), "max": miss.max(), "runs_above_5pct": miss.apply(lambda v: int((v > 0.05).sum())), "runs": miss.size()}),
+         "table_rules_missed_attacks")
+    per_fpr = cr.groupby(["alpha_soc", "ds"]).benign_fpr.mean().unstack()
+    save(pd.DataFrame({"all": per_fpr.mean(axis=1), "without_botiot": per_fpr.drop(columns="botiot", errors="ignore").mean(axis=1)}),
+         "table_rules_fpr_without_botiot")
     save(cr.groupby("alpha_soc").auto_block_tpr.agg(runs="size", runs_blocking_nothing=lambda v: (v == 0).sum()), "table_rules_empty_runs")
     for meth in ("crc_rl_federated_conformal_score", "cost_aware_federated", "hybrid_rules_teacher", "teacher_crc_soc"):
         save(rules[rules.method == meth].pivot_table(index="ds", columns="alpha_soc", values=["benign_fpr", "auto_block_tpr", "soc_cost"]), f"table_rules_per_dataset_{meth}")
@@ -339,21 +353,24 @@ def main():
     ax1.set_title("(a) Stealth attack; Byzantine clients also lie as evaluators")
     ax1.set_ylim(0, None)
     ax1.legend(loc="lower left", ncol=2)
-    cfg = [("public_signed_log", 20, "0.5"), ("public_signed_log", 20, "2.0"), ("public_signed_log", 20, "10.0"), ("public_signed_log", 100, "10.0"),
+    cfg = [("public_signed_log", 20, "0.5"), ("public_signed_log", 20, "2.0"), ("public_signed_log", 20, "10.0"), ("public_signed_log", 20, "inf"),
            ("public_signed_log", 100, "inf"), ("train_fit_nonprivate", 100, "inf")]
     norm = dps.reset_index()
     norm["eps"] = norm.eps.map(lambda v: "inf" if v == "inf" else str(float(v)))
-    norm = norm[norm["mode"] == "raw"].set_index(["scaling", "T_trees", "eps"])
-    cfg = [c for c in cfg if c in norm.index]
+    norm = norm.set_index(["mode", "scaling", "T_trees", "eps"])
     xd = np.arange(len(cfg))
-    for off, metric, col, lab in ((-0.2, "macro_f1_present", TEAL, "Present-class F1"), (0.2, "benign_fpr", RED, "Benign FPR (lower is better)")):
-        v = norm.loc[cfg, metric].to_numpy()
-        ax2.bar(xd + off, v, 0.4, color=col, label=lab)
-        bar_labels(ax2, xd + off, v, "{:.2f}", 0.015)
-    ax2.set_xticks(xd, [f"T={int(t)}\neps={e}" + ("\nfitted scaler" if s == "train_fit_nonprivate" else "") for s, t, e in cfg], fontsize=6.6)
-    ax2.set_ylim(0, 1.1)
-    ax2.set_title("(b) DP forest (raw votes) and noise-free controls")
-    ax2.legend(loc="upper left")
+    for off, mode, col, mk, lab in ((-0.2, "recal_deployed", TEAL, "o", "0.5"), (0.2, "ablation_lam1.0", BLUE, "D", "1")):
+        ok = [i for i, c in enumerate(cfg) if (mode, *c) in norm.index]
+        rows = norm.loc[[(mode, *cfg[i]) for i in ok]]
+        ax2.bar(xd[ok] + off, rows.macro_f1_present, 0.38, color=col, label=f"Present-class F1, $\\lambda$={lab}")
+        bar_labels(ax2, xd[ok] + off, rows.macro_f1_present.to_numpy(), "{:.2f}", 0.012, 7)
+        ax2.plot(xd[ok] + off, rows.benign_fpr, mk, color=RED, markersize=5, label=f"Benign FPR, $\\lambda$={lab}")
+    ax2.set_xticks(xd, [f"T={int(t)}\n$\\varepsilon$=" + ("$\\infty$" if e == "inf" else f"{float(e):g}") + ("\nfitted scaler" if s == "train_fit_nonprivate" else "")
+                        for s, t, e in cfg], fontsize=7.5)
+    ax2.set_ylim(0, 1.42)
+    ax2.set_yticks(np.arange(0, 1.01, 0.2))
+    ax2.set_title("(b) DP forest with prior recalibration")
+    ax2.legend(loc="upper center", ncol=2, fontsize=7)
     fig.tight_layout()
     fig.savefig(a.figs / "figA4_kr_distill_byz_truedp.pdf", bbox_inches="tight")
 

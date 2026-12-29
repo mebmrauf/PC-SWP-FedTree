@@ -1,0 +1,10 @@
+method,mean,max,runs_above_5pct,runs
+cost_aware_federated,0.00219,0.03697,0,30
+cost_aware_pooled_reference,0.00102,0.0074,0,30
+crc_rl_federated_conformal_score,0.02957,0.05122,1,30
+crc_rl_federated_ltt_bonferroni,0.04066,0.12842,5,30
+crc_rl_pooled_reference_conformal_score,0.02494,0.05152,1,30
+crc_rl_pooled_reference_ltt_bonferroni,0.03589,0.06906,6,30
+hybrid_rules_teacher,0.0374,0.07172,8,30
+hybrid_split_alpha,0.04102,0.08211,10,30
+teacher_crc_soc,0.01346,0.04902,0,30

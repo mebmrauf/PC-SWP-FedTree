@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 
 from generate_kb16_artifacts import ds_mean, seed_sd
-from per_alpha_significance import holm
+from per_alpha_significance import holm, wilcoxon_hl
 from run_logs import check_same_splits, log_files
 
 REPO = Path(__file__).resolve().parents[1]
@@ -54,6 +54,12 @@ def signed_rank_p(d):
     return float(min(1.0, 2 * min(np.mean(null <= w + 1e-9), np.mean(null >= w - 1e-9))))
 
 
+def hodges_lehmann(d):
+    """Median of the pairwise means: the usual effect size next to a signed-rank test (ties allowed)."""
+    i, j = np.triu_indices(len(d))
+    return float(np.median((d[i] + d[j]) / 2))
+
+
 def pruning(kb, out, facts):
     p = kb[kb.part == "pruning"].copy()
     p["K"] = p.K.astype(int)
@@ -71,11 +77,14 @@ def pruning(kb, out, facts):
         for other in [s for s in SELECTORS if s != "c2_knapsack"]:
             d = (m["c2_knapsack"] - m[other]).to_numpy()
             rows.append(dict(K=K, alpha=a, budget_mb=b, versus=other, n_ds=len(d), diff=d.mean(),
-                             p=signed_rank_p(d), wins=int((d > 0).sum()), ties=int((d == 0).sum())))
+                             hl=hodges_lehmann(d), p=signed_rank_p(d), wins=int((d > 0).sum()), ties=int((d == 0).sum())))
     s = pd.DataFrame(rows)
     s["p_holm"] = holm(s.p.to_numpy())  # one family: every budget, setting and selector
+    empty = sel.assign(empty=sel.n_sel == 0).groupby(["K", "alpha", "budget_mb"])["empty"].agg(empty_selections="sum", selections="size")
+    empty.to_csv(out / "table_pruning_empty_selections.csv")
     s.to_csv(out / "table_pruning_significance.csv", index=False)
-    facts["pruning"] = {"n_tests": len(s), "n_sig_05": int((s.p_holm < 0.05).sum()), "min_p_holm": float(s.p_holm.min())}
+    facts["pruning"] = {"n_tests": len(s), "n_sig_05": int((s.p_holm < 0.05).sum()), "min_p_holm": float(s.p_holm.min()),
+                        "smallest_attainable_p_holm": len(s) * 2 / 2 ** sel.ds.nunique()}
 
 
 def fedlc(nn, out, facts, logs):
@@ -127,6 +136,18 @@ def main():
     c = P("centralized")
     ds_mean(c, ["method"], F1).to_csv(a.out / "table_centralized.csv")
     c.groupby(["method", "ds"])[F1].mean().to_csv(a.out / "table_centralized_per_dataset.csv")
+    # Pooled 100-tree XGBoost against RC-FedTree and the 50-round reference of the main comparison (uncorrected, post hoc).
+    main_tree = pd.DataFrame([r for f in log_files(a.logs, ("kb16a", "kb16b")) for r in map(json.loads, f.open()) if r["part"] == "main_tree"])
+    rows = []
+    for al, meth in ((0.5, "rc_fedtree"), (0.1, "rc_fedtree"), (0.5, "fedtree_hist_50r")):
+        m = main_tree[(main_tree.alpha.astype(float) == al) & (main_tree.method == meth)]
+        for metric in F1[:2]:
+            x = c[c.method == "xgboost_100"].groupby("ds")[metric].mean()
+            d = (x - m.groupby("ds")[metric].mean()).dropna()
+            p, hl, lo, hi = wilcoxon_hl(d.to_numpy())[:4]
+            rows.append(dict(versus=meth, alpha=al, metric=metric, n_ds=len(d), xgboost_100=x.mean(), other=x.mean() - d.mean(),
+                             hl=hl, hl_low=lo, hl_high=hi, xgboost_wins=int((d > 0).sum()), p_uncorrected=p))
+    pd.DataFrame(rows).to_csv(a.out / "table_centralized_vs_rc_fedtree.csv", index=False)
     traffic = ["up_mib_per_client", "down_mib_per_client", "n_single_class"]
     ds_mean(P("traffic"), ["alpha"], traffic).to_csv(a.out / "table_traffic.csv")
     P("traffic").groupby(["alpha", "ds"])[traffic].mean().to_csv(a.out / "table_traffic_per_dataset.csv")

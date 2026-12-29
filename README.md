@@ -1,9 +1,9 @@
-# RC-FedTree: Conformal-Certified Symbolic One-Shot Federated Tree Ensembles for IoT Intrusion Warning Systems
+# One-Shot Federated Tree Ensembles with Conformally Certified Rule Lists for Network Intrusion Warning
 
 [![Live Interactive Hub](https://img.shields.io/badge/Live%20Explorer-pc--swp--fedtree.pages.dev-0d9488?style=flat-square)](https://pc-swp-fedtree.pages.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0f172a?style=flat-square)](LICENSE)
 
-Official reproducibility repository for **RC-FedTree** (submission in preparation for *Elsevier Knowledge-Based Systems*): **35,829 logged evaluations** in **40 JSONL files** over **84,904,249 audited raw rows** from **10 public IDS benchmarks**: `Edge-IIoTset`, Engelen-2021 `CICIDS2017`, `ToN-IoT Network`, `CICIoT2023`, `UNSW-NB15`, `BoT-IoT (5%)`, `X-IIoTID`, `IoTID20`, `WUSTL-IIoT-2021`, and `CSE-CIC-IDS2018`.
+Official reproducibility repository for the **RC-FedTree** method (submission in preparation for *Elsevier Knowledge-Based Systems*): **35,829 logged evaluations** in **40 JSONL files** over **84,904,249 audited raw rows** from **10 public IDS benchmarks**: `Edge-IIoTset`, Engelen-2021 `CICIDS2017`, `ToN-IoT Network`, `CICIoT2023`, `UNSW-NB15`, `BoT-IoT (5%)`, `X-IIoTID`, `IoTID20`, `WUSTL-IIoT-2021`, and `CSE-CIC-IDS2018`.
 
 All results of the paper use one deployed configuration. The six original benchmarks come from `KB16a`, `KB16c`, `KB17a`, and `KB17c`. The four added benchmarks (`X-IIoTID`, `IoTID20`, `WUSTL-IIoT-2021`, `CSE-CIC-IDS2018`) come from `KB18a` to `KB18d`, which repeat `KB16b`, `KB17b`, `KB16d`, and `KB17d` with a fixed row order. Together they hold 7,980 records of the main comparison, Byzantine clients, rule lists, sketch poisoning, DP forest, and capture-day clients, and 3,597 records of pruning, sketch comparison, prior shift, real capture-day drift, traffic, latency, LightGBM, and the FedLC margin search. Superseded records are kept for reference.
 
@@ -21,7 +21,9 @@ All results of the paper use one deployed configuration. The six original benchm
 - **`paper/`**: compiled manuscript and Supplementary Material.
 
 ## Reproducible Splits
-Up to KB17, duplicate removal for the four added benchmarks did not fix the row order, so every session drew its own random splits from the same cleaned rows. KB18 fixes the order (`maintain_order` in polars) and logs a hash of the rows and of every split; the hashes are identical in all four KB18 files. Compared with the earlier runs, the 3-seed mean of RC-FedTree moved by at most 0.009 on these benchmarks, and one of 108 corrected tests changed its decision: at `alpha = 0.1`, choosing lambda on validation data no longer beats the fixed value significantly (`p = 0.0547`, before `0.0078`). `src/compare_reruns.py` rebuilds both versions and writes the differences to `results/paper_tables_v5/table_rerun_*.csv`. The six original benchmarks use the same logs in both cases.
+Up to KB17, duplicate removal for the four added benchmarks did not fix the row order, so every session drew its own random splits from the same cleaned rows. KB18 fixes the order (`maintain_order` in polars) and logs a hash of the rows and of every split; the hashes are identical in all four KB18 files. Compared with the earlier runs, the 3-seed mean of RC-FedTree moved by at most 0.009 on these benchmarks, and one of the 48 corrected tests that can reach significance changed its decision (the other 60, on pruning, cannot with 10 benchmarks): at `alpha = 0.1`, choosing lambda on validation data no longer beats the fixed value significantly (`p = 0.0547`, before `0.0078`). `src/compare_reruns.py` rebuilds both versions and writes the differences to `results/paper_tables_v5/table_rerun_*.csv`. The six original benchmarks use the same logs in both cases.
+
+The tree experiments on the four added benchmarks were run four times (KB14, KB15b, KB16b, KB18a). The first run deployed `lambda = 1` and scored below cyclic XGBoost there at `alpha = 0.5` (0.6365 against 0.6396); all later runs deploy `lambda = 0.5`. At `alpha = 0.1`, `lambda = 1` also beats all nine federated baselines on 10 of 10 benchmarks.
 
 ## Main Results (10 Benchmarks, 3 Seeds, Mean 8-Class Macro-F1)
 
@@ -29,6 +31,7 @@ Up to KB17, duplicate removal for the four added benchmarks did not fix the row 
 |---|---|---|
 | **RC-FedTree (1 round)** | 0.6818 | 0.6704 |
 | RC-FedTree, defences on | 0.6720 | 0.6625 |
+| XGBoost trained on pooled rows (100 trees, not federated) | 0.7003 | 0.7003 |
 | FedTree-Hist (50 rounds, pooled rows) | 0.6806 | 0.6806 |
 | Cyclic XGBoost | 0.6495 | 0.1679 |
 | Equal averaging | 0.6432 | 0.5431 |
@@ -37,15 +40,16 @@ Up to KB17, duplicate removal for the four added benchmarks did not fix the row 
 
 - **Severe skew (`alpha = 0.1`):** RC-FedTree beats three simple pooling rules, cyclic XGBoost, and five neural baselines on every benchmark (Holm `p = 0.0195`).
 - **Moderate skew (`alpha = 0.5`):** only the gains over uncalibrated pooling and MOON are significant.
+- **Pooled XGBoost is better:** it beats RC-FedTree on 8 of 10 benchmarks at `alpha = 0.5` and on all 10 at `alpha = 0.1`, by 2 to 3 points of the mean.
 - **50-round FedTree-Hist:** not significantly different from undefended RC-FedTree; significantly better than the defended version at `alpha = 0.1`.
-- **Capture days as clients (`CSE-CIC-IDS2018`, `K = 10`):** 0.547, against 0.110 for naive pooling, 0.490 for the best neural baseline (FedProx; 0.566 after a post-hoc prior adjustment), and 0.687 for FedTree-Hist.
-- **Certified rule lists (Theorem 5), grown on client-held data:** 0.03% / 0.10% / 0.37% / 2.86% mean benign FPR at 0.1% / 0.5% / 1.0% / 5.0% targets, with 43% of flows escalated at the 1.0% target. At the 1.0% target and 5% attacks the list costs 0.28 per flow, against 0.98 for escalating every flow; on the attack-heavy test sets it saves nothing (0.759 against 0.727). The cost-aware variant is cheaper than the plain list only when attacks exceed about 46% of traffic.
+- **Capture days as clients (`CSE-CIC-IDS2018`, `K = 10`):** 0.547, against 0.110 for naive pooling, 0.490 for the best neural baseline (FedProx; 0.566 after a post-hoc prior adjustment, though that order was reversed in the previous run), and 0.687 for FedTree-Hist.
+- **Certified rule lists (Theorem 5), grown on client-held data:** 0.03% / 0.10% / 0.37% / 2.86% mean benign FPR at 0.1% / 0.5% / 1.0% / 5.0% targets, with 43% of flows escalated at the 1.0% target. At the 1.0% target and 5% attacks the list costs 0.28 per flow, against 0.98 for escalating every flow; on the attack-heavy test sets it saves nothing (0.759 against 0.727). On average it is cheaper than both clearing and escalating every flow when about 1% to 61% of flows are attacks. The cost-aware variant is cheaper than the plain list only when attacks exceed about 46% of traffic.
 - **Byzantine clients:** the defences help under blunt spoofing (0.549 vs. 0.349 without them at `f = 3`) and change little under stealth spoofing.
 - **Sketch poisoning:** an adaptive attack cuts Auto-Block TPR from 79.5% to 7.7% with L1 screening and from 70.2% to 19.4% with the published Rob-FCP.
 - **Drift (synthetic score shift):** online ACI holds 1.10% post-shift FPR against 34.9% for a static threshold, but mean Auto-Block TPR falls to 59.7%.
 - **Drift (real capture days, 1% target):** a static threshold false-blocks 1.27% on average and 4.5% on the worst day; online ACI holds 0.99% and 1.97%. Both miss nearly all attacks of the two drifted days.
 - **Certificates and unseen days (negative result):** when the tested capture day is left out of calibration, the certified rule list at a 1% target rises from 0.29% to 6.4% mean FPR; on 21 February two of three lists block 76% and 99% of the benign flows.
-- **Pruning (negative result):** the C2-Knapsack selector shows no significant advantage over a greedy diversity rule or simple rankings (60 tests on 10 benchmarks). At 4 MiB, ranking clients by reliability costs 1.0 to 3.5 points of Macro-F1.
+- **Pruning (negative result):** the C2-Knapsack selector has no advantage over ranking clients by reliability: over 12 settings it averages 0.6 points less, and 0.5 less than a greedy diversity rule. At 4 MiB, ranking clients by reliability costs 1.0 to 3.5 points of Macro-F1.
 - **Latency (one 2.2 GHz Xeon thread):** 1.9 microseconds per flow for the rule list, 11.2 ms for the 15-model teacher.
 - **Differential privacy (negative result):** the DP forest reaches 0.20 present-class F1 at `eps = 10` and 0.20 without noise at the deployed `lambda = 0.5`; at `lambda = 1` it reaches 0.37 without noise and 0.03 with it, at 56% benign FPR or worse.
 
