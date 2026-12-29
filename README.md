@@ -16,6 +16,7 @@ All results of the paper use one deployed configuration. The six original benchm
 - **`src/run_logs.py`**: selects the logs used by the paper and checks that all KB18 files share identical rows and splits.
 - **`src/generate_kb16_artifacts.py`**: builds the tables in `results/paper_tables_v5/` and figures A2 to A5, with the validation-tuned FedLC scores of KB17c and KB18d. It stops if any dataset, seed, or cell is missing.
 - **`src/fedrand_comparison.py`**: builds the FedRand tables (`results/paper_tables_v5/table_fedrand_*.csv`, Table S19) from the KB19 logs and checks that all client partitions match the main run.
+- **`src/generate_cost_scope_checks.py`**: cost sensitivity, LTT list by attack share, benign escalation, precision on matched runs, capped clients in the Theorem 4 check, joint Holm correction, and forest sizes (Table S20 and parts of Section 5).
 - **`src/generate_kb17_artifacts.py`**: builds the tables in `results/paper_tables_v6/`, with the same completeness checks.
 - **`requirements.txt`**: the package versions of the Kaggle image used for KB17.
 - **`src/per_alpha_significance.py`**: exact Wilcoxon tests with Hodges-Lehmann intervals and Holm correction, separately for each skew level (`--defended` for the defended variant).
@@ -33,7 +34,7 @@ The tree experiments on the four added benchmarks were run four times (KB14, KB1
 |---|---|---|
 | **RC-FedTree (1 round)** | 0.6818 | 0.6704 |
 | RC-FedTree, defences on | 0.6720 | 0.6625 |
-| XGBoost trained on pooled rows (100 trees, not federated) | 0.7003 | 0.7003 |
+| XGBoost trained on pooled rows (100 rounds, not federated) | 0.7003 | 0.7003 |
 | FedTree-Hist (50 rounds, pooled rows) | 0.6806 | 0.6806 |
 | Cyclic XGBoost | 0.6495 | 0.1679 |
 | Equal averaging | 0.6432 | 0.5431 |
@@ -44,13 +45,13 @@ The tree experiments on the four added benchmarks were run four times (KB14, KB1
 | Neural: FedLC, margin tuned on validation rows | 0.6446 | 0.5078 |
 
 - **Severe skew (`alpha = 0.1`):** RC-FedTree beats three simple pooling rules, cyclic XGBoost, and five neural baselines on every benchmark (Holm `p = 0.0195`).
-- **Moderate skew (`alpha = 0.5`):** only the gains over uncalibrated pooling and MOON are significant.
-- **FedRand (secondary comparison):** RC-FedTree beats our one-round version of FedRand on all 10 benchmarks at both skew levels (Holm `p = 0.0098`), and the version tuned on validation rows on 8 of 10 (`alpha = 0.5`) and all 10 (`alpha = 0.1`).
-- **The pooling matters more than the learner:** random forests with our pooling are not significantly different from RC-FedTree.
+- **Moderate skew (`alpha = 0.5`):** in the main family only the gains over uncalibrated pooling and MOON are significant; FedRand is tested separately (next point).
+- **FedRand (secondary comparison):** RC-FedTree beats our one-round version of FedRand on all 10 benchmarks at both skew levels (Holm `p = 0.0098`), and the version tuned on validation rows on 8 of 10 (`alpha = 0.5`) and all 10 (`alpha = 0.1`). One joint correction over all 15 tests changes nothing at `alpha = 0.1`; at `alpha = 0.5` MOON (0.053) and tuned FedRand (0.078) lose significance.
+- **At the Dirichlet splits the pooling matters more than the learner:** random forests with our pooling are not significantly different from RC-FedTree. On real capture days they score lower (0.497 against 0.547).
 - **Pooled XGBoost is better:** it beats RC-FedTree on 8 of 10 benchmarks at `alpha = 0.5` and on all 10 at `alpha = 0.1`, by 2 to 3 points of the mean.
 - **50-round FedTree-Hist:** not significantly different from undefended RC-FedTree; significantly better than the defended version at `alpha = 0.1`.
 - **Capture days as clients (`CSE-CIC-IDS2018`, `K = 10`):** 0.547, against 0.110 for naive pooling, 0.490 for the best neural baseline (FedProx; 0.566 after a post-hoc prior adjustment, though that order was reversed in the previous run), and 0.687 for FedTree-Hist.
-- **Certified rule lists (Theorem 5), grown on client-held data:** 0.03% / 0.10% / 0.37% / 2.86% mean benign FPR at 0.1% / 0.5% / 1.0% / 5.0% targets, with 43% of flows escalated at the 1.0% target. At the 1.0% target and 5% attacks the list costs 0.28 per flow, against 0.98 for escalating every flow; on the attack-heavy test sets it saves nothing (0.759 against 0.727). On average it is cheaper than both clearing and escalating every flow when about 1% to 61% of flows are attacks. The cost-aware variant is cheaper than the plain list only when attacks exceed about 46% of traffic.
+- **Certified rule lists (Theorem 5), grown on client-held data, tested at `alpha = 0.5` only:** 0.03% / 0.10% / 0.37% / 2.86% mean benign FPR at 0.1% / 0.5% / 1.0% / 5.0% targets, with 43% of all flows and 20% of benign flows escalated at the 1.0% target. At the 1.0% target and 5% attacks the list costs 0.28 per flow, against 0.98 for escalating every flow; on the test sets (55% attacks on average) it saves nothing (0.759 against 0.727). On average it is cheaper than both clearing and escalating every flow when about 1% to 61% of flows are attacks. This range rests on costs we assumed (`table_cost_sensitivity.csv`, Table S20). The stricter per-rule (LTT) list is cheaper up to about 23% attacks but misses more of them. The cost-aware variant is cheaper than the plain list only when attacks exceed about 46% of traffic.
 - **Byzantine clients:** the defences help under blunt spoofing (0.549 vs. 0.349 without them at `f = 3`) and change little under stealth spoofing.
 - **Sketch poisoning:** an adaptive attack cuts Auto-Block TPR from 79.5% to 7.7% with L1 screening and from 70.2% to 19.4% with the published Rob-FCP.
 - **Drift (synthetic score shift):** online ACI holds 1.10% post-shift FPR against 34.9% for a static threshold, but mean Auto-Block TPR falls to 59.7%.

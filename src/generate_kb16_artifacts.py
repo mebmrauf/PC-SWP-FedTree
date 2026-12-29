@@ -34,6 +34,9 @@ LABEL = {
     "mlp_menon_la": "MLP Menon-LA", "mlp_fedprox": "MLP FedProx", "mlp_true_fedlc": "MLP FedLC",
     "mlp_moon": "MLP MOON", "mlp_fedavg": "MLP FedAvg",
 }
+DS_LABEL = {"botiot": "BoT-IoT", "cicids2017": "CICIDS2017", "ciciot2023": "CICIoT2023", "csecicids2018": "CSE-CIC-IDS2018",
+            "edgeiiot": "Edge-IIoTset", "iotid20": "IoTID20", "toniot_network": "ToN-IoT", "unswnb15": "UNSW-NB15",
+            "wustl_iiot_2021": "WUSTL-IIoT-2021", "xiiotid": "X-IIoTID"}
 MISSED_ATTACK_COST = 25.0  # cost table of the paper: (false block, missed attack, benign esc., attack esc.) = (10, 25, 1, 0.5)
 # Benchmarks from the same laboratory are not independent evidence.
 FAMILY = {"cicids2017": "CIC", "csecicids2018": "CIC", "ciciot2023": "CIC", "toniot_network": "UNSW", "botiot": "UNSW",
@@ -279,8 +282,20 @@ def main():
             print(f"rules {ds}: n={len(rl)} actions={pd.Series([r['soc_action'] for r in rl]).value_counts().to_dict()}")
 
     # ---- Figure: main comparison ----
-    order = allm[allm.method.isin(LABEL)].groupby("method").macro_f1_8cls.mean().sort_values().index
-    m = ds_mean(allm, ["alpha", "method"], SCORES)
+    # Two comparators come from other logs: FedRand tuned on validation rows (KB19) and XGBoost on pooled rows (KB17a, KB18b).
+    extra = []
+    fr = load("kb19a", "kb19b")
+    fr = fr[(fr.method == "fedrand_val") & (fr.alpha.astype(str) != "natural_day")]
+    extra.append(fr.assign(method="fedrand_val", alpha=fr.alpha.astype(float)))
+    px = load("kb17a", "kb18b")
+    px = px[(px.part == "centralized") & (px.method == "xgboost_100")]
+    extra += [px.assign(method="pooled_xgboost", alpha=al) for al in (0.5, 0.1)]
+    keys = ["ds", "alpha", "seed", "method"] + SCORES
+    bars = pd.concat([allm[keys]] + [e[keys] for e in extra], ignore_index=True)
+    label = LABEL | {"fedrand_val": "FedRand, tuned", "pooled_xgboost": "XGBoost, pooled rows", "fedtree_hist_50r": "FedTree-Hist, pooled rows"}
+    assert bars[bars.method.isin(label)].groupby(["method", "alpha"]).size().eq(30).all()
+    order = bars[bars.method.isin(label)].groupby("method").macro_f1_8cls.mean().sort_values().index
+    m = ds_mean(bars, ["alpha", "method"], SCORES)
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.0, 4.3), gridspec_kw={"width_ratios": [1, 1.25]})
     y = np.arange(len(order))
     for off, al, col in ((0.2, 0.5, LIGHT), (-0.2, 0.1, TEAL)):
@@ -288,8 +303,8 @@ def main():
         ax1.barh(y + off, v, 0.38, color=col, label=f"alpha = {al}")
         for yi, vi in zip(y + off, v):
             if not np.isnan(vi):
-                ax1.text(vi + 0.006, yi, f"{vi:.3f}", va="center", fontsize=6.4)
-    ax1.set_yticks(y, [LABEL[k] for k in order], fontsize=7.2)
+                ax1.text(vi + 0.006, yi, f"{vi:.3f}", va="center", fontsize=6.6)
+    ax1.set_yticks(y, [label[k] for k in order], fontsize=7.6)
     ax1.set_xlim(0, 0.85)
     ax1.set_xlabel("8-class Macro-F1, mean over benchmarks")
     ax1.set_title("(a) Mean score at each skew level")
@@ -300,7 +315,7 @@ def main():
     mat = np.array([[cell(al, d, c) for al in (0.5, 0.1) for c in comps] for d in dss])
     im = ax2.imshow(mat, aspect="auto", cmap="RdBu", vmin=-0.3, vmax=0.3)
     ax2.set_xticks(range(8), [f"{t}\na={al}" for al in (0.5, 0.1) for t in ("Equal", "Cyclic", "Menon-LA", "FT-Hist")], fontsize=6.6)
-    ax2.set_yticks(range(len(dss)), dss, fontsize=7)
+    ax2.set_yticks(range(len(dss)), [DS_LABEL[k] for k in dss], fontsize=7.6)
     ax2.axvline(3.5, color="white", linewidth=3)
     for i in range(mat.shape[0]):
         for j in range(8):
@@ -319,7 +334,7 @@ def main():
     ax1.bar(x + 0.2, d.aci_ab_tpr_end * 100, 0.4, color=TEAL, label="Attacks auto-blocked, ACI at stream end")
     ax1.plot(x - 0.2, d.static_fpr_post * 100, "v", color=RED, label="Benign FPR after shift, static")
     ax1.plot(x + 0.2, d.aci_fpr_post * 100, "o", color=AMBER, label="Benign FPR after shift, ACI")
-    ax1.set_xticks(x, d.index, fontsize=6.4, rotation=28, ha="right")
+    ax1.set_xticks(x, [DS_LABEL[k] for k in d.index], fontsize=7, rotation=28, ha="right")
     ax1.set_ylabel("Rate (%)")
     ax1.set_ylim(0, 140)
     ax1.set_yticks(range(0, 101, 20))
@@ -381,7 +396,7 @@ def main():
             ("hybrid_split_alpha", 0.01, "Rules +\nensemble", BLUE), ("teacher_crc_soc", 0.01, "Ensemble\nonly", BLUE)]
     v = [r10.loc[(me, s), "soc_cost"] for me, s, _, _ in bars]
     w = [0.95 * r10.loc[(me, s), "cost_per_benign"] + 0.05 * r10.loc[(me, s), "cost_per_attack"] for me, s, _, _ in bars]
-    for off, vals, col, lab in ((-0.2, v, LIGHT, "Benchmark test mix (mostly attacks)"), (0.2, w, TEAL, "5% attacks")):
+    for off, vals, col, lab in ((-0.2, v, LIGHT, "Benchmark test sets (55% attacks on average)"), (0.2, w, TEAL, "5% attacks")):
         ax1.bar(np.arange(len(bars)) + off, vals, 0.4, color=col, label=lab)
         bar_labels(ax1, np.arange(len(bars)) + off, vals, "{:.2f}", 0.015, 6.4)
     ax1.set_ylim(0, max(v + w) * 1.28)

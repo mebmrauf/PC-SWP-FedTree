@@ -1,0 +1,10 @@
+alpha,method,global_trees,nodes_total,nodes_max_client
+0.1,fedrand,117.73333,96798.8,60682.067
+0.1,fedrand_setting,1500,637350.13,230533.4
+0.1,fedrand_val,343.06667,202056.8,74707.267
+0.5,fedrand,114.33333,113540.8,29647.6
+0.5,fedrand_setting,1500,1256954.7,204818.87
+0.5,fedrand_val,210.73333,198425.47,33825.9
+natural_day,fedrand,108,45073.333,26311.333
+natural_day,fedrand_setting,1000,664406,329714
+natural_day,fedrand_val,20,13232,6618.6667
