@@ -208,16 +208,16 @@ ax.set_xlim(0, 11.2); ax.set_ylim(0, 3.3); ax.axis("off")
 ax.text(5.6, 3.00, "RC-FedTree Architecture: 10 Audited Benchmarks to Conformal-Certified Symbolic Rule Knowledge",
         ha="center", va="center", fontsize=11.0, fontweight="bold", color="#0f172a")
 boxes = [
-    (0.18, 0.72, 1.98, 1.95, "#e0f2fe", "#0369a1", "1. Forensic Audit\n(10 Benchmarks)",
+    (0.18, 0.72, 1.98, 1.95, "#e0f2fe", "#0369a1", "1. Data Audit\n(10 Benchmarks)",
      "84.9M raw rows\nPurge IDs/IPs/ports\nExact & conflict dedup\nTrain-fit RobustLogScaler\n+ Natural-day CIC2018"),
     (2.38, 0.72, 1.98, 1.95, "#ccfbf1", "#0f766e", "2. Calibrated One-Shot\nGBDT & Robust Pool",
      "Local XGB + 80/20 probe\nSoleHolderGuard (|C_k|=1)\nEq. (3) prior calibration\nCol-norm Eq. (4) + L1 trust\nDisjoint U_0 MLLS-EM"),
     (4.58, 0.72, 1.98, 1.95, "#fef3c7", "#b45309", "3. Byte-Budgeted\nEnsemble Selection",
-     "Exact UBJ byte cost c_k\nO(K^2(C+K+d)) greedy\nC2-Knapsack vs. DeDES\n0.5 to 4.0 MiB budgets\n1 round vs. 50 (hist.)"),
+     "Exact UBJ byte cost c_k\nO(K^2(C+K+d)) greedy\nC2-Knapsack, 5 other rules\n0.5 to 4.0 MiB budgets\n1 round vs. 50 (hist.)"),
     (6.78, 0.72, 1.98, 1.95, "#f3e8ff", "#7e22ce", "4. Tail CRC-SOC &\nSketch Guard (Thm. 4)",
      "1.0 KiB uint32/class\nLog bins in [0.90, 1.0]\nL1 screen + adaptive test\nOnline ACI drift tracking\n3-way Clear/Esc./Block"),
     (8.98, 0.72, 2.04, 1.95, "#dcfce7", "#15803d", "5. CRC-RuleList\n(Thm. 5, Zero Trees)",
-     "Cost-wt. covering rules\nGrown on client data\n100 B/client to certify\nTie-safe conformal gate\nLTT shortcut downgrade"),
+     "Cost-wt. covering rules\nGrown on client data\n98 B/client to certify\nTie-safe conformal gate\nLTT shortcut downgrade"),
 ]
 for x, y, w, h, fc, ec, title, body in boxes:
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.06,rounding_size=0.12",

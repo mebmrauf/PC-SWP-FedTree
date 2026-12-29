@@ -156,6 +156,7 @@ def main():
     kb["alpha"] = kb.alpha.astype(float)
     kb["eps"] = kb.eps.map(lambda v: "inf" if str(v).startswith("inf") else v)
     nn = load("kb16c", "kb16d")
+    nn_adj = nn.copy()  # also holds the scores after post-hoc prior adjustment (tau = 0.5); FedLC here has tau = 1
     if log_files(a.logs, ("kb17c", "kb17d")):
         nn = with_tuned_fedlc(nn, a.logs)
     nn = nn.rename(columns={"f1_8cls_raw": "macro_f1_8cls", "f1_present_raw": "macro_f1_present", "fpr_raw": "benign_fpr"})
@@ -213,6 +214,24 @@ def main():
     per = rules.groupby(["method", "alpha_soc", "ds"]).soc_cost.mean().unstack()
     r10["n_ds_cheaper_than_escalate_all"] = (per < per.loc[("escalate_all", 0.0)] - 1e-12).sum(axis=1)
     save(r10, "table_rules")
+    # Same policies at the 1% target when attacks are a given share of traffic: cost is linear in that share.
+    share = {}
+    for meth, asoc in (("escalate_all", 0.0), ("crc_rl_federated_conformal_score", 0.01), ("cost_aware_federated", 0.01),
+                       ("hybrid_split_alpha", 0.01), ("teacher_crc_soc", 0.01)):
+        c = rules[(rules.method == meth) & (rules.alpha_soc == asoc)].groupby("ds")[["cost_per_benign", "cost_per_attack"]].mean()
+        for q in (0.001, 0.01, 0.05, 0.10, 0.25, 0.50, 0.75):
+            share[(meth, q)] = (1 - q) * c.cost_per_benign + q * c.cost_per_attack
+    share = pd.DataFrame(share).T
+    share.index.names = ["method", "attack_share"]
+    esc_share = share.xs("escalate_all").reindex(share.index.get_level_values("attack_share")).set_axis(share.index)
+    save(pd.DataFrame({"mean_cost": share.mean(axis=1), "n_ds_cheaper_than_escalate_all": (share < esc_share - 1e-12).sum(axis=1)}).join(share),
+         "table_cost_by_attack_share")
+    ca, ce = (r10.loc[(m, 0.01)] for m in ("cost_aware_federated", "crc_rl_federated_conformal_score"))
+    gb, ga = ca.cost_per_benign - ce.cost_per_benign, ce.cost_per_attack - ca.cost_per_attack
+    print("cost-aware is cheaper than the certified list above an attack share of", round(gb / (gb + ga), 4))
+    cr = rules[(rules.method == "crc_rl_federated_conformal_score") & (rules.alpha_soc > 0)]
+    save(cr.pivot_table(index="ds", columns=["alpha_soc", "seed"], values="auto_block_tpr"), "table_rules_block_rate_by_seed")
+    save(cr.groupby("alpha_soc").auto_block_tpr.agg(runs="size", runs_blocking_nothing=lambda v: (v == 0).sum()), "table_rules_empty_runs")
     for meth in ("crc_rl_federated_conformal_score", "cost_aware_federated", "hybrid_rules_teacher", "teacher_crc_soc"):
         save(rules[rules.method == meth].pivot_table(index="ds", columns="alpha_soc", values=["benign_fpr", "auto_block_tpr", "soc_cost"]), f"table_rules_per_dataset_{meth}")
     g = [c for c in rules if c.startswith("growth_")]
@@ -238,6 +257,9 @@ def main():
     nd = pd.concat([kb[kb.part == "natural_day"][["seed", "method"] + SCORES], nn[nn.alpha == "natural_day"][["seed", "method"] + SCORES]])
     if len(nd):
         save(nd.groupby("method")[SCORES].agg(["mean", "std"]), "table_natural_day")
+    adj = nn_adj.assign(alpha=nn_adj.alpha.astype(str)).groupby(["alpha", "method", "seed"])[
+        ["f1_8cls_raw", "f1_8cls_menon05", "fpr_raw", "fpr_menon05"]].mean().groupby(level=[0, 1])
+    save(adj.mean().join(adj.std(ddof=1).add_suffix("_seed_sd")), "table_neural_prior_adjusted")
     for p in log_files(a.logs, ("kb16a", "kb16b"), "_rule_tables.json"):
         for ds, rl in json.loads(p.read_text(encoding="utf-8")).items():
             print(f"rules {ds}: n={len(rl)} actions={pd.Series([r['soc_action'] for r in rl]).value_counts().to_dict()}")
@@ -341,19 +363,23 @@ def main():
             ("crc_rl_federated_conformal_score", 0.01, "Certified\nrules", TEAL), ("cost_aware_federated", 0.01, "Certified,\ncost-aware", TEAL),
             ("hybrid_split_alpha", 0.01, "Rules +\nensemble", BLUE), ("teacher_crc_soc", 0.01, "Ensemble\nonly", BLUE)]
     v = [r10.loc[(me, s), "soc_cost"] for me, s, _, _ in bars]
-    ax1.bar(range(len(bars)), v, 0.62, color=[c for *_, c in bars])
-    for i, (me, s, _, _) in enumerate(bars):
-        ax1.text(i, v[i] + max(v) * 0.015, f"{v[i]:.3f}\nFPR {r10.loc[(me, s), 'benign_fpr']:.1%}", ha="center", fontsize=6.2)
-    ax1.axhline(v[0], color="#0f172a", linestyle="--", linewidth=0.9)
-    ax1.set_ylim(0, max(v) * 1.2)
-    ax1.set_xticks(range(len(bars)), [t for _, _, t, _ in bars], fontsize=6.6)
+    w = [0.95 * r10.loc[(me, s), "cost_per_benign"] + 0.05 * r10.loc[(me, s), "cost_per_attack"] for me, s, _, _ in bars]
+    for off, vals, col, lab in ((-0.2, v, LIGHT, "Benchmark test mix (mostly attacks)"), (0.2, w, TEAL, "5% attacks")):
+        ax1.bar(np.arange(len(bars)) + off, vals, 0.4, color=col, label=lab)
+        bar_labels(ax1, np.arange(len(bars)) + off, vals, "{:.2f}", 0.015, 6.4)
+    ax1.set_ylim(0, max(v + w) * 1.28)
+    ax1.set_xticks(range(len(bars)), [f"{t}\nFPR {r10.loc[(me, s), 'benign_fpr']:.1%}" for me, s, t, _ in bars], fontsize=6.4)
+    ax1.legend(loc="upper left", ncol=2)
     ax1.set_ylabel("Mean SOC cost per flow")
-    ax1.set_title("(a) Cost at the 1% target; dashed line: escalate all")
+    ax1.set_title("(a) Cost at the 1% target, by attack share")
     if len(nd):
         g = nd.groupby("method")[SCORES].mean()
-        mo = [k for k in ["always_benign", "equal", "coord_median", "trimmed_mean", "true_cyclic_xgb", "mlp_fedavg", "mlp_fedprox", "mlp_menon_la", "mlp_true_fedlc", "mlp_moon",
+        ap = nn_adj[(nn_adj.alpha.astype(str) == "natural_day") & (nn_adj.method == "fedprox")]
+        # Only the 8-class score is logged after adjustment; 6 of the 8 classes occur in this benchmark.
+        g.loc["fedprox_adj"] = [ap.f1_8cls_menon05.mean(), ap.f1_8cls_menon05.mean() * 8 / 6, ap.fpr_menon05.mean()]
+        mo = [k for k in ["always_benign", "equal", "coord_median", "trimmed_mean", "true_cyclic_xgb", "mlp_fedavg", "mlp_fedprox", "fedprox_adj", "mlp_menon_la", "mlp_true_fedlc", "mlp_moon",
                           "ablation_weights_only", "rc_fedtree", "fedtree_hist_50r"] if k in g.index]
-        nm = {**LABEL, "always_benign": "Always Benign", "ablation_weights_only": "Weights only", "rc_fedtree": "RC-FedTree", "fedtree_hist_50r": "FedTree-Hist"}
+        nm = {**LABEL, "fedprox_adj": "FedProx, prior adj.", "always_benign": "Always Benign", "ablation_weights_only": "Weights only", "rc_fedtree": "RC-FedTree", "fedtree_hist_50r": "FedTree-Hist"}
         for off, metric, col, lab in ((-0.2, "macro_f1_present", TEAL, "Present-class F1"), (0.2, "benign_fpr", RED, "Benign FPR")):
             v = g.loc[mo, metric].to_numpy()
             ax2.bar(np.arange(len(mo)) + off, v, 0.4, color=col, label=lab)

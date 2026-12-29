@@ -1,0 +1,5 @@
+alpha_soc,runs,runs_blocking_nothing
+0.001,30,15
+0.005,30,9
+0.01,30,5
+0.05,30,0

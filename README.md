@@ -21,7 +21,7 @@ All results of the paper use one deployed configuration. The six original benchm
 - **`paper/`**: compiled manuscript and Supplementary Material.
 
 ## Reproducible Splits
-Up to KB17, duplicate removal for the four added benchmarks did not fix the row order, so every session drew its own random splits from the same cleaned rows. KB18 fixes the order (`maintain_order` in polars) and logs a hash of the rows and of every split; the hashes are identical in all four KB18 files. Compared with the earlier runs, the 3-seed mean of RC-FedTree moved by at most 0.009 on these benchmarks, and no significance decision of the main comparison changed. The six original benchmarks reproduce exactly.
+Up to KB17, duplicate removal for the four added benchmarks did not fix the row order, so every session drew its own random splits from the same cleaned rows. KB18 fixes the order (`maintain_order` in polars) and logs a hash of the rows and of every split; the hashes are identical in all four KB18 files. Compared with the earlier runs, the 3-seed mean of RC-FedTree moved by at most 0.009 on these benchmarks, and one of 108 corrected tests changed its decision: at `alpha = 0.1`, choosing lambda on validation data no longer beats the fixed value significantly (`p = 0.0547`, before `0.0078`). `src/compare_reruns.py` rebuilds both versions and writes the differences to `results/paper_tables_v5/table_rerun_*.csv`. The six original benchmarks use the same logs in both cases.
 
 ## Main Results (10 Benchmarks, 3 Seeds, Mean 8-Class Macro-F1)
 
@@ -35,19 +35,19 @@ Up to KB17, duplicate removal for the four added benchmarks did not fix the row 
 | Neural: Menon-LA | 0.6627 | 0.4902 |
 | Neural: FedLC, margin tuned on validation rows | 0.6446 | 0.5078 |
 
-- **Severe skew (`alpha = 0.1`):** RC-FedTree beats all nine one-shot, cyclic, and neural baselines on every benchmark (Holm `p = 0.0195`).
+- **Severe skew (`alpha = 0.1`):** RC-FedTree beats three simple pooling rules, cyclic XGBoost, and five neural baselines on every benchmark (Holm `p = 0.0195`).
 - **Moderate skew (`alpha = 0.5`):** only the gains over uncalibrated pooling and MOON are significant.
 - **50-round FedTree-Hist:** not significantly different from undefended RC-FedTree; significantly better than the defended version at `alpha = 0.1`.
-- **Capture days as clients (`CSE-CIC-IDS2018`, `K = 10`):** 0.547, against 0.110 for naive pooling, 0.490 for the best neural baseline (FedProx), and 0.687 for FedTree-Hist.
-- **Certified rule lists (Theorem 5), grown on client-held data:** 0.03% / 0.10% / 0.37% / 2.86% mean benign FPR at 0.1% / 0.5% / 1.0% / 5.0% targets, with 43% of flows escalated at the 1.0% target. The cost-aware variant is cheaper than escalating everything on 9 of 10 benchmarks.
+- **Capture days as clients (`CSE-CIC-IDS2018`, `K = 10`):** 0.547, against 0.110 for naive pooling, 0.490 for the best neural baseline (FedProx; 0.566 after a post-hoc prior adjustment), and 0.687 for FedTree-Hist.
+- **Certified rule lists (Theorem 5), grown on client-held data:** 0.03% / 0.10% / 0.37% / 2.86% mean benign FPR at 0.1% / 0.5% / 1.0% / 5.0% targets, with 43% of flows escalated at the 1.0% target. At the 1.0% target and 5% attacks the list costs 0.28 per flow, against 0.98 for escalating every flow; on the attack-heavy test sets it saves nothing (0.759 against 0.727). The cost-aware variant is cheaper than the plain list only when attacks exceed about 46% of traffic.
 - **Byzantine clients:** the defences help under blunt spoofing (0.549 vs. 0.349 without them at `f = 3`) and change little under stealth spoofing.
 - **Sketch poisoning:** an adaptive attack cuts Auto-Block TPR from 79.5% to 7.7% with L1 screening and from 70.2% to 19.4% with the published Rob-FCP.
 - **Drift (synthetic score shift):** online ACI holds 1.10% post-shift FPR against 34.9% for a static threshold, but mean Auto-Block TPR falls to 59.7%.
 - **Drift (real capture days, 1% target):** a static threshold false-blocks 1.27% on average and 4.5% on the worst day; online ACI holds 0.99% and 1.97%. Both miss nearly all attacks of the two drifted days.
 - **Certificates and unseen days (negative result):** when the tested capture day is left out of calibration, the certified rule list at a 1% target rises from 0.29% to 6.4% mean FPR; on 21 February two of three lists block 76% and 99% of the benign flows.
-- **Pruning (negative result):** the C2-Knapsack selector shows no significant advantage over DeDES-style selection or simple rankings (60 tests on 10 benchmarks). At 4 MiB, ranking clients by reliability costs 1.0 to 3.5 points of Macro-F1.
+- **Pruning (negative result):** the C2-Knapsack selector shows no significant advantage over a greedy diversity rule or simple rankings (60 tests on 10 benchmarks). At 4 MiB, ranking clients by reliability costs 1.0 to 3.5 points of Macro-F1.
 - **Latency (one 2.2 GHz Xeon thread):** 1.9 microseconds per flow for the rule list, 11.2 ms for the 15-model teacher.
-- **Differential privacy (negative result):** the DP forest reaches 0.20 present-class F1 at `eps = 10` and 0.20 without any noise.
+- **Differential privacy (negative result):** the DP forest reaches 0.20 present-class F1 at `eps = 10` and 0.20 without noise at the deployed `lambda = 0.5`; at `lambda = 1` it reaches 0.37 without noise and 0.03 with it, at 56% benign FPR or worse.
 
 ## License
 MIT License. See [`LICENSE`](LICENSE).

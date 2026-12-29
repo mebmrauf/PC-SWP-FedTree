@@ -1,0 +1,89 @@
+test,holm_p_superseded,holm_p_current,table,decision_changed
+0.5 | equal,0.01953,0.01953,table_significance,False
+0.5 | coord_median,0.01953,0.01953,table_significance,False
+0.5 | trimmed_mean,0.01953,0.01953,table_significance,False
+0.5 | true_cyclic_xgb,0.16406,0.08203,table_significance,False
+0.5 | mlp_fedavg,0.16406,0.13672,table_significance,False
+0.5 | mlp_fedprox,0.16406,0.13672,table_significance,False
+0.5 | mlp_menon_la,0.16406,0.13672,table_significance,False
+0.5 | mlp_true_fedlc,0.16406,0.13672,table_significance,False
+0.5 | mlp_moon,0.02734,0.04102,table_significance,False
+0.5 | fedtree_hist_50r,0.43164,0.49219,table_significance,False
+0.1 | equal,0.01953,0.01953,table_significance,False
+0.1 | coord_median,0.01953,0.01953,table_significance,False
+0.1 | trimmed_mean,0.01953,0.01953,table_significance,False
+0.1 | true_cyclic_xgb,0.01953,0.01953,table_significance,False
+0.1 | mlp_fedavg,0.01953,0.01953,table_significance,False
+0.1 | mlp_fedprox,0.01953,0.01953,table_significance,False
+0.1 | mlp_menon_la,0.01953,0.01953,table_significance,False
+0.1 | mlp_true_fedlc,0.01953,0.01953,table_significance,False
+0.1 | mlp_moon,0.01953,0.01953,table_significance,False
+0.1 | fedtree_hist_50r,0.27539,0.27539,table_significance,False
+0.5 | ablation_weights_only,0.05859,0.05859,table_significance_ablation,False
+0.5 | ablation_calibration_only,0.00781,0.00781,table_significance_ablation,False
+0.5 | ablation_lam1.0,0.16797,0.16797,table_significance_ablation,False
+0.5 | rc_fedtree_lam_val,0.8457,0.8457,table_significance_ablation,False
+0.1 | ablation_weights_only,0.23242,0.13086,table_significance_ablation,False
+0.1 | ablation_calibration_only,0.00781,0.00781,table_significance_ablation,False
+0.1 | ablation_lam1.0,0.01953,0.0293,table_significance_ablation,False
+0.1 | rc_fedtree_lam_val,0.00781,0.05469,table_significance_ablation,True
+15 | 0.1 | 0.5 | c2_cov_only,1.0,1.0,table_pruning_significance,False
+15 | 0.1 | 0.5 | dedes_style,1.0,1.0,table_pruning_significance,False
+15 | 0.1 | 0.5 | byte_top_rel,1.0,1.0,table_pruning_significance,False
+15 | 0.1 | 0.5 | byte_top_nk,1.0,1.0,table_pruning_significance,False
+15 | 0.1 | 0.5 | byte_random,1.0,1.0,table_pruning_significance,False
+15 | 0.1 | 1.0 | c2_cov_only,1.0,1.0,table_pruning_significance,False
+15 | 0.1 | 1.0 | dedes_style,1.0,1.0,table_pruning_significance,False
+15 | 0.1 | 1.0 | byte_top_rel,1.0,1.0,table_pruning_significance,False
+15 | 0.1 | 1.0 | byte_top_nk,1.0,1.0,table_pruning_significance,False
+15 | 0.1 | 1.0 | byte_random,1.0,1.0,table_pruning_significance,False
+15 | 0.1 | 2.0 | c2_cov_only,1.0,1.0,table_pruning_significance,False
+15 | 0.1 | 2.0 | dedes_style,1.0,1.0,table_pruning_significance,False
+15 | 0.1 | 2.0 | byte_top_rel,1.0,1.0,table_pruning_significance,False
+15 | 0.1 | 2.0 | byte_top_nk,1.0,1.0,table_pruning_significance,False
+15 | 0.1 | 2.0 | byte_random,1.0,1.0,table_pruning_significance,False
+15 | 0.1 | 4.0 | c2_cov_only,1.0,1.0,table_pruning_significance,False
+15 | 0.1 | 4.0 | dedes_style,1.0,1.0,table_pruning_significance,False
+15 | 0.1 | 4.0 | byte_top_rel,1.0,1.0,table_pruning_significance,False
+15 | 0.1 | 4.0 | byte_top_nk,1.0,1.0,table_pruning_significance,False
+15 | 0.1 | 4.0 | byte_random,0.82812,1.0,table_pruning_significance,False
+15 | 0.5 | 0.5 | c2_cov_only,1.0,1.0,table_pruning_significance,False
+15 | 0.5 | 0.5 | dedes_style,1.0,1.0,table_pruning_significance,False
+15 | 0.5 | 0.5 | byte_top_rel,1.0,1.0,table_pruning_significance,False
+15 | 0.5 | 0.5 | byte_top_nk,1.0,1.0,table_pruning_significance,False
+15 | 0.5 | 0.5 | byte_random,1.0,1.0,table_pruning_significance,False
+15 | 0.5 | 1.0 | c2_cov_only,1.0,1.0,table_pruning_significance,False
+15 | 0.5 | 1.0 | dedes_style,1.0,1.0,table_pruning_significance,False
+15 | 0.5 | 1.0 | byte_top_rel,1.0,1.0,table_pruning_significance,False
+15 | 0.5 | 1.0 | byte_top_nk,1.0,1.0,table_pruning_significance,False
+15 | 0.5 | 1.0 | byte_random,0.45312,0.45312,table_pruning_significance,False
+15 | 0.5 | 2.0 | c2_cov_only,1.0,1.0,table_pruning_significance,False
+15 | 0.5 | 2.0 | dedes_style,1.0,1.0,table_pruning_significance,False
+15 | 0.5 | 2.0 | byte_top_rel,1.0,1.0,table_pruning_significance,False
+15 | 0.5 | 2.0 | byte_top_nk,1.0,1.0,table_pruning_significance,False
+15 | 0.5 | 2.0 | byte_random,1.0,1.0,table_pruning_significance,False
+15 | 0.5 | 4.0 | c2_cov_only,1.0,1.0,table_pruning_significance,False
+15 | 0.5 | 4.0 | dedes_style,1.0,1.0,table_pruning_significance,False
+15 | 0.5 | 4.0 | byte_top_rel,1.0,1.0,table_pruning_significance,False
+15 | 0.5 | 4.0 | byte_top_nk,1.0,1.0,table_pruning_significance,False
+15 | 0.5 | 4.0 | byte_random,0.11719,0.23438,table_pruning_significance,False
+100 | 0.5 | 0.5 | c2_cov_only,0.45312,0.45312,table_pruning_significance,False
+100 | 0.5 | 0.5 | dedes_style,1.0,1.0,table_pruning_significance,False
+100 | 0.5 | 0.5 | byte_top_rel,1.0,1.0,table_pruning_significance,False
+100 | 0.5 | 0.5 | byte_top_nk,1.0,1.0,table_pruning_significance,False
+100 | 0.5 | 0.5 | byte_random,1.0,1.0,table_pruning_significance,False
+100 | 0.5 | 1.0 | c2_cov_only,0.54688,0.54688,table_pruning_significance,False
+100 | 0.5 | 1.0 | dedes_style,1.0,1.0,table_pruning_significance,False
+100 | 0.5 | 1.0 | byte_top_rel,1.0,1.0,table_pruning_significance,False
+100 | 0.5 | 1.0 | byte_top_nk,0.54688,0.54688,table_pruning_significance,False
+100 | 0.5 | 1.0 | byte_random,1.0,1.0,table_pruning_significance,False
+100 | 0.5 | 2.0 | c2_cov_only,1.0,0.3457,table_pruning_significance,False
+100 | 0.5 | 2.0 | dedes_style,1.0,1.0,table_pruning_significance,False
+100 | 0.5 | 2.0 | byte_top_rel,1.0,1.0,table_pruning_significance,False
+100 | 0.5 | 2.0 | byte_top_nk,1.0,1.0,table_pruning_significance,False
+100 | 0.5 | 2.0 | byte_random,0.73828,1.0,table_pruning_significance,False
+100 | 0.5 | 4.0 | c2_cov_only,1.0,1.0,table_pruning_significance,False
+100 | 0.5 | 4.0 | dedes_style,1.0,1.0,table_pruning_significance,False
+100 | 0.5 | 4.0 | byte_top_rel,1.0,1.0,table_pruning_significance,False
+100 | 0.5 | 4.0 | byte_top_nk,0.3457,1.0,table_pruning_significance,False
+100 | 0.5 | 4.0 | byte_random,1.0,1.0,table_pruning_significance,False
