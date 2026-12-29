@@ -1,5 +1,5 @@
 """
-Tables and figures from the KB16 rerun (KB16a-d). Every number is read from the logs in
+Tables and figures from the KB16 rerun (KB16a-d), with FedLC taken from the KB17c/d tau search. Every number is read from the logs in
 results/metrics_v2; nothing is typed in by hand.
 
   python src/generate_kb16_artifacts.py
@@ -78,6 +78,19 @@ def check_complete(kb, nn):
             assert d[c].dropna().between(0, 1).all()
 
 
+def with_tuned_fedlc(nn, logs):
+    """KB16 ran FedLC with tau = 1. KB17c/d searched tau, so the comparison uses, for each dataset, skew and seed,
+    the tau with the best validation score. tau = 1 is among the candidates; test scores never enter the choice."""
+    t = pd.concat([pd.read_json(p, lines=True, dtype={"alpha": object}) for p in sorted(logs.glob("kb17[cd]_*.jsonl"))])
+    t["alpha"] = t.alpha.map(lambda v: v if v == "natural_day" else float(v))
+    key = ["ds", "alpha", "seed"]
+    t = t.assign(k=t[key].astype(str).agg("|".join, axis=1)).reset_index(drop=True)
+    best = t.loc[t.groupby("k").val_f1_present.idxmax()].drop(columns=["k", "part", "tau", "val_f1_present"])
+    old = nn[nn.method == "true_fedlc"]
+    assert set(map(tuple, best[key].astype(str).values)) == set(map(tuple, old[key].astype(str).values)), "FedLC cells differ"
+    return pd.concat([nn[nn.method != "true_fedlc"], best], ignore_index=True)
+
+
 def significance(allm, methods):
     rows = []
     for al in (0.5, 0.1):
@@ -140,7 +153,10 @@ def main():
     kb = load("kb16[ab]_*datasets.jsonl")
     kb["alpha"] = kb.alpha.astype(float)
     kb["eps"] = kb.eps.map(lambda v: "inf" if str(v).startswith("inf") else v)
-    nn = load("kb16[cd]_*datasets.jsonl").rename(columns={"f1_8cls_raw": "macro_f1_8cls", "f1_present_raw": "macro_f1_present", "fpr_raw": "benign_fpr"})
+    nn = load("kb16[cd]_*datasets.jsonl")
+    if any(a.logs.glob("kb17[cd]_*.jsonl")):
+        nn = with_tuned_fedlc(nn, a.logs)
+    nn = nn.rename(columns={"f1_8cls_raw": "macro_f1_8cls", "f1_present_raw": "macro_f1_present", "fpr_raw": "benign_fpr"})
     nn["method"] = "mlp_" + nn.method
     nn["alpha"] = nn.alpha.map(lambda v: v if v == "natural_day" else float(v))
     if not a.partial:
@@ -332,7 +348,7 @@ def main():
     ax1.set_title("(a) Cost at the 1% target; dashed line: escalate all")
     if len(nd):
         g = nd.groupby("method")[SCORES].mean()
-        mo = [k for k in ["always_benign", "equal", "coord_median", "trimmed_mean", "true_cyclic_xgb", "mlp_fedavg", "mlp_menon_la",
+        mo = [k for k in ["always_benign", "equal", "coord_median", "trimmed_mean", "true_cyclic_xgb", "mlp_fedavg", "mlp_true_fedlc", "mlp_menon_la",
                           "ablation_weights_only", "rc_fedtree", "fedtree_hist_50r"] if k in g.index]
         nm = {**LABEL, "always_benign": "Always Benign", "ablation_weights_only": "Weights only", "rc_fedtree": "RC-FedTree", "fedtree_hist_50r": "FedTree-Hist"}
         for off, metric, col, lab in ((-0.2, "macro_f1_present", TEAL, "Present-class F1"), (0.2, "benign_fpr", RED, "Benign FPR")):

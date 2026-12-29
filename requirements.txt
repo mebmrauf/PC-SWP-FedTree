@@ -1,16 +1,18 @@
-numpy>=1.26.0
-pandas>=2.2.0
-polars>=1.0.0
-pyarrow>=16.0.0
-scikit-learn>=1.5.0
-xgboost>=2.1.0
-lightgbm>=4.5.0
-catboost>=1.2.7
-shap>=0.46.0
-torch>=2.3.0
-statsmodels>=0.14.2
-scipy>=1.13.0
-matplotlib>=3.9.0
-seaborn>=0.13.2
+# Versions of the Kaggle environment that produced the KB17 run (Python 3.13.18).
+numpy==2.1.3
+pandas==2.3.3
+polars==1.35.2
+pyarrow==23.0.1
+scikit-learn==1.6.1
+xgboost==3.4.1
+lightgbm==4.6.0
+catboost==1.2.10
+shap==0.54.1
+torch==2.11.0
+statsmodels==0.15.0
+scipy==1.16.3
+matplotlib==3.10.0
+seaborn==0.13.2
+jupyterlab==4.5.11
+# Only used by early notebooks for energy logging; not part of the Kaggle image.
 codecarbon>=2.4.1
-jupyterlab>=4.2.0
