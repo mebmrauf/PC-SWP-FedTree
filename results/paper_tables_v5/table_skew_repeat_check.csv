@@ -1,0 +1,3 @@
+difference,benign_fpr,auto_block_tpr,soc_cost,macro_f1_present,equal_macro_f1_8cls,rc_fedtree_macro_f1_8cls
+max,0.0,0.0,0.0,0.0,0.0,0.0
+mean,0.0,0.0,0.0,0.0,0.0,0.0

@@ -1,0 +1,7 @@
+alpha,view,gateways_better_with_pooled_model_own_prior,gateways_better_with_pooled_model,best_single_gateway_f1_8cls
+0.1,global_test,0.99777778,0.99777778,0.49290122
+0.1,own_mix,0.4961039,0.40779221,
+0.5,global_test,0.95111111,0.98,0.66561574
+0.5,own_mix,0.66821346,0.5800464,
+natural_day,global_test,1.0,1.0,0.23524337
+natural_day,own_mix,0.1,0.16666667,
