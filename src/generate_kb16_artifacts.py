@@ -282,7 +282,8 @@ def main():
             print(f"rules {ds}: n={len(rl)} actions={pd.Series([r['soc_action'] for r in rl]).value_counts().to_dict()}")
 
     # ---- Figure: main comparison ----
-    # Two comparators come from other logs: FedRand tuned on validation rows (KB19) and XGBoost on pooled rows (KB17a, KB18b).
+    # Comparators from other logs: FedRand tuned on validation rows (KB19), XGBoost on pooled rows (KB17a, KB18b),
+    # FedKT and XGBoost on the labelled validation rows (KB21).
     extra = []
     fr = load("kb19a", "kb19b")
     fr = fr[(fr.method == "fedrand_val") & (fr.alpha.astype(str) != "natural_day")]
@@ -290,9 +291,13 @@ def main():
     px = load("kb17a", "kb18b")
     px = px[(px.part == "centralized") & (px.method == "xgboost_100")]
     extra += [px.assign(method="pooled_xgboost", alpha=al) for al in (0.5, 0.1)]
+    kt = pd.concat([pd.read_json(p, lines=True, dtype={"alpha": object}) for p in sorted(a.logs.glob("kb21?_fedkt_*.jsonl"))], ignore_index=True)
+    kt = kt[kt.method.isin(["fedkt", "public_rows_with_labels"]) & (kt.alpha.astype(str) != "natural_day")]
+    extra.append(kt.assign(alpha=kt.alpha.astype(float)))
     keys = ["ds", "alpha", "seed", "method"] + SCORES
     bars = pd.concat([allm[keys]] + [e[keys] for e in extra], ignore_index=True)
-    label = LABEL | {"fedrand_val": "FedRand, tuned", "pooled_xgboost": "XGBoost, pooled rows", "fedtree_hist_50r": "FedTree-Hist, pooled rows"}
+    label = LABEL | {"fedrand_val": "FedRand, tuned", "fedkt": "FedKT", "pooled_xgboost": "XGBoost, pooled rows",
+                     "public_rows_with_labels": "XGBoost, labelled val. rows", "fedtree_hist_50r": "FedTree-Hist, pooled rows"}
     assert bars[bars.method.isin(label)].groupby(["method", "alpha"]).size().eq(30).all()
     order = bars[bars.method.isin(label)].groupby("method").macro_f1_8cls.mean().sort_values().index
     m = ds_mean(bars, ["alpha", "method"], SCORES)
