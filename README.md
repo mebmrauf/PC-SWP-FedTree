@@ -3,7 +3,7 @@
 [![Live Interactive Hub](https://img.shields.io/badge/Live%20Explorer-pc--swp--fedtree.pages.dev-0d9488?style=flat-square)](https://pc-swp-fedtree.pages.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0f172a?style=flat-square)](LICENSE)
 
-Official reproducibility repository for the **RC-FedTree** method (submission in preparation for *Elsevier Knowledge-Based Systems*): **37,341 logged evaluations** in **42 JSONL files** over **84,904,249 audited raw rows** from **10 public IDS benchmarks**: `Edge-IIoTset`, Engelen-2021 `CICIDS2017`, `ToN-IoT Network`, `CICIoT2023`, `UNSW-NB15`, `BoT-IoT (5%)`, `X-IIoTID`, `IoTID20`, `WUSTL-IIoT-2021`, and `CSE-CIC-IDS2018`.
+Official reproducibility repository for the **RC-FedTree** method (submission in preparation for *Elsevier Knowledge-Based Systems*): **37,719 logged evaluations** in **46 JSONL files** over **84,904,249 audited raw rows** from **10 public IDS benchmarks**: `Edge-IIoTset`, Engelen-2021 `CICIDS2017`, `ToN-IoT Network`, `CICIoT2023`, `UNSW-NB15`, `BoT-IoT (5%)`, `X-IIoTID`, `IoTID20`, `WUSTL-IIoT-2021`, and `CSE-CIC-IDS2018`.
 
 All results of the paper use one deployed configuration. The six original benchmarks come from `KB16a`, `KB16c`, `KB17a`, and `KB17c`. The four added benchmarks (`X-IIoTID`, `IoTID20`, `WUSTL-IIoT-2021`, `CSE-CIC-IDS2018`) come from `KB18a` to `KB18d`, which repeat `KB16b`, `KB17b`, `KB16d`, and `KB17d` with a fixed row order. Together they hold 7,980 records of the main comparison, Byzantine clients, rule lists, sketch poisoning, DP forest, and capture-day clients, and 3,597 records of pruning, sketch comparison, prior shift, real capture-day drift, traffic, latency, LightGBM, and the FedLC margin search. `KB19a` and `KB19b` add 1,512 records of the FedRand comparison. Superseded records are kept for reference.
 
@@ -14,11 +14,11 @@ All results of the paper use one deployed configuration. The six original benchm
 - **`notebooks/KB18a..d`**: repeated run of the four added benchmarks with reproducible splits, built by `src/build_kb18.py`.
 - **`notebooks/KB19a..b`**: FedRand (Babalola et al., TrustCom 2025) on the same splits, built by `src/build_kb19.py` from `src/fedrand.py`. They stop if a client partition differs from the logged one.
 - **`notebooks/KB20a..b`** (prepared, not run yet): step-by-step ablation from plain averaging to the full method, each gateway's own model alone, and the rule-list, threshold, sketch-attack and ACI experiments at both skew levels. Built by `src/build_kb20.py`; the rule code is that of KB16.
-- **`notebooks/KB21a..d`** (prepared, not run yet): FedKT (Li et al., IJCAI 2021) with XGBoost on the same splits, built by `src/build_kb21.py` from `src/fedkt.py`. FedKT needs unlabelled public rows; it gets our hold-out rows without labels.
+- **`notebooks/KB21a..d`**: FedKT (Li et al., IJCAI 2021) with XGBoost on the same splits, built by `src/build_kb21.py` from `src/fedkt.py`. FedKT needs unlabelled public rows; it gets our hold-out rows without labels.
 - **`src/run_logs.py`**: selects the logs used by the paper and checks that all KB18 files share identical rows and splits.
 - **`src/generate_kb16_artifacts.py`**: builds the tables in `results/paper_tables_v5/` and figures A2 to A5, with the validation-tuned FedLC scores of KB17c and KB18d. It stops if any dataset, seed, or cell is missing.
 - **`src/fedrand_comparison.py`**: builds the FedRand tables (`results/paper_tables_v5/table_fedrand_*.csv`, Table S19) from the KB19 logs and checks that all client partitions match the main run.
-- **`src/missing_experiments_comparison.py`**: tables and tests for KB20 and KB21, written before those runs.
+- **`src/missing_experiments_comparison.py`**: tables and tests for KB20 and KB21, written before those runs. It builds the FedKT tables (`table_fedkt_*.csv`, Table S21) from the KB21 logs; the KB20 part is skipped until those logs exist.
 - **`src/generate_cost_scope_checks.py`**: cost sensitivity, LTT list by attack share, benign escalation, precision on matched runs, capped clients in the Theorem 4 check, joint Holm correction, and forest sizes (Table S20 and parts of Section 5).
 - **`src/generate_kb17_artifacts.py`**: builds the tables in `results/paper_tables_v6/`, with the same completeness checks.
 - **`requirements.txt`**: the package versions of the Kaggle image used for KB17.
@@ -43,6 +43,8 @@ The tree experiments on the four added benchmarks were run four times (KB14, KB1
 | Equal averaging | 0.6432 | 0.5431 |
 | FedRand, adapted to one round | 0.6410 | 0.5071 |
 | FedRand, tuned on validation rows | 0.6577 | 0.5894 |
+| FedKT (one-shot, needs unlabelled public rows) | 0.5391 | 0.4342 |
+| XGBoost on the labelled validation rows alone (not federated) | 0.6878 | 0.6878 |
 | Random forests with our pooling | 0.6829 | 0.6733 |
 | Neural: Menon-LA | 0.6627 | 0.4902 |
 | Neural: FedLC, margin tuned on validation rows | 0.6446 | 0.5078 |
@@ -50,6 +52,7 @@ The tree experiments on the four added benchmarks were run four times (KB14, KB1
 - **Severe skew (`alpha = 0.1`):** RC-FedTree beats three simple pooling rules, cyclic XGBoost, and five neural baselines on every benchmark (Holm `p = 0.0195`).
 - **Moderate skew (`alpha = 0.5`):** in the main family only the gains over uncalibrated pooling and MOON are significant; FedRand is tested separately (next point).
 - **FedRand (secondary comparison):** RC-FedTree beats our one-round version of FedRand on all 10 benchmarks at both skew levels (Holm `p = 0.0098`), and the version tuned on validation rows on 8 of 10 (`alpha = 0.5`) and all 10 (`alpha = 0.1`). One joint correction over all 15 tests changes nothing at `alpha = 0.1`; at `alpha = 0.5` MOON (0.053) and tuned FedRand (0.078) lose significance.
+- **FedKT (secondary comparison):** RC-FedTree beats our implementation of the published one-shot method on all 10 benchmarks at both skew levels (Holm `p = 0.0039`; `p = 0.0332` if all 17 tests per level are corrected together). FedKT got all validation rows without labels as public data. XGBoost trained on the same rows with their true labels scores higher than RC-FedTree on 7 (`alpha = 0.5`) and 10 (`alpha = 0.1`) benchmarks, so a server with that many labelled rows has little to gain from the method.
 - **At the Dirichlet splits the pooling matters more than the learner:** random forests with our pooling are not significantly different from RC-FedTree. On real capture days they score lower (0.497 against 0.547).
 - **Pooled XGBoost is better:** it beats RC-FedTree on 8 of 10 benchmarks at `alpha = 0.5` and on all 10 at `alpha = 0.1`, by 2 to 3 points of the mean.
 - **50-round FedTree-Hist:** not significantly different from undefended RC-FedTree; significantly better than the defended version at `alpha = 0.1`.

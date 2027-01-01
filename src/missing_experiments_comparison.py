@@ -153,21 +153,32 @@ def main():
     ap.add_argument("--logs", type=Path, default=REPO / "results" / "metrics_v2")
     ap.add_argument("--out", type=Path, default=REPO / "results" / "paper_tables_v5")
     a = ap.parse_args()
-    k20, k21, old = (pd.concat([read(d / n) for n in names], ignore_index=True) for d, names in ((a.new, KB20), (a.new, KB21), (a.logs, MAIN)))
-    abl, abl_t = ablations(k20)
-    loc, loc_x, loc_t = local_only(k20)
-    rul, repeat, other = rules_by_skew(k20, old)
+    old = pd.concat([read(a.logs / n) for n in MAIN], ignore_index=True)
+    tables = {}
+    if (a.new / KB20[0]).exists():
+        k20 = pd.concat([read(a.new / n) for n in KB20], ignore_index=True)
+        abl, abl_t = ablations(k20)
+        loc, loc_x, loc_t = local_only(k20)
+        rul, repeat, other = rules_by_skew(k20, old)
+        # The first and last ablation rows repeat "equal" and "rc_fedtree" of the main run.
+        for (w, lam), m in ((("mean", 0.0), "equal"), (FULL, "rc_fedtree")):
+            x = k20[(k20.part == "ablation") & (k20.weights == w) & (k20.lam == lam) & (k20.alpha != "natural_day")].set_index(CELL).macro_f1_8cls
+            y = old[(old.part == "main_tree") & (old.method == m)].set_index(CELL).macro_f1_8cls
+            repeat[f"{m}_macro_f1_8cls"] = (x - y).abs().agg(["max", "mean"])
+        tables |= {"ablation_ladder": abl, "ablation_tests": abl_t, "local_only": loc, "local_only_shares": loc_x, "local_only_tests": loc_t,
+                   "skew_rules": rul, "skew_repeat_check": repeat.reset_index(names="difference"), **{f"skew_{k}": v for k, v in other.items()}}
+    else:
+        print("KB20 logs not found: FedKT tables only")
+    k21 = pd.concat([read(a.new / n) for n in KB21], ignore_index=True)
     kt, kt_t, kt_ds = fedkt(k21, old)
-    # The first and last ablation rows repeat "equal" and "rc_fedtree" of the main run.
-    for (w, lam), m in ((("mean", 0.0), "equal"), (FULL, "rc_fedtree")):
-        x = k20[(k20.part == "ablation") & (k20.weights == w) & (k20.lam == lam) & (k20.alpha != "natural_day")].set_index(CELL).macro_f1_8cls
-        y = old[(old.part == "main_tree") & (old.method == m)].set_index(CELL).macro_f1_8cls
-        repeat[f"{m}_macro_f1_8cls"] = (x - y).abs().agg(["max", "mean"])
+    tables |= {"fedkt_comparison": kt, "fedkt_tests": kt_t, "fedkt_per_benchmark": kt_ds}
+    # All tests of the main comparison, FedRand and FedKT at one skew level corrected together (10 + 5 + 2).
+    j = pd.concat([pd.read_csv(REPO / "results/paper_tables_v5/table_joint_holm_with_fedrand.csv", dtype={"alpha": str})[["alpha", "method", "p"]],
+                   kt_t.rename(columns={"comparison": "method", "wilcoxon_p": "p"})[["alpha", "method", "p"]]])
+    assert j.groupby("alpha").size().eq(17).all()
+    tables["fedkt_joint_holm"] = j.assign(joint_holm_p=j.groupby("alpha").p.transform(lambda p: holm(p.to_numpy())))
 
     a.out.mkdir(parents=True, exist_ok=True)
-    tables = {"ablation_ladder": abl, "ablation_tests": abl_t, "local_only": loc, "local_only_shares": loc_x, "local_only_tests": loc_t,
-              "skew_rules": rul, "skew_repeat_check": repeat.reset_index(names="difference"), **{f"skew_{k}": v for k, v in other.items()},
-              "fedkt_comparison": kt, "fedkt_tests": kt_t, "fedkt_per_benchmark": kt_ds}
     with pd.option_context("display.width", 230, "display.max_columns", 40):
         for name, t in tables.items():
             t.round(8).to_csv(a.out / f"table_{name}.csv", index=False)
