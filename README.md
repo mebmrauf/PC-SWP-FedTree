@@ -13,9 +13,12 @@ All results of the paper use one deployed configuration. The six original benchm
 - **`notebooks/KB17a..d`**: second run, built by `src/build_kb17.py`.
 - **`notebooks/KB18a..d`**: repeated run of the four added benchmarks with reproducible splits, built by `src/build_kb18.py`.
 - **`notebooks/KB19a..b`**: FedRand (Babalola et al., TrustCom 2025) on the same splits, built by `src/build_kb19.py` from `src/fedrand.py`. They stop if a client partition differs from the logged one.
+- **`notebooks/KB20a..b`** (prepared, not run yet): step-by-step ablation from plain averaging to the full method, each gateway's own model alone, and the rule-list, threshold, sketch-attack and ACI experiments at both skew levels. Built by `src/build_kb20.py`; the rule code is that of KB16.
+- **`notebooks/KB21a..d`** (prepared, not run yet): FedKT (Li et al., IJCAI 2021) with XGBoost on the same splits, built by `src/build_kb21.py` from `src/fedkt.py`. FedKT needs unlabelled public rows; it gets our hold-out rows without labels.
 - **`src/run_logs.py`**: selects the logs used by the paper and checks that all KB18 files share identical rows and splits.
 - **`src/generate_kb16_artifacts.py`**: builds the tables in `results/paper_tables_v5/` and figures A2 to A5, with the validation-tuned FedLC scores of KB17c and KB18d. It stops if any dataset, seed, or cell is missing.
 - **`src/fedrand_comparison.py`**: builds the FedRand tables (`results/paper_tables_v5/table_fedrand_*.csv`, Table S19) from the KB19 logs and checks that all client partitions match the main run.
+- **`src/missing_experiments_comparison.py`**: tables and tests for KB20 and KB21, written before those runs.
 - **`src/generate_cost_scope_checks.py`**: cost sensitivity, LTT list by attack share, benign escalation, precision on matched runs, capped clients in the Theorem 4 check, joint Holm correction, and forest sizes (Table S20 and parts of Section 5).
 - **`src/generate_kb17_artifacts.py`**: builds the tables in `results/paper_tables_v6/`, with the same completeness checks.
 - **`requirements.txt`**: the package versions of the Kaggle image used for KB17.
