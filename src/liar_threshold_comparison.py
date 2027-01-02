@@ -10,6 +10,10 @@ Two attack sets, never mixed in one comparison:
             two rules that send one number per gateway. This is the exact worst case for them.
 For those two rules the exact worst expected false-block rate over all liars is computed as well. A threshold that
 blocks nothing counts with its real values (0 detection, 0 false blocks) and is counted separately.
+
+  python src/liar_threshold_comparison.py --scores DIR   # where the score archives are (Kaggle): <stem>_thresholds.csv
+  python src/liar_threshold_comparison.py                # from those files in results/metrics_v2: the tables
+
 Writes results/paper_tables_v5/table_liar_threshold_{cells,mean,benchmark}.csv and table_icdta.csv.
 """
 import io
@@ -107,12 +111,20 @@ def cell(task):
 
 
 def main():
+    if "--scores" in sys.argv:
+        for z in sorted(Path(sys.argv[sys.argv.index("--scores") + 1]).glob("kb23*_scores.zip")):
+            tasks = [(str(z), n) for n in sorted(zipfile.ZipFile(z).namelist()) if n.endswith(".npz")]
+            with ProcessPoolExecutor() as ex:
+                rows = [r for rows in ex.map(cell, tasks) for r in rows]
+            out = z.with_name(z.name.replace("_scores.zip", "_thresholds.csv"))
+            pd.DataFrame(rows).to_csv(out, index=False)
+            print(f"=== THRESHOLDS COMPLETE: {len(tasks)} cells, {len(rows)} rows -> {out} ===")
+        return
     sys.stdout.reconfigure(encoding="utf-8")
     OUT.mkdir(parents=True, exist_ok=True)
-    tasks = [(str(LOGS / f"{s}_scores.zip"), n) for s in STEMS for n in zipfile.ZipFile(LOGS / f"{s}_scores.zip").namelist() if n.endswith(".npz")]
-    assert len(tasks) == 60, len(tasks)
-    with ProcessPoolExecutor(6) as ex:
-        R = pd.DataFrame([r for rows in ex.map(cell, tasks) for r in rows])
+    R = pd.concat([pd.read_csv(LOGS / f"{s}_thresholds.csv") for s in STEMS], ignore_index=True)
+    R["alpha"] = R.alpha.astype(str)
+    assert len(R[["ds", "alpha", "seed"]].drop_duplicates()) == 60 and not R.duplicated(["ds", "alpha", "seed", "system", "method", "f"]).any()
     ours = R[R.method == "ours"]
     assert (ours.worst_expected_fpr <= A + 1e-12).all()
     R.to_csv(OUT / "table_liar_threshold_cells.csv", index=False)
