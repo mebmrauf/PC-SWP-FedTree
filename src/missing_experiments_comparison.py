@@ -107,6 +107,32 @@ def local_only(k20):
     return table.reset_index(), extra, pd.concat(tests)
 
 
+def own_mix_detail(k20):
+    """Both target priors against the own model on the gateway's own class mix. Written after the run; p is uncorrected.
+
+    False alarms count only gateways that hold at least one benign hold-out row (the logs hold 0 for the others).
+    """
+    d = k20[(k20.part == "local_only") & (k20["view"] == "own_mix") & (k20.n_rows >= MIN_ROWS)].copy()
+    d["benign_fpr"] = d.benign_fpr.where(d.n_benign > 0)
+    cols = ["macro_f1_present", "accuracy", "benign_fpr"]
+    out = []
+    for al, g in d.groupby("alpha"):
+        cell = g.groupby(["ds", "seed", "method"])[cols].mean()
+        mean = cell.groupby("method").mean()
+        for me in ("rc_fedtree", "rc_fedtree_own_prior"):
+            for c in cols:
+                piv = g.pivot_table(index=["ds", "seed", "client"], columns="method", values=c)
+                x = (piv[me] - piv.local_only).dropna()
+                b = cell[c].unstack("method").groupby("ds").mean()
+                row = {"alpha": al, "method": me, "metric": c, "own_model": mean.loc["local_only", c], "pooled_model": mean.loc[me, c],
+                       "gateways": len(x), "gateways_higher": (x > 0).mean(), "gateways_lower": (x < 0).mean(), "median_gateway_difference": x.median()}
+                if al != "natural_day":
+                    diff = (b[me] - b.local_only).to_numpy()
+                    row |= {"benchmarks_higher": int((diff > 0).sum()), "wilcoxon_p": paired(diff)[0]}
+                out.append(row)
+    return pd.DataFrame(out)
+
+
 def rules_by_skew(k20, main):
     r = k20[k20.part.isin(RULE_PARTS)]
     n = r.groupby(["part"] + CELL).size().groupby("part").agg(["size", "nunique"])
@@ -166,6 +192,7 @@ def main():
             y = old[(old.part == "main_tree") & (old.method == m)].set_index(CELL).macro_f1_8cls
             repeat[f"{m}_macro_f1_8cls"] = (x - y).abs().agg(["max", "mean"])
         tables |= {"ablation_ladder": abl, "ablation_tests": abl_t, "local_only": loc, "local_only_shares": loc_x, "local_only_tests": loc_t,
+                   "local_only_own_mix": own_mix_detail(k20),
                    "skew_rules": rul, "skew_repeat_check": repeat.reset_index(names="difference"), **{f"skew_{k}": v for k, v in other.items()}}
     else:
         print("KB20 logs not found: FedKT tables only")
