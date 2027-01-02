@@ -10,6 +10,8 @@ Same rows, partitions, seeds, scaler and models as the main comparison. Fixed be
              attacks are evaluated offline from these files by src/liar_threshold_comparison.py.
   "icdta"    ICDTA4FL-CART (src/icdta_baseline.py). Headline: at most 5000 rules, tighter bound on a shared feature.
              Also logged: 20000 rules, and the paper's literal looser bound.
+  "local_cart"  Mean score of the clients' own CART trees of the same depth, as a reference for ICDTA.
+  natural_day   CSE-CIC-IDS2018 with its ten capture days as gateways: scores with gateway-specific benign traffic.
   "repeat"   RC-FedTree again, to check that the session reproduces the logged scores.
 """
 import json
@@ -34,10 +36,15 @@ for ds in DATASETS:
         Xtr, ytr, Xva, yva, Xte, yte, fnames, day_tr = get_data(ds, seed)
         scaler = TrainOnlyRobustLogScaler().fit(Xtr)
         Xtr_s, Xva_s, Xte_s = (scaler.transform(X) for X in (Xtr, Xva, Xte))
-        for alpha in (0.5, 0.1):
-            shards, va_shards = dirichlet_partition_paired(ytr, yva, K, alpha, seed)
-            part_id = hashlib.sha1(b"".join(np.asarray(s, dtype=np.int64).tobytes() for s in shards)).hexdigest()[:12]
-            if EXPECTED_PARTITIONS is not None:
+        cells = [(alpha, *dirichlet_partition_paired(ytr, yva, K, alpha, seed)) for alpha in (0.5, 0.1)]
+        if day_tr is not None:
+            # The day labels of the hold-out and test rows come from the same split as the rows.
+            day_va, day_te = (LOADED_DS[ds]["day"][i] for i in split_60_20_20(LOADED_DS[ds]["y"], seed)[1:])
+            days = sorted(np.unique(day_tr).tolist())
+            cells.append(("natural_day", [np.where(day_tr == v)[0] for v in days], [np.where(day_va == v)[0] for v in days]))
+        for alpha, shards, va_shards in cells:
+            if EXPECTED_PARTITIONS is not None and alpha != "natural_day":
+                part_id = hashlib.sha1(b"".join(np.asarray(s, dtype=np.int64).tobytes() for s in shards)).hexdigest()[:12]
                 assert EXPECTED_PARTITIONS[f"{ds}|{seed}|{alpha}"] == part_id, f"{ds} {seed} {alpha}: partition differs from the logged one"
             key = dict(ds=ds, seed=seed, alpha=alpha)
             role = np.random.default_rng([seed, 2]).choice(3, size=len(yva), p=(0.35, 0.35, 0.30))
@@ -61,28 +68,38 @@ for ds in DATASETS:
                 log_scores("icdta", yte, p, **key, max_rules=cap, literal=literal, seconds_all_variants=t_icdta, info=info,
                            **{f"soc_{a}": b for a, b in soc_row(yte, np.where(p.argmax(axis=1) != 0, 2, 0)).items()})
             head = trees[ICDTA_VARIANTS[0]]
+            own_f1 = []
+            for s in shards:
+                p = DecisionTreeClassifier(max_depth=5, criterion="gini", random_state=seed).fit(Xtr_s[s], ytr[s]).predict(Xte_s)
+                own_f1.append([f1_score(yte, p, labels=lab, average="macro", zero_division=0) for lab in (np.arange(N_CLASSES), np.unique(yte))]
+                              + [float(np.mean(p[yte == 0] != 0))])
+            append_jsonl({"part": "local_cart", **key, **dict(zip(("macro_f1_8cls", "macro_f1_present", "benign_fpr"), map(float, np.mean(own_f1, axis=0))))})
 
             cal = np.concatenate([s[yva[s] == 0] for s in cal_sh])
-            own = np.repeat(np.arange(K), [int((yva[s] == 0).sum()) for s in cal_sh])
+            own = np.repeat(np.arange(len(cal_sh)), [int((yva[s] == 0).sum()) for s in cal_sh])
             np.savez_compressed(SCORE_DIR / f"{ds}_a{alpha}_s{seed}.npz", y_test=yte.astype(np.int8), cal_client=own.astype(np.int8),
-                                ensemble_test=1.0 - rc_te[:, 0], ensemble_cal=1.0 - rc_va[cal, 0],
-                                rules_test=list_scores(rules, dflt, Xte_s), rules_cal=list_scores(rules, dflt, Xva_s[cal]),
-                                icdta_test=1.0 - predict_tree(head, Xte_s, N_CLASSES)[:, 0], icdta_cal=1.0 - predict_tree(head, Xva_s[cal], N_CLASSES)[:, 0])
+                                **({"day_test": np.searchsorted(days, day_te).astype(np.int8)} if alpha == "natural_day" else {}),
+                                **{k: np.asarray(v, dtype=np.float32) for k, v in dict(
+                                    ensemble_test=1.0 - rc_te[:, 0], ensemble_cal=1.0 - rc_va[cal, 0],
+                                    rules_test=list_scores(rules, dflt, Xte_s), rules_cal=list_scores(rules, dflt, Xva_s[cal]),
+                                    icdta_test=1.0 - predict_tree(head, Xte_s, N_CLASSES)[:, 0],
+                                    icdta_cal=1.0 - predict_tree(head, Xva_s[cal], N_CLASSES)[:, 0]).items()})
             n_cells += 1
         print(f"  {ds} s{seed} done in {(time.time() - t0) / 60:.1f} min, {(time.time() - t_all) / 60:.0f} min so far", flush=True)
 
 import shutil
 shutil.make_archive(str(OUT_DIR / (OUT_JSONL.stem + "_scores")), "zip", SCORE_DIR)
 
-res = pd.read_json(OUT_JSONL, lines=True)
-assert n_cells == 2 * len(DATASETS) * len(SEEDS) == len(res[res.part == "repeat"]) == len(res[res.part == "rule_list"]) == len(list(SCORE_DIR.glob("*.npz")))
+res = pd.read_json(OUT_JSONL, lines=True, dtype={"alpha": object})
+res["alpha"] = res.alpha.astype(str)
+assert n_cells == (2 * len(DATASETS) + ("csecicids2018" in DATASETS)) * len(SEEDS) == len(res[res.part == "local_cart"]) == len(res[res.part == "repeat"]) == len(res[res.part == "rule_list"]) == len(list(SCORE_DIR.glob("*.npz")))
 assert len(res[res.part == "icdta"]) == len(ICDTA_VARIANTS) * n_cells and np.isfinite(res.macro_f1_8cls).all()
 rep = res[res.part == "repeat"]
 dif = pd.Series({k: v - EXPECTED_SCORES[k] for k, v in zip(rep.ds + "|" + rep.seed.astype(str) + "|" + rep.alpha.astype(str) + "|rc_fedtree", rep.macro_f1_8cls) if k in EXPECTED_SCORES}, dtype=float)
 if len(dif):
     print(f"Repeated scores: {len(dif)}, largest difference {dif.abs().max():.5f} at {dif.abs().idxmax()}")
 print(res[res.part == "icdta"].pivot_table(index=["max_rules", "literal"], columns="alpha", values=["macro_f1_8cls", "macro_f1_present", "benign_fpr", "seconds_all_variants"]).round(4).to_string())
-print(res[res.part.isin(["repeat", "rule_list"])].pivot_table(index="part", columns="alpha", values=["macro_f1_8cls", "macro_f1_present", "benign_fpr"]).round(4).to_string())
+print(res[res.part.isin(["repeat", "rule_list", "local_cart"])].pivot_table(index="part", columns="alpha", values=["macro_f1_8cls", "macro_f1_present", "benign_fpr"]).round(4).to_string())
 print(f"=== KB23 COMPLETE: {len(res)} rows in {(time.time() - t_all) / 60:.1f} min -> {OUT_JSONL} ===")
 '''
 
