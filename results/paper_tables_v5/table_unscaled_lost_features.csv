@@ -1,0 +1,316 @@
+ds,seed,feature,share_of_rows,top_class,share_in_top_class
+edgeiiot,42,arp.opcode,0.000246,Benign,0.00054113
+edgeiiot,42,arp.hw.size,0.000246,Benign,0.00054113
+edgeiiot,42,tcp.connection.rst,0.00073801,Malware,0.01041667
+edgeiiot,42,tcp.connection.syn,0.00098401,Malware,0.01041667
+edgeiiot,42,tcp.connection.synack,0.00073801,WebAttack,0.00609756
+edgeiiot,42,dns.retransmit_request,0.00344403,Benign,0.00757576
+edgeiiot,42,dns.retransmit_request_in,0.00295203,Benign,0.00649351
+edgeiiot,42,mqtt.conflag.cleansess,0.000246,Benign,0.00054113
+edgeiiot,42,mqtt.conflags,0.000246,Benign,0.00054113
+edgeiiot,42,mqtt.hdrflags,0.000492,Benign,0.00108225
+edgeiiot,42,mqtt.len,0.000492,Benign,0.00108225
+edgeiiot,42,mqtt.msg,0.000246,Benign,0.00054113
+edgeiiot,42,mqtt.msgtype,0.000492,Benign,0.00108225
+edgeiiot,42,mqtt.proto_len,0.000246,Benign,0.00054113
+edgeiiot,42,mqtt.topic,0.000246,Benign,0.00054113
+edgeiiot,42,mqtt.topic_len,0.000246,Benign,0.00054113
+edgeiiot,42,mqtt.ver,0.000246,Benign,0.00054113
+edgeiiot,42,mbtcp.len,0.00295203,Benign,0.00649351
+edgeiiot,42,mbtcp.unit_id,0.00295203,Benign,0.00649351
+edgeiiot,42,http.request.method__trace,0.00246002,WebAttack,0.04878049
+edgeiiot,42,http.request.method__propfind,0.000246,Reconnaissance,0.00058005
+edgeiiot,42,http.request.method__search,0.000246,Reconnaissance,0.00058005
+edgeiiot,42,http.request.method__options,0.000246,Reconnaissance,0.00058005
+edgeiiot,42,http.request.version__http_1_0,0.00319803,BruteForce,0.4
+edgeiiot,42,http.request.version___a_http_1_1,0.000492,Reconnaissance,0.00116009
+edgeiiot,42,http.request.version___al__phplib_libdir_http_cirt_net_rfiinc_txt_http_1_1,0.000246,Reconnaissance,0.00058005
+edgeiiot,42,http.request.version___etc_passwd_data_download_http_1_1,0.000246,Reconnaissance,0.00058005
+edgeiiot,42,http.request.version__script_alert_1_script_http_1_1,0.000246,Reconnaissance,0.00058005
+edgeiiot,42,mqtt.protoname__mqtt,0.000246,Benign,0.00054113
+edgeiiot,42,mqtt.conack.flags__1461384,0.000492,Benign,0.00108225
+edgeiiot,42,mqtt.conack.flags__1574359,0.000492,Benign,0.00108225
+edgeiiot,42,mqtt.conack.flags__1471198,0.000246,Benign,0.00054113
+edgeiiot,42,mqtt.conack.flags__1461383,0.000246,Benign,0.00054113
+edgeiiot,42,mqtt.conack.flags__1461591,0.000246,Benign,0.00054113
+edgeiiot,42,mqtt.conack.flags__1574358,0.000246,Benign,0.00054113
+edgeiiot,42,mqtt.conack.flags__1461589,0.000246,Benign,0.00054113
+edgeiiot,42,mqtt.conack.flags__1471199,0.000246,Benign,0.00054113
+edgeiiot,42,mqtt.conack.flags__1461074,0.000246,Benign,0.00054113
+edgeiiot,42,mqtt.conack.flags__1461073,0.000246,Benign,0.00054113
+edgeiiot,43,tcp.connection.rst,0.00073801,Malware,0.01041667
+edgeiiot,43,tcp.connection.synack,0.00073801,WebAttack,0.00609756
+edgeiiot,43,dns.retransmit_request,0.00418204,Benign,0.00919913
+edgeiiot,43,dns.retransmit_request_in,0.00369004,Benign,0.00811688
+edgeiiot,43,mqtt.conflag.cleansess,0.000246,Benign,0.00054113
+edgeiiot,43,mqtt.conflags,0.000246,Benign,0.00054113
+edgeiiot,43,mqtt.hdrflags,0.00098401,Benign,0.0021645
+edgeiiot,43,mqtt.len,0.00073801,Benign,0.00162338
+edgeiiot,43,mqtt.msg,0.000246,Benign,0.00054113
+edgeiiot,43,mqtt.msgtype,0.00098401,Benign,0.0021645
+edgeiiot,43,mqtt.proto_len,0.000246,Benign,0.00054113
+edgeiiot,43,mqtt.topic,0.000246,Benign,0.00054113
+edgeiiot,43,mqtt.topic_len,0.000246,Benign,0.00054113
+edgeiiot,43,mqtt.ver,0.000246,Benign,0.00054113
+edgeiiot,43,mbtcp.len,0.00270603,Benign,0.00595238
+edgeiiot,43,mbtcp.unit_id,0.00270603,Benign,0.00595238
+edgeiiot,43,http.request.method__trace,0.00270603,WebAttack,0.06097561
+edgeiiot,43,http.request.method__put,0.000246,Reconnaissance,0.00058005
+edgeiiot,43,http.request.method__search,0.000246,Reconnaissance,0.00058005
+edgeiiot,43,http.request.version__http_1_0,0.00344403,BruteForce,0.4
+edgeiiot,43,http.request.version__by_dr_http_1_1,0.000246,Reconnaissance,0.00058005
+edgeiiot,43,http.request.version__src_javascript_alert_vulnerable_img_src_http_1_1,0.000246,Reconnaissance,0.00058005
+edgeiiot,43,http.request.version___al__phplib_libdir_http_cirt_net_rfiinc_txt_http_1_1,0.000246,Reconnaissance,0.00058005
+edgeiiot,43,http.request.version___http_1_1,0.000246,Reconnaissance,0.00058005
+edgeiiot,43,http.request.version___a_http_1_1,0.000246,Reconnaissance,0.00058005
+edgeiiot,43,http.request.version__name_a_input_name_i_value_xss_lt_script_alert_vulnerable_script_http_1_1,0.000246,Reconnaissance,0.00058005
+edgeiiot,43,mqtt.protoname__mqtt,0.000246,Benign,0.00054113
+edgeiiot,43,mqtt.conack.flags__1574358,0.000492,Benign,0.00108225
+edgeiiot,43,mqtt.conack.flags__1574359,0.000492,Benign,0.00108225
+edgeiiot,43,mqtt.conack.flags__1461383,0.000492,Benign,0.00108225
+edgeiiot,43,mqtt.conack.flags__1461384,0.000492,Benign,0.00108225
+edgeiiot,43,mqtt.conack.flags__1461591,0.000492,Benign,0.00108225
+edgeiiot,43,mqtt.conack.flags__1461589,0.000246,Benign,0.00054113
+edgeiiot,43,mqtt.conack.flags__1471198,0.000246,Benign,0.00054113
+edgeiiot,43,mqtt.conack.flags__1461073,0.000246,Benign,0.00054113
+edgeiiot,43,mqtt.conack.flags__1471199,0.000246,Benign,0.00054113
+edgeiiot,43,mqtt.conack.flags__0x00000000,0.000246,Benign,0.00054113
+edgeiiot,44,arp.opcode,0.000492,Benign,0.00108225
+edgeiiot,44,arp.hw.size,0.000492,Benign,0.00108225
+edgeiiot,44,tcp.connection.rst,0.000492,Malware,0.01041667
+edgeiiot,44,tcp.connection.syn,0.00073801,Malware,0.01041667
+edgeiiot,44,tcp.connection.synack,0.000492,WebAttack,0.00609756
+edgeiiot,44,dns.retransmit_request,0.00319803,Benign,0.00703463
+edgeiiot,44,dns.retransmit_request_in,0.00295203,Benign,0.00649351
+edgeiiot,44,mqtt.conflag.cleansess,0.000246,Benign,0.00054113
+edgeiiot,44,mqtt.conflags,0.000246,Benign,0.00054113
+edgeiiot,44,mqtt.hdrflags,0.000246,Benign,0.00054113
+edgeiiot,44,mqtt.len,0.000246,Benign,0.00054113
+edgeiiot,44,mqtt.msgtype,0.000246,Benign,0.00054113
+edgeiiot,44,mqtt.proto_len,0.000246,Benign,0.00054113
+edgeiiot,44,mqtt.ver,0.000246,Benign,0.00054113
+edgeiiot,44,mbtcp.len,0.00246002,Benign,0.00541126
+edgeiiot,44,mbtcp.unit_id,0.00246002,Benign,0.00541126
+edgeiiot,44,http.request.method__trace,0.00295203,WebAttack,0.06097561
+edgeiiot,44,http.request.method__options,0.000246,Reconnaissance,0.00058005
+edgeiiot,44,http.request.method__propfind,0.000246,Reconnaissance,0.00058005
+edgeiiot,44,http.request.method__search,0.000246,Reconnaissance,0.00058005
+edgeiiot,44,http.request.version__http_1_0,0.00246002,BruteForce,0.4
+edgeiiot,44,http.request.version___a_http_1_1,0.000492,Reconnaissance,0.00116009
+edgeiiot,44,http.request.version___http_1_1,0.000246,Reconnaissance,0.00058005
+edgeiiot,44,http.request.version___al__phplib_libdir_http_cirt_net_rfiinc_txt_http_1_1,0.000246,Reconnaissance,0.00058005
+edgeiiot,44,http.request.version___al_absolute_path_studip_http_cirt_net_rfiinc_txt_http_1_1,0.000246,Reconnaissance,0.00058005
+edgeiiot,44,http.request.version__src_javascript_alert_vulnerable_img_src_http_1_1,0.000246,Reconnaissance,0.00058005
+edgeiiot,44,http.request.version__script_alert_1_script_http_1_1,0.000246,Reconnaissance,0.00058005
+edgeiiot,44,http.request.version___etc_passwd_data_download_http_1_1,0.000246,Reconnaissance,0.00058005
+edgeiiot,44,mqtt.protoname__mqtt,0.000246,Benign,0.00054113
+edgeiiot,44,mqtt.conack.flags__1461383,0.000492,Benign,0.00108225
+edgeiiot,44,mqtt.conack.flags__1574358,0.000492,Benign,0.00108225
+edgeiiot,44,mqtt.conack.flags__1461384,0.000246,Benign,0.00054113
+edgeiiot,44,mqtt.conack.flags__1461073,0.000246,Benign,0.00054113
+edgeiiot,44,mqtt.conack.flags__1461074,0.000246,Benign,0.00054113
+edgeiiot,44,mqtt.conack.flags__1461591,0.000246,Benign,0.00054113
+edgeiiot,44,mqtt.conack.flags__1471199,0.000246,Benign,0.00054113
+edgeiiot,44,mqtt.conack.flags__1461589,0.000246,Benign,0.00054113
+edgeiiot,44,mqtt.conack.flags__1574359,0.000246,Benign,0.00054113
+edgeiiot,44,mqtt.conack.flags__1471198,0.000246,Benign,0.00054113
+cicids2017,42,Fwd URG Flags,5.714e-05,Reconnaissance,0.01276324
+cicids2017,42,URG Flag Count,5.714e-05,Reconnaissance,0.01276324
+cicids2017,42,CWR Flag Count,0.00048,Reconnaissance,0.00574346
+cicids2017,42,ECE Flag Count,0.0004,Reconnaissance,0.00574346
+cicids2017,42,Subflow Bwd Packets,8.57e-06,Benign,1.029e-05
+cicids2017,42,ICMP Code,0.00029143,Reconnaissance,0.00765795
+cicids2017,42,ICMP Type,0.00029143,Reconnaissance,0.00765795
+cicids2017,43,Fwd URG Flags,5.429e-05,Reconnaissance,0.01212508
+cicids2017,43,Bwd URG Flags,2.86e-06,Benign,3.43e-06
+cicids2017,43,URG Flag Count,5.714e-05,Reconnaissance,0.01212508
+cicids2017,43,CWR Flag Count,0.00044286,Reconnaissance,0.00701978
+cicids2017,43,ECE Flag Count,0.00039715,Reconnaissance,0.00701978
+cicids2017,43,Subflow Bwd Packets,1.143e-05,Benign,1.371e-05
+cicids2017,43,ICMP Code,0.0003,Reconnaissance,0.00765795
+cicids2017,43,ICMP Type,0.0003,Reconnaissance,0.00765795
+cicids2017,44,Fwd URG Flags,4.571e-05,Reconnaissance,0.01021059
+cicids2017,44,URG Flag Count,4.571e-05,Reconnaissance,0.01021059
+cicids2017,44,CWR Flag Count,0.00043429,Reconnaissance,0.00701978
+cicids2017,44,ECE Flag Count,0.00038857,Reconnaissance,0.00701978
+cicids2017,44,Subflow Bwd Packets,1.714e-05,Benign,2.057e-05
+cicids2017,44,ICMP Code,0.00032286,Reconnaissance,0.01084876
+cicids2017,44,ICMP Type,0.00032286,Reconnaissance,0.01084876
+toniot_network,42,http_trans_depth,0.00261144,DDoS,0.0052257
+toniot_network,42,http_request_body_len,0.00030572,BruteForce,0.00156563
+toniot_network,42,http_response_body_len,0.00095715,BruteForce,0.00380434
+toniot_network,42,http_status_code,0.00254287,DDoS,0.0050978
+toniot_network,42,weird_addl,0.00040857,Benign,0.00356085
+toniot_network,42,proto__icmp,0.00282573,Spoofing,0.05359661
+toniot_network,42,service__ftp,0.00287144,BruteForce,0.01461744
+toniot_network,42,service__smtp_ssl,0.00070572,Reconnaissance,0.01340061
+toniot_network,42,service__imap_ssl,0.00050857,Reconnaissance,0.00965712
+toniot_network,42,service__ssl_smtp,0.00050572,Reconnaissance,0.00960286
+toniot_network,42,service__smb,5.429e-05,Malware,0.01357143
+toniot_network,42,service__dhcp,3.143e-05,Benign,0.00024901
+toniot_network,42,service__smtp,2.571e-05,Reconnaissance,0.00048828
+toniot_network,42,service__gssapi_smb_ntlm,1.714e-05,Reconnaissance,0.00032552
+toniot_network,42,conn_state__s2,0.00484288,WebAttack,0.01428571
+toniot_network,42,conn_state__sh,0.00370859,Benign,0.02134017
+toniot_network,42,conn_state__rstr,0.00354573,Spoofing,0.03385049
+toniot_network,42,conn_state__rstos0,0.00140287,Reconnaissance,0.00770399
+toniot_network,43,http_trans_depth,0.00264573,DDoS,0.00521657
+toniot_network,43,http_request_body_len,0.00029429,BruteForce,0.00149247
+toniot_network,43,http_response_body_len,0.00098572,BruteForce,0.00371655
+toniot_network,43,http_status_code,0.00256001,DDoS,0.00506126
+toniot_network,43,weird_addl,0.00038572,Benign,0.00336164
+toniot_network,43,proto__icmp,0.00287716,Spoofing,0.04795487
+toniot_network,43,service__ftp,0.00279144,BruteForce,0.01414922
+toniot_network,43,service__smtp_ssl,0.00064572,Reconnaissance,0.01226128
+toniot_network,43,service__imap_ssl,0.00055143,Reconnaissance,0.01047092
+toniot_network,43,service__ssl_smtp,0.00054572,Reconnaissance,0.01036241
+toniot_network,43,service__smb,8.857e-05,Malware,0.02214286
+toniot_network,43,service__smtp,2.286e-05,Reconnaissance,0.00043403
+toniot_network,43,service__dhcp,2e-05,Benign,0.00017431
+toniot_network,43,service__gssapi_smb_ntlm,2e-05,Reconnaissance,0.00037977
+toniot_network,43,conn_state__s2,0.0047486,WebAttack,0.01412625
+toniot_network,43,conn_state__sh,0.00369145,Benign,0.02079235
+toniot_network,43,conn_state__rstr,0.00349431,Spoofing,0.03526093
+toniot_network,43,conn_state__rstos0,0.00152572,Reconnaissance,0.0085178
+toniot_network,44,http_trans_depth,0.00262859,DDoS,0.004842
+toniot_network,44,http_request_body_len,0.00031143,BruteForce,0.00156563
+toniot_network,44,http_response_body_len,0.00110286,BruteForce,0.00418477
+toniot_network,44,http_status_code,0.00256287,DDoS,0.0047415
+toniot_network,44,weird_addl,0.00036857,Benign,0.00321223
+toniot_network,44,proto__icmp,0.00280573,Spoofing,0.04513399
+toniot_network,44,service__ftp,0.00278287,BruteForce,0.01414922
+toniot_network,44,service__smtp_ssl,0.00066286,Reconnaissance,0.01258681
+toniot_network,44,service__imap_ssl,0.00054,Reconnaissance,0.01025391
+toniot_network,44,service__ssl_smtp,0.00051715,Reconnaissance,0.00981988
+toniot_network,44,service__smb,7.143e-05,Malware,0.01785714
+toniot_network,44,service__smtp,4.571e-05,Reconnaissance,0.00086806
+toniot_network,44,service__dhcp,3.429e-05,Benign,0.00029881
+toniot_network,44,service__smb_gssapi_ntlm,2.571e-05,Reconnaissance,0.00048828
+toniot_network,44,conn_state__s2,0.00496289,WebAttack,0.01469843
+toniot_network,44,conn_state__rstr,0.00365145,Spoofing,0.02820874
+toniot_network,44,conn_state__sh,0.00350859,Benign,0.02071765
+toniot_network,44,conn_state__rstos0,0.00150572,Reconnaissance,0.00922309
+xiiotid,42,missed_bytes,0.00059048,WebAttack,0.00443787
+xiiotid,43,missed_bytes,0.00050476,WebAttack,0.00147929
+xiiotid,44,missed_bytes,0.0005381,WebAttack,0.00295858
+wustl_iiot_2021,42,IdleTime,0.00031905,Benign,0.00034382
+wustl_iiot_2021,42,sDSb,0.00025714,Malware,0.03149606
+wustl_iiot_2021,42,DstJitAct,0.00364762,Malware,0.49606299
+wustl_iiot_2021,43,IdleTime,0.00038095,Benign,0.00041053
+wustl_iiot_2021,43,sDSb,0.0003,Malware,0.06299213
+wustl_iiot_2021,43,DstJitAct,0.00392857,Malware,0.50393701
+wustl_iiot_2021,44,IdleTime,0.00031905,Benign,0.00034382
+wustl_iiot_2021,44,sDSb,0.00025714,Malware,0.03937008
+wustl_iiot_2021,44,DstJitAct,0.00357143,Malware,0.48818898
+iotid20,42,Bwd_URG_Flags,0.00020051,Spoofing,0.00053476
+iotid20,42,FIN_Flag_Cnt,0.00181573,BruteForce,0.00650513
+iotid20,42,RST_Flag_Cnt,0.00071293,Reconnaissance,0.00246858
+iotid20,42,URG_Flag_Cnt,0.00020051,Spoofing,0.00053476
+iotid20,42,CWE_Flag_Count,0.00052355,Spoofing,0.00294118
+iotid20,42,ECE_Flag_Cnt,0.00023393,Spoofing,0.00053476
+iotid20,43,Bwd_URG_Flags,0.00018937,Reconnaissance,0.00067325
+iotid20,43,FIN_Flag_Cnt,0.00182687,BruteForce,0.00674385
+iotid20,43,RST_Flag_Cnt,0.00074634,Reconnaissance,0.00291741
+iotid20,43,URG_Flag_Cnt,0.00018937,Reconnaissance,0.00067325
+iotid20,43,CWE_Flag_Count,0.00059039,Spoofing,0.00240642
+iotid20,43,ECE_Flag_Cnt,0.0003119,Benign,0.00077841
+iotid20,44,Bwd_URG_Flags,0.00016709,Spoofing,0.00053476
+iotid20,44,FIN_Flag_Cnt,0.00196054,BruteForce,0.00698257
+iotid20,44,RST_Flag_Cnt,0.00074634,Reconnaissance,0.00291741
+iotid20,44,URG_Flag_Cnt,0.00016709,Spoofing,0.00053476
+iotid20,44,CWE_Flag_Count,0.0004233,Spoofing,0.00213904
+iotid20,44,ECE_Flag_Cnt,0.00023393,Spoofing,0.00080214
+csecicids2018,42,Fwd URG Flags,0.00032416,Malware,0.00418145
+csecicids2018,42,FIN Flag Count,0.00207179,DoS,0.00762195
+csecicids2018,42,CWE Flag Count,0.00032416,Malware,0.00418145
+csecicids2018,43,Fwd URG Flags,0.00029597,Malware,0.00367461
+csecicids2018,43,FIN Flag Count,0.00209998,DoS,0.00625
+csecicids2018,43,CWE Flag Count,0.00029597,Malware,0.00367461
+csecicids2018,44,Fwd URG Flags,0.00026308,Malware,0.00367461
+csecicids2018,44,FIN Flag Count,0.00216575,DoS,0.0054878
+csecicids2018,44,CWE Flag Count,0.00026308,Malware,0.00367461
+ciciot2023,42,ece_flag_number,0.00161146,BruteForce,0.00586224
+ciciot2023,42,cwr_flag_number,0.0009343,BruteForce,0.00537372
+ciciot2023,42,Telnet,0.00102859,DDoS,0.00172602
+ciciot2023,42,SMTP,0.00102002,DDoS,0.00170893
+ciciot2023,42,IRC,0.00140574,Reconnaissance,0.00239444
+ciciot2023,42,IGMP,0.00164575,WebAttack,0.0067253
+ciciot2023,43,ece_flag_number,0.00165146,BruteForce,0.00830484
+ciciot2023,43,cwr_flag_number,0.00089716,BruteForce,0.00635076
+ciciot2023,43,Telnet,0.00100859,DDoS,0.00174311
+ciciot2023,43,SMTP,0.00099145,DDoS,0.00177729
+ciciot2023,43,IRC,0.0014486,Reconnaissance,0.00228803
+ciciot2023,43,IGMP,0.00161146,BruteForce,0.00537372
+ciciot2023,44,ece_flag_number,0.00172861,Spoofing,0.00596788
+ciciot2023,44,cwr_flag_number,0.00094573,BruteForce,0.00390816
+ciciot2023,44,Telnet,0.00102573,DoS,0.00169827
+ciciot2023,44,SMTP,0.00099431,DoS,0.00168178
+ciciot2023,44,IRC,0.00150003,Reconnaissance,0.00247426
+ciciot2023,44,IGMP,0.00170289,WebAttack,0.00569064
+unswnb15,42,is_sm_ips_ports,0.00417473,Benign,0.0074017
+unswnb15,42,proto__arp,0.00499646,Benign,0.0088586
+unswnb15,42,proto__ospf,0.00055726,Benign,0.00097126
+unswnb15,42,proto__igmp,0.00024557,Benign,0.00043539
+unswnb15,42,proto__icmp,6.612e-05,Benign,0.00011722
+unswnb15,42,proto__rtp,9.45e-06,Benign,1.675e-05
+unswnb15,42,service__ssl,0.00065171,DDoS,0.0035308
+unswnb15,42,service__snmp,0.00047226,Reconnaissance,0.00211996
+unswnb15,42,state__RST,0.00052893,Benign,0.00082055
+unswnb15,42,state__ECO,6.612e-05,Benign,0.00011722
+unswnb15,42,state__ACC,1.889e-05,Reconnaissance,5.171e-05
+unswnb15,42,state__CLO,9.45e-06,Reconnaissance,5.171e-05
+unswnb15,43,is_sm_ips_ports,0.00416529,Benign,0.00738496
+unswnb15,43,proto__arp,0.00499646,Benign,0.0088586
+unswnb15,43,proto__ospf,0.00059504,Benign,0.00105499
+unswnb15,43,proto__igmp,0.0002928,Benign,0.00051912
+unswnb15,43,proto__icmp,7.556e-05,Benign,0.00013397
+unswnb15,43,proto__rtp,9.45e-06,Benign,1.675e-05
+unswnb15,43,service__ssl,0.00059504,DDoS,0.00372695
+unswnb15,43,service__snmp,0.00044392,Reconnaissance,0.00186143
+unswnb15,43,state__RST,0.00055726,Benign,0.00087079
+unswnb15,43,state__ECO,4.723e-05,Benign,8.373e-05
+unswnb15,43,state__ACC,1.889e-05,WebAttack,5.613e-05
+unswnb15,43,state__no,9.45e-06,Benign,1.675e-05
+unswnb15,43,state__URN,9.45e-06,Benign,1.675e-05
+unswnb15,44,is_sm_ips_ports,0.00430697,Benign,0.00763614
+unswnb15,44,proto__ospf,0.00050059,Benign,0.0008373
+unswnb15,44,proto__igmp,0.00031169,Benign,0.00055262
+unswnb15,44,proto__icmp,8.501e-05,Benign,0.00015071
+unswnb15,44,proto__rtp,9.45e-06,Benign,1.675e-05
+unswnb15,44,service__ssl,0.00062338,DDoS,0.00372695
+unswnb15,44,service__snmp,0.00047226,Reconnaissance,0.00196484
+unswnb15,44,state__RST,0.00063282,Benign,0.00097126
+unswnb15,44,state__ECO,6.612e-05,Benign,0.00011722
+unswnb15,44,state__ACC,1.889e-05,WebAttack,5.613e-05
+unswnb15,44,state__CLO,9.45e-06,Reconnaissance,5.171e-05
+unswnb15,44,state__no,9.45e-06,Benign,1.675e-05
+botiot,42,proto__icmp,0.00106,Reconnaissance,0.03415364
+botiot,42,proto__arp,0.00018286,Benign,0.0977918
+botiot,42,proto__ipv6-icmp,2.86e-06,Benign,0.00315457
+botiot,42,state__FIN,0.00292857,Malware,0.28846154
+botiot,42,state__URP,0.00101429,Reconnaissance,0.0326565
+botiot,42,state__ACC,0.00083143,DDoS,0.00157565
+botiot,42,state__CON,0.00071429,Benign,0.6466877
+botiot,42,state__ECO,3.143e-05,Reconnaissance,0.00102929
+botiot,42,state__MAS,1.143e-05,Reconnaissance,0.00037429
+botiot,42,state__TST,2.86e-06,Reconnaissance,9.357e-05
+botiot,43,proto__icmp,0.00097429,Reconnaissance,0.03153364
+botiot,43,proto__arp,0.00016857,Benign,0.0851735
+botiot,43,proto__ipv6-icmp,1.143e-05,Benign,0.0126183
+botiot,43,state__FIN,0.00297714,Malware,0.28846154
+botiot,43,state__URP,0.00091714,Reconnaissance,0.02966221
+botiot,43,state__ACC,0.00087143,DDoS,0.00165145
+botiot,43,state__CON,0.00067714,Benign,0.63091483
+botiot,43,state__ECO,3.429e-05,Reconnaissance,0.00112286
+botiot,43,state__MAS,1.143e-05,Reconnaissance,0.00037429
+botiot,43,state__TST,1.143e-05,Reconnaissance,0.00037429
+botiot,44,proto__icmp,0.00101429,Reconnaissance,0.03284364
+botiot,44,proto__arp,0.00018286,Benign,0.12302839
+botiot,44,proto__ipv6-icmp,1.143e-05,Benign,0.0126183
+botiot,44,state__FIN,0.00275429,Malware,0.32692308
+botiot,44,state__URP,0.00094857,Reconnaissance,0.03069149
+botiot,44,state__ACC,0.00092,DDoS,0.0017435
+botiot,44,state__CON,0.00070571,Benign,0.67192429
+botiot,44,state__ECO,3.429e-05,Reconnaissance,0.00112286
+botiot,44,state__MAS,1.143e-05,Reconnaissance,0.00037429
+botiot,44,state__TST,2e-05,Reconnaissance,0.000655

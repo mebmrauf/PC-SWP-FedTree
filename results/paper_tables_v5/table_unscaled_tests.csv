@@ -1,0 +1,23 @@
+comparison,mean_delta,hodges_lehmann,ci95_low,ci95_high,wins,wilcoxon_p,holm_p,alpha,family,mean_delta_8_benchmarks
+rc_fedtree,0.00023911,0.00014497,,,6,0.5703125,1.0,0.5,effect of removing the scaler,0.00068345
+equal,-4.94e-05,-3.194e-05,,,5,0.91015625,1.0,0.5,effect of removing the scaler,0.00114939
+coord_median,0.00032564,-0.00026819,,,3,0.65234375,1.0,0.5,effect of removing the scaler,0.00037421
+trimmed_mean,0.00095292,0.0,,,4,1.0,1.0,0.5,effect of removing the scaler,0.00101255
+true_cyclic_xgb,0.00079444,0.00139516,-0.00341413,0.00463885,6,0.4921875,1.0,0.5,effect of removing the scaler,2.873e-05
+fedtree_hist_50r,0.00245839,0.00099349,-0.00113071,0.00866322,6,0.375,1.0,0.5,effect of removing the scaler,0.00069433
+equal,0.03888174,0.03471014,0.02171891,0.06158116,10,0.00195312,0.00976562,0.5,unscaled RC-FedTree minus unscaled baseline,0.02977163
+coord_median,0.04481357,0.04092793,0.02780164,0.06671343,10,0.00195312,0.00976562,0.5,unscaled RC-FedTree minus unscaled baseline,0.03543498
+trimmed_mean,0.03844293,0.03631713,0.02323483,0.05617428,10,0.00195312,0.00976562,0.5,unscaled RC-FedTree minus unscaled baseline,0.03028669
+true_cyclic_xgb,0.03175644,0.01414571,0.00396307,0.10171798,8,0.01367188,0.02734375,0.5,unscaled RC-FedTree minus unscaled baseline,0.01042237
+fedtree_hist_50r,-0.00100601,0.00450836,-0.0373797,0.02623857,5,0.76953125,0.76953125,0.5,unscaled RC-FedTree minus unscaled baseline,0.00236813
+rc_fedtree,0.00068291,0.00057022,,,5,0.49609375,1.0,0.1,effect of removing the scaler,0.00050078
+equal,-0.00160865,-6.791e-05,,,5,0.91015625,1.0,0.1,effect of removing the scaler,-0.00104583
+coord_median,-0.00068804,-0.00135509,-0.01224055,0.0131966,3,0.32226562,1.0,0.1,effect of removing the scaler,-0.00062316
+trimmed_mean,-0.00185514,-0.0002328,,,3,0.65234375,1.0,0.1,effect of removing the scaler,-0.00135086
+true_cyclic_xgb,0.01030019,0.003222,,,5,0.21875,1.0,0.1,effect of removing the scaler,0.00321521
+fedtree_hist_50r,0.00245839,0.00099349,-0.00113071,0.00866322,6,0.375,1.0,0.1,effect of removing the scaler,0.00069433
+equal,0.12963127,0.12404004,0.09883095,0.16564234,10,0.00195312,0.00976562,0.1,unscaled RC-FedTree minus unscaled baseline,0.13417035
+coord_median,0.21834209,0.21952428,0.16969073,0.26107088,10,0.00195312,0.00976562,0.1,unscaled RC-FedTree minus unscaled baseline,0.23079544
+trimmed_mean,0.13158272,0.12586633,0.09860459,0.16559798,10,0.00195312,0.00976562,0.1,unscaled RC-FedTree minus unscaled baseline,0.13624266
+true_cyclic_xgb,0.49290457,0.52072128,0.33705667,0.60092407,10,0.00195312,0.00976562,0.1,unscaled RC-FedTree minus unscaled baseline,0.50747479
+fedtree_hist_50r,-0.01195878,-0.0113247,-0.02978788,0.00586794,4,0.23242188,0.23242188,0.1,unscaled RC-FedTree minus unscaled baseline,-0.00632851

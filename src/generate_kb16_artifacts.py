@@ -44,7 +44,9 @@ FAMILY = {"cicids2017": "CIC", "csecicids2018": "CIC", "ciciot2023": "CIC", "ton
 TEAL, BLUE, RED, AMBER, GREY, LIGHT = "#0f766e", "#2563eb", "#dc2626", "#b45309", "#64748b", "#94a3b8"
 
 plt.rcParams.update({
-    "font.family": "DejaVu Sans", "font.size": 8.4, "axes.titlesize": 9.2, "axes.titleweight": "bold",
+    # Drawn at print width (7.2 in, two columns), so these are the printed sizes. Nothing is below 7 pt.
+    "font.family": "DejaVu Sans", "font.size": 7.4, "axes.titlesize": 8, "axes.titleweight": "bold",
+    "xtick.labelsize": 7, "ytick.labelsize": 7, "axes.labelsize": 7.4,
     "axes.spines.top": False, "axes.spines.right": False, "legend.fontsize": 7, "pdf.fonttype": 42,
 })
 
@@ -136,7 +138,7 @@ def leave_one_family_out(allm):
     return pd.DataFrame(rows).T
 
 
-def bar_labels(ax, xs, vs, fmt="{:.3f}", dy=0.01, fs=6):
+def bar_labels(ax, xs, vs, fmt="{:.3f}", dy=0.01, fs=7):
     for x, v in zip(xs, vs):
         if not np.isnan(v):
             ax.text(x, v + dy, fmt.format(v), ha="center", fontsize=fs)
@@ -301,50 +303,51 @@ def main():
     assert bars[bars.method.isin(label)].groupby(["method", "alpha"]).size().eq(30).all()
     order = bars[bars.method.isin(label)].groupby("method").macro_f1_8cls.mean().sort_values().index
     m = ds_mean(bars, ["alpha", "method"], SCORES)
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.0, 4.3), gridspec_kw={"width_ratios": [1, 1.25]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 4.6), gridspec_kw={"width_ratios": [1, 1.2]})
     y = np.arange(len(order))
-    for off, al, col in ((0.2, 0.5, LIGHT), (-0.2, 0.1, TEAL)):
+    for off, al, col in ((0.25, 0.5, LIGHT), (-0.25, 0.1, TEAL)):
         v = np.array([m.macro_f1_8cls.get((al, k), np.nan) for k in order])
-        ax1.barh(y + off, v, 0.38, color=col, label=f"alpha = {al}")
+        ax1.barh(y + off, v, 0.46, color=col, label=f"alpha = {al}")
         for yi, vi in zip(y + off, v):
             if not np.isnan(vi):
-                ax1.text(vi + 0.006, yi, f"{vi:.3f}", va="center", fontsize=6.6)
-    ax1.set_yticks(y, [label[k] for k in order], fontsize=7.6)
-    ax1.set_xlim(0, 0.85)
+                ax1.text(vi + 0.006, yi, f"{vi:.3f}", va="center", fontsize=7)
+    ax1.set_yticks(y, [label[k] for k in order])
+    ax1.set_xlim(0, 0.9)
     ax1.set_xlabel("8-class Macro-F1, mean over benchmarks")
     ax1.set_title("(a) Mean score at each skew level")
-    ax1.legend(loc="upper center", bbox_to_anchor=(0.45, -0.13), ncol=2)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.3, -0.11), ncol=2)
     comps = ["equal", "true_cyclic_xgb", "mlp_menon_la", "fedtree_hist_50r"]
     dss = sorted(f1_ds.index.get_level_values("ds").unique())
     cell = lambda al, d, c: f1_ds.loc[(al, d), "rc_fedtree"] - f1_ds.loc[(al, d), c] if c in f1_ds and (al, d) in f1_ds.index else np.nan
     mat = np.array([[cell(al, d, c) for al in (0.5, 0.1) for c in comps] for d in dss])
-    im = ax2.imshow(mat, aspect="auto", cmap="RdBu", vmin=-0.3, vmax=0.3)
-    ax2.set_xticks(range(8), [f"{t}\na={al}" for al in (0.5, 0.1) for t in ("Equal", "Cyclic", "Menon-LA", "FT-Hist")], fontsize=6.6)
-    ax2.set_yticks(range(len(dss)), [DS_LABEL[k] for k in dss], fontsize=7.6)
+    ax2.imshow(mat, aspect="auto", cmap="RdBu", vmin=-0.3, vmax=0.3)
+    ax2.set_xticks(range(8), ["Equal Avg", "Cyclic XGB", "Menon-LA", "FedTree-Hist"] * 2, rotation=40, ha="right", rotation_mode="anchor")
+    for xm, al in ((1.5, 0.5), (5.5, 0.1)):
+        ax2.text(xm, -0.62, f"alpha = {al}", ha="center", va="bottom")
+    ax2.set_yticks(range(len(dss)), [DS_LABEL[k] for k in dss])
     ax2.axvline(3.5, color="white", linewidth=3)
     for i in range(mat.shape[0]):
         for j in range(8):
             if not np.isnan(mat[i, j]):
-                ax2.text(j, i, f"{mat[i, j]:+.3f}", ha="center", va="center", fontsize=6.2, color="white" if abs(mat[i, j]) > 0.2 else "#0f172a")
-    ax2.set_title("(b) RC-FedTree minus comparator")
-    fig.colorbar(im, ax=ax2, fraction=0.04, pad=0.02)
+                ax2.text(j, i, f"{100 * mat[i, j]:+.1f}", ha="center", va="center", fontsize=7, color="white" if abs(mat[i, j]) > 0.2 else "#0f172a")
+    ax2.set_title("(b) RC-FedTree minus comparator, F1 points", pad=16)
     fig.tight_layout()
     fig.savefig(a.figs / "figA2_fair_sota_pareto.pdf", bbox_inches="tight")
 
     # ---- Figure: synthetic drift (false alarms and detection) and the sketch stress test ----
     d = ds_mean(aci[aci["shift"] > 0], ["ds"], acols) if aci.ds.nunique() == 1 else aci[aci["shift"] > 0].groupby("ds")[acols].mean()
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 3.7))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 3.5))
     x = np.arange(len(d))
-    ax1.bar(x - 0.2, d.static_ab_tpr * 100, 0.4, color=LIGHT, label="Attacks auto-blocked, static threshold")
-    ax1.bar(x + 0.2, d.aci_ab_tpr_end * 100, 0.4, color=TEAL, label="Attacks auto-blocked, ACI at stream end")
-    ax1.plot(x - 0.2, d.static_fpr_post * 100, "v", color=RED, label="Benign FPR after shift, static")
-    ax1.plot(x + 0.2, d.aci_fpr_post * 100, "o", color=AMBER, label="Benign FPR after shift, ACI")
-    ax1.set_xticks(x, [DS_LABEL[k] for k in d.index], fontsize=7, rotation=28, ha="right")
+    ax1.bar(x - 0.2, d.static_ab_tpr * 100, 0.4, color=LIGHT, label="Attacks blocked, static")
+    ax1.bar(x + 0.2, d.aci_ab_tpr_end * 100, 0.4, color=TEAL, label="Attacks blocked, ACI (stream end)")
+    ax1.plot(x - 0.2, d.static_fpr_post * 100, "v", color=RED, label="Benign FPR, static")
+    ax1.plot(x + 0.2, d.aci_fpr_post * 100, "o", color=AMBER, label="Benign FPR, ACI")
+    ax1.set_xticks(x, [DS_LABEL[k] for k in d.index], rotation=45, ha="right", rotation_mode="anchor")
     ax1.set_ylabel("Rate (%)")
-    ax1.set_ylim(0, 140)
+    ax1.set_ylim(0, 104)
     ax1.set_yticks(range(0, 101, 20))
     ax1.set_title("(a) Synthetic +0.25 score shift")
-    ax1.legend(loc="upper center", ncol=2, fontsize=6.2)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.45, -0.42), ncol=2, columnspacing=1, handletextpad=0.4)
     for direc, guard, col, ls, metric, lab in (
         ("high_blind", "count_cap_only", RED, "--", "ab_tpr", "High-tail attack, count cap: Auto-Block TPR"),
         ("high_blind", "l1_median", BLUE, "-", "ab_tpr", "High-tail attack, L1 screen: Auto-Block TPR"),
@@ -354,25 +357,30 @@ def main():
     ):
         s = s10.xs((direc, guard), level=("attack", "guard"))[metric] * 100
         ax2.plot(s.index, s.values, color=col, linestyle=ls, marker="o", markersize=4, label=lab)
+    liar = pd.concat([pd.read_csv(f) for f in sorted(a.logs.glob("kb23*_thresholds.csv"))])
+    liar = liar[(liar.system == "ensemble") & (liar.method == "ours") & (liar.f == 2) & (liar.alpha == 0.5)]
+    assert len(liar) == 30, len(liar)
+    ax2.axhline(liar.groupby("ds").tpr_blind.mean().mean() * 100, color="#0f172a", linewidth=1.6, label="Theorem 6 threshold, worst 2 liars: Auto-Block TPR")
+    ax2.set_ylim(0, 104)
     ax2.set_xlabel("Adversary L1 budget")
     ax2.set_ylabel("Rate (%)")
     ax2.set_title("(b) Poisoned calibration sketches (2 of 15 clients)")
-    ax2.legend(loc="upper right", fontsize=6.2)
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.45, -0.2))
     fig.tight_layout()
     fig.savefig(a.figs / "figA3_crc_soc_and_sketch_defense.pdf", bbox_inches="tight")
 
     # ---- Figure: Byzantine sweep and DP forest ----
     b = ds_mean(byz[byz.alpha == 0.1], ["attack", "f_adv", "agg"], SCORES).macro_f1_8cls
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.4, 3.6))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 3.3))
     for agg, col, mk, lab in (("rc_fedtree_robust", TEAL, "o", "RC-FedTree, defended"), ("rc_fedtree_no_defence", BLUE, "v", "RC-FedTree, undefended"),
                               ("equal", GREY, "s", "Equal Avg"), ("trimmed_mean", AMBER, "^", "Trimmed-Mean 20%"), ("coord_median", RED, "d", "Coord. Median")):
         ax1.plot(range(4), [b[("clean", 0, agg)]] + [b[("stealth", f, agg)] for f in (1, 2, 3)], color=col, marker=mk, label=lab)
     ax1.set_xticks(range(4))
     ax1.set_xlabel("Byzantine clients f (of 15, alpha = 0.1)")
     ax1.set_ylabel("8-class Macro-F1")
-    ax1.set_title("(a) Stealth attack; Byzantine clients also lie as evaluators")
+    ax1.set_title("(a) Stealth attack")
     ax1.set_ylim(0, None)
-    ax1.legend(loc="lower left", ncol=2)
+    ax1.legend(loc="lower left")
     cfg = [("public_signed_log", 20, "0.5"), ("public_signed_log", 20, "2.0"), ("public_signed_log", 20, "10.0"), ("public_signed_log", 20, "inf"),
            ("public_signed_log", 100, "inf"), ("train_fit_nonprivate", 100, "inf")]
     norm = dps.reset_index()
@@ -385,30 +393,32 @@ def main():
         ax2.bar(xd[ok] + off, rows.macro_f1_present, 0.38, color=col, label=f"Present-class F1, $\\lambda$={lab}")
         bar_labels(ax2, xd[ok] + off, rows.macro_f1_present.to_numpy(), "{:.2f}", 0.012, 7)
         ax2.plot(xd[ok] + off, rows.benign_fpr, mk, color=RED, markersize=5, label=f"Benign FPR, $\\lambda$={lab}")
-    ax2.set_xticks(xd, [f"T={int(t)}\n$\\varepsilon$=" + ("$\\infty$" if e == "inf" else f"{float(e):g}") + ("\nfitted scaler" if s == "train_fit_nonprivate" else "")
-                        for s, t, e in cfg], fontsize=7.5)
+    ax2.set_xticks(xd, [f"T={int(t)}\n$\\varepsilon$=" + ("$\\infty$" if e == "inf" else f"{float(e):g}") + ("\nfitted\nscaler" if s == "train_fit_nonprivate" else "")
+                        for s, t, e in cfg])
     ax2.set_ylim(0, 1.42)
     ax2.set_yticks(np.arange(0, 1.01, 0.2))
     ax2.set_title("(b) DP forest with prior recalibration")
-    ax2.legend(loc="upper center", ncol=2, fontsize=7)
+    ax2.legend(loc="upper center", ncol=2, columnspacing=1, handletextpad=0.4)
     fig.tight_layout()
     fig.savefig(a.figs / "figA4_kr_distill_byz_truedp.pdf", bbox_inches="tight")
 
     # ---- Figure: rule-list cost against escalate-all, natural-day clients ----
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.0, 3.8), gridspec_kw={"width_ratios": [1, 1.15]})
-    bars = [("escalate_all", 0.0, "Escalate\nall", GREY), ("uncertified_federated", 0.0, "Rules,\nuncertified", AMBER),
-            ("crc_rl_federated_conformal_score", 0.01, "Certified\nrules", TEAL), ("cost_aware_federated", 0.01, "Certified,\ncost-aware", TEAL),
-            ("hybrid_split_alpha", 0.01, "Rules +\nensemble", BLUE), ("teacher_crc_soc", 0.01, "Ensemble\nonly", BLUE)]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 3.9))
+    bars = [("escalate_all", 0.0, "Escalate all", GREY), ("uncertified_federated", 0.0, "Rules, uncertified", AMBER),
+            ("crc_rl_federated_conformal_score", 0.01, "Certified rules", TEAL), ("cost_aware_federated", 0.01, "Certified, cost-aware", TEAL),
+            ("hybrid_split_alpha", 0.01, "Rules + ensemble", BLUE), ("teacher_crc_soc", 0.01, "Ensemble only", BLUE)]
     v = [r10.loc[(me, s), "soc_cost"] for me, s, _, _ in bars]
     w = [0.95 * r10.loc[(me, s), "cost_per_benign"] + 0.05 * r10.loc[(me, s), "cost_per_attack"] for me, s, _, _ in bars]
-    for off, vals, col, lab in ((-0.2, v, LIGHT, "Benchmark test sets (55% attacks on average)"), (0.2, w, TEAL, "5% attacks")):
-        ax1.bar(np.arange(len(bars)) + off, vals, 0.4, color=col, label=lab)
-        bar_labels(ax1, np.arange(len(bars)) + off, vals, "{:.2f}", 0.015, 6.4)
-    ax1.set_ylim(0, max(v + w) * 1.28)
-    ax1.set_xticks(range(len(bars)), [f"{t}\nFPR {r10.loc[(me, s), 'benign_fpr']:.1%}" for me, s, t, _ in bars], fontsize=6.4)
-    ax1.legend(loc="upper left", ncol=2)
-    ax1.set_ylabel("Mean SOC cost per flow")
-    ax1.set_title("(a) Cost at the 1% target, by attack share")
+    yb = np.arange(len(bars))[::-1]
+    for off, vals, col, lab in ((0.2, v, LIGHT, "Test sets (55% attacks)"), (-0.2, w, TEAL, "5% attacks")):
+        ax1.barh(yb + off, vals, 0.4, color=col, label=lab)
+        for yi, vi in zip(yb + off, vals):
+            ax1.text(vi + 0.02, yi, f"{vi:.2f}", va="center", fontsize=7)
+    ax1.set_xlim(0, max(v + w) * 1.15)
+    ax1.set_yticks(yb, [t + f"\nFPR {r10.loc[(me, s), 'benign_fpr']:.1%}" for me, s, t, _ in bars])
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.35, -0.12), ncol=2, columnspacing=1)
+    ax1.set_xlabel("Mean SOC cost per flow")
+    ax1.set_title("(a) Cost at the 1% target")
     if len(nd):
         g = nd.groupby("method")[SCORES].mean()
         ap = nn_adj[(nn_adj.alpha.astype(str) == "natural_day") & (nn_adj.method == "fedprox")]
@@ -417,13 +427,16 @@ def main():
         mo = [k for k in ["always_benign", "equal", "coord_median", "trimmed_mean", "true_cyclic_xgb", "mlp_fedavg", "mlp_fedprox", "fedprox_adj", "mlp_menon_la", "mlp_true_fedlc", "mlp_moon",
                           "ablation_weights_only", "rc_fedtree", "fedtree_hist_50r"] if k in g.index]
         nm = {**LABEL, "fedprox_adj": "FedProx, prior adj.", "always_benign": "Always Benign", "ablation_weights_only": "Weights only", "rc_fedtree": "RC-FedTree", "fedtree_hist_50r": "FedTree-Hist"}
-        for off, metric, col, lab in ((-0.2, "macro_f1_present", TEAL, "Present-class F1"), (0.2, "benign_fpr", RED, "Benign FPR")):
-            v = g.loc[mo, metric].to_numpy()
-            ax2.bar(np.arange(len(mo)) + off, v, 0.4, color=col, label=lab)
-            bar_labels(ax2, np.arange(len(mo)) + off, v, "{:.2f}", 0.01, 5.8)
-        ax2.set_xticks(range(len(mo)), [nm[k] for k in mo], fontsize=6.4, rotation=28, ha="right")
-        ax2.set_title("(b) Capture days as clients, CSE-CIC-IDS2018")
-        ax2.legend(loc="upper left")
+        yb = np.arange(len(mo))[::-1]
+        v = g.loc[mo]
+        ax2.barh(yb, v.macro_f1_present, 0.7, color=TEAL)
+        for yi, f1, fpr in zip(yb, v.macro_f1_present, v.benign_fpr):
+            ax2.text(f1 + 0.01, yi, f"{f1:.2f} ({fpr:.1%})", va="center", fontsize=7)
+        ax2.set_yticks(yb, [nm[k] for k in mo])
+        ax2.set_xlim(0, 1.15)
+        ax2.set_xticks(np.arange(0, 1.01, 0.2))
+        ax2.set_xlabel("Present-class F1 (benign FPR in brackets)")
+        ax2.set_title("(b) Capture days as clients")
     fig.tight_layout()
     fig.savefig(a.figs / "figA5_crc_rulelist_and_natural_day.pdf", bbox_inches="tight")
 
