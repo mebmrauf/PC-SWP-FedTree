@@ -347,8 +347,9 @@ def main():
     ax1.set_ylim(0, 104)
     ax1.set_yticks(range(0, 101, 20))
     ax1.set_title("(a) Synthetic +0.25 score shift")
-    ax1.legend(loc="upper center", bbox_to_anchor=(0.45, -0.42), ncol=2, columnspacing=1, handletextpad=0.4)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.45, -0.57), ncol=2, columnspacing=1, handletextpad=0.4)
     for direc, guard, col, ls, metric, lab in (
+        ("high_blind", "none", "#7c3aed", "-.", "ab_tpr", "High-tail attack, no guard: Auto-Block TPR"),
         ("high_blind", "count_cap_only", RED, "--", "ab_tpr", "High-tail attack, count cap: Auto-Block TPR"),
         ("high_blind", "l1_median", BLUE, "-", "ab_tpr", "High-tail attack, L1 screen: Auto-Block TPR"),
         ("high_blind", "rob_fcp", GREY, ":", "ab_tpr", "High-tail attack, Rob-FCP: Auto-Block TPR"),
@@ -358,14 +359,14 @@ def main():
         s = s10.xs((direc, guard), level=("attack", "guard"))[metric] * 100
         ax2.plot(s.index, s.values, color=col, linestyle=ls, marker="o", markersize=4, label=lab)
     liar = pd.concat([pd.read_csv(f) for f in sorted(a.logs.glob("kb23*_thresholds.csv"))])
-    liar = liar[(liar.system == "ensemble") & (liar.method == "ours") & (liar.f == 2) & (liar.alpha == 0.5)]
+    liar = liar[(liar.system == "ensemble") & (liar.method == "ours") & (liar.f == 2) & (liar.alpha.astype(str) == "0.5")]
     assert len(liar) == 30, len(liar)
-    ax2.axhline(liar.groupby("ds").tpr_blind.mean().mean() * 100, color="#0f172a", linewidth=1.6, label="Theorem 6 threshold, worst 2 liars: Auto-Block TPR")
+    ax2.axhline(liar.groupby("ds").tpr_blind_sizes.mean().mean() * 100, color="#0f172a", linewidth=1.6, label="Theorem 6, worst 2 liars, false sizes: Auto-Block TPR")
     ax2.set_ylim(0, 104)
     ax2.set_xlabel("Adversary L1 budget")
     ax2.set_ylabel("Rate (%)")
     ax2.set_title("(b) Poisoned calibration sketches (2 of 15 clients)")
-    ax2.legend(loc="upper center", bbox_to_anchor=(0.45, -0.2))
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.45, -0.27))
     fig.tight_layout()
     fig.savefig(a.figs / "figA3_crc_soc_and_sketch_defense.pdf", bbox_inches="tight")
 
