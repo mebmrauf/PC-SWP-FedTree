@@ -19,7 +19,8 @@ from fedrand_comparison import CELL, SCORES, read
 from missing_experiments_comparison import KB20, MAIN, MIN_ROWS, family, per_benchmark
 
 REPO = Path(__file__).resolve().parents[1]
-KB22 = ("kb22a_unscaled_trees_rules_6_original_datasets.jsonl", "kb22b_unscaled_trees_rules_4_added_datasets.jsonl")
+KB22 = ("kb22a_unscaled_trees_rules_6_original_datasets_part1.jsonl", "kb22b_unscaled_trees_rules_4_added_datasets.jsonl",
+        "kb22c_unscaled_trees_rules_6_original_datasets_part2.jsonl")
 BASELINES = ["equal", "coord_median", "trimmed_mean", "true_cyclic_xgb", "fedtree_hist_50r"]
 PREPARED_SCALED = ["unswnb15", "botiot"]
 ARMS = ("scaled", "unscaled")

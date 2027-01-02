@@ -1,8 +1,9 @@
 """
 Build the KB22 notebooks: the tree experiments of the paper without the common feature scaler.
 
-  KB22a_unscaled_trees_rules_6_original_datasets.ipynb   pairs with KB16a and KB20a
-  KB22b_unscaled_trees_rules_4_added_datasets.ipynb      pairs with KB18a and KB20b, and adds the capture-day clients
+  KB22a_unscaled_trees_rules_6_original_datasets_part1.ipynb   Edge-IIoTset, CICIDS2017, ToN-IoT; pairs with KB16a and KB20a
+  KB22c_unscaled_trees_rules_6_original_datasets_part2.ipynb   CICIoT2023, UNSW-NB15, BoT-IoT; the same pairs
+  KB22b_unscaled_trees_rules_4_added_datasets.ipynb            pairs with KB18a and KB20b, and adds the capture-day clients
 
 Everywhere else in the paper, every method except the DP forest uses features transformed by
 TrainOnlyRobustLogScaler, which is fitted on the pooled training rows. Here the same code, rows, client
@@ -160,13 +161,16 @@ print(f"=== KB22 COMPLETE: {len(res)} rows in {(time.time() - t_all) / 60:.1f} m
 '''
 
 
+PARTS = {"a": ["edgeiiot", "cicids2017", "toniot_network"], "c": ["ciciot2023", "unswnb15", "botiot"]}
+
+
 def notebook_cells(tag):
     core = (SRC / "rc_fedtree_core.py").read_text(encoding="utf-8")
-    if tag == "a":
-        stem, log = "kb22a_unscaled_trees_rules_6_original_datasets", "kb16a_trees_6_original_datasets.jsonl"
+    if tag in PARTS:
+        stem, log = f"kb22{tag}_unscaled_trees_rules_6_original_datasets_part{1 if tag == 'a' else 2}", "kb16a_trees_6_original_datasets.jsonl"
         base = k16.renamed(k16.cell_legacy, [(a, b.replace("KB16", "KB22")) for a, b in k16.NAMES], stem)
         helpers, n = k16.cell_helpers, 6
-        check = 'assert len(DATASETS) == 6, f"expected 6 datasets, got {DATASETS}"\n'
+        check = 'assert len(DATASETS) == 6, f"expected 6 datasets, got {DATASETS}"\n' + f"assert set({PARTS[tag]}) <= set(DATASETS)\nDATASETS = {PARTS[tag]}\n"
     else:
         stem, log = "kb22b_unscaled_trees_rules_4_added_datasets", "kb18a_trees_4_added_datasets.jsonl"
         base = k16.renamed(cell_ordered, k16.NAMES4, stem)
@@ -179,7 +183,8 @@ def notebook_cells(tag):
 
 
 if __name__ == "__main__":
-    for tag, desc in (("a", "Tree methods, rule lists and local models on unscaled features, six original benchmarks. CPU."),
+    for tag, desc in (("a", "Tree methods, rule lists and local models on unscaled features, first three original benchmarks. CPU."),
+                      ("c", "Tree methods, rule lists and local models on unscaled features, last three original benchmarks. CPU."),
                       ("b", "The same on the four added benchmarks and the capture-day clients. CPU.")):
         stem, cells = notebook_cells(tag)
         write_nb("KB22" + stem[4:] + ".ipynb", f"# RC-FedTree KB22{tag}: {stem[6:].replace('_', ' ')}\n\n{desc}", cells)
